@@ -1,4 +1,5 @@
-FROM docker.io/library/node:24.8.0-bookworm-slim@sha256:cadbfafeb6baf87eaaffa40b3640209c4b7fd38cebde65059d15bc39cd636b85 AS build
+# Node.js v24.22.3 LTS; Docker Official Image multi-platform index
+FROM docker.io/library/node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
 
 WORKDIR /src
 RUN corepack enable && corepack prepare pnpm@11.9.0 --activate
