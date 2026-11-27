@@ -1,0 +1,45 @@
+# InfraStack: `infra new <ชื่อ> cms-admin` (หรือ suite cms-go) คัดลอกไฟล์นี้ไปเป็น projects/<ชื่อ>/docker-compose.yml
+# SPA (nginx) — URL ของ API ส่งตอนรัน (PUBLIC_API_BASE_URL → /config.js) ไม่ต้อง build ใหม่เมื่อเปลี่ยน
+
+services:
+  admin:
+    image: ${APP_IMAGE}
+    # ไม่ใส่ container_name — rolling deploy รัน 2 ตัวคู่กันได้
+    # build บนเครื่องแทน registry: InfraStack เปิดบรรทัดล่างให้ตอน infra new
+    # build: ./src
+    restart: unless-stopped
+    environment:
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:?set in .env}
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /var/cache/nginx:size=32m,mode=0755
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    healthcheck:
+      # /tmp/drain = ตัวเก่ากำลังถูกถอดตอน rolling deploy → unhealthy → Traefik เลิกส่ง request ให้
+      test: ["CMD-SHELL", "test ! -f /tmp/drain && wget -qO /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks: [proxy]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.__PROJECT__.rule=Host(`${APP_DOMAIN:?set in .env}`)"
+      - "traefik.http.routers.__PROJECT__.entrypoints=websecure"
+      - "traefik.http.routers.__PROJECT__.tls.certresolver=letsencrypt"
+      - "traefik.http.services.__PROJECT__.loadbalancer.server.port=8080"
+      - "traefik.http.services.__PROJECT__.loadbalancer.healthcheck.path=/healthz"
+      - "traefik.http.services.__PROJECT__.loadbalancer.healthcheck.interval=10s"
+      # 35s = healthcheck interval 10s × retries 3 + 5s ให้ request ที่ค้างจบ
+      - "docker-rollout.pre-stop-hook=touch /tmp/drain && sleep 35"
+
+networks:
+  proxy:
+    external: true
