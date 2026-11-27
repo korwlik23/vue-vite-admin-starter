@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/activation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify an email and set its password using a single-use activation token. */
+        post: operations["activateIdentityUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/csrf": {
         parameters: {
             query?: never;
@@ -225,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start email verification for a new user without revealing duplicate addresses. */
+        post: operations["registerIdentityUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/session": {
         parameters: {
             query?: never;
@@ -271,6 +305,23 @@ export interface paths {
         post?: never;
         /** Revoke another active session owned by the authenticated principal. */
         delete: operations["revokeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/verification/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend email verification without revealing whether an address is pending. */
+        post: operations["resendIdentityVerification"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1084,7 +1135,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Create or update a non-secret global setting. */
+        /**
+         * Create or update a non-secret global setting.
+         * @description The site.theme key accepts only aurora, editorial, swiss, brutal, corporate, or midnight.
+         */
         put: operations["updateGlobalSetting"];
         post?: never;
         delete?: never;
@@ -1103,7 +1157,8 @@ export interface paths {
         /** List users for system administration. */
         get: operations["listAdminUsers"];
         put?: never;
-        post?: never;
+        /** Create an account and send a set-password invitation without exposing a password. */
+        post: operations["createAdminUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1121,6 +1176,24 @@ export interface paths {
         get: operations["getAdminUser"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a user's profile and status with optimistic concurrency. */
+        patch: operations["updateAdminUser"];
+        trace?: never;
+    };
+    "/users/{user_id}/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a password-reset link and immediately invalidate the user's sessions. */
+        post: operations["requestAdminUserPasswordReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1158,8 +1231,17 @@ export interface components {
             scope: "account";
             user_id: string;
         };
+        AdminUserCreateRequest: {
+            display_name: string;
+            /** Format: email */
+            email: string;
+            preferred_locale: string;
+            timezone: string;
+        };
         AdminUserDetailResponse: {
+            email_verified: boolean;
             memberships: components["schemas"]["AdminUserMembershipSummary"][];
+            profile: components["schemas"]["AdminUserProfileResponse"];
             user: components["schemas"]["AdminUserResponse"];
         };
         AdminUserListItem: components["schemas"]["AdminUserResponse"] & {
@@ -1182,6 +1264,16 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        AdminUserProfileResponse: {
+            /** Format: date-time */
+            created_at: string;
+            display_name: string;
+            preferred_locale: string;
+            timezone: string;
+            /** Format: date-time */
+            updated_at: string;
+            version: number;
+        };
         AdminUserResponse: {
             authorization_version: number;
             /** Format: date-time */
@@ -1198,6 +1290,15 @@ export interface components {
             expected_version: number;
             /** @enum {string} */
             status: "active" | "disabled";
+        };
+        AdminUserUpdateRequest: {
+            display_name: string;
+            expected_profile_version: number;
+            expected_version: number;
+            preferred_locale: string;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            timezone: string;
         };
         AEOFields: {
             answer: string;
@@ -1459,6 +1560,10 @@ export interface components {
         EffectivePermissionsResponse: {
             account_id: string;
             permissions: string[];
+        };
+        EmailActivationRequest: {
+            new_password: string;
+            token: string;
         };
         ErrorEnvelope: {
             error: components["schemas"]["Problem"];
@@ -1829,6 +1934,11 @@ export interface components {
         RedirectUpdateRequest: components["schemas"]["RedirectMutationRequest"] & {
             expected_version: number;
         };
+        RegistrationRequest: {
+            display_name?: string;
+            /** Format: email */
+            email: string;
+        };
         Revision: {
             /** Format: uuid */
             author_id: string;
@@ -2116,6 +2226,10 @@ export interface components {
             preferred_locale: string;
             timezone: string;
         };
+        VerificationResendRequest: {
+            /** Format: email */
+            email: string;
+        };
         WorkflowRequest: {
             /** @enum {string} */
             action: "submit_review" | "approve" | "publish" | "schedule" | "archive";
@@ -2329,6 +2443,33 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    activateIdentityUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailActivationRequest"];
+            };
+        };
+        responses: {
+            /** @description The email was verified and the password was set. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["BadRequest"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getCSRFToken: {
@@ -2589,6 +2730,35 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    registerIdentityUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description The request was accepted regardless of whether the address is already registered. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryAcceptedResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["BadRequest"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getCurrentSession: {
         parameters: {
             query?: never;
@@ -2656,6 +2826,35 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    resendIdentityVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerificationResendRequest"];
+            };
+        };
+        responses: {
+            /** @description The request was accepted regardless of account existence or verification state. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryAcceptedResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["BadRequest"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     revokeRoleAssignment: {
@@ -4637,6 +4836,35 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
+    createAdminUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUserCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description The user was created and an activation link was sent. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserDetailResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BadRequest"];
+        };
+    };
     getAdminUser: {
         parameters: {
             query?: never;
@@ -4660,6 +4888,66 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    updateAdminUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUserUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description The profile and status were updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserDetailResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BadRequest"];
+        };
+    };
+    requestAdminUserPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reset link was issued and existing sessions were invalidated. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryAcceptedResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["BadRequest"];
         };
     };
     updateAdminUserStatus: {
