@@ -68,7 +68,7 @@ const isDisabled = computed(() => props.disabled || props.loading);
 .ui-button:hover:not(:disabled) { filter: brightness(0.96); }
 .ui-button:focus-visible { outline-color: var(--color-focus); outline-offset: 2px; }
 .ui-button:disabled { cursor: not-allowed; opacity: 0.55; }
-.ui-button--sm { min-height: var(--control-height-sm); padding-inline: var(--space-3); font-size: var(--text-sm); }
+.ui-button--sm { min-height: var(--control-height-md); padding-inline: var(--space-3); font-size: var(--text-sm); }
 .ui-button--lg { min-height: var(--control-height-lg); padding-inline: var(--space-5); }
 .ui-button--primary { color: var(--color-text-inverse); background: var(--color-action); }
 .ui-button--primary:hover:not(:disabled) { background: var(--color-action-hover); }

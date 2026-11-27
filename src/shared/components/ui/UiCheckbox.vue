@@ -38,6 +38,7 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 <style scoped>
 .ui-checkbox {
   display: inline-flex;
+  min-height: var(--control-height-md);
   align-items: center;
   gap: var(--space-2);
   color: inherit;

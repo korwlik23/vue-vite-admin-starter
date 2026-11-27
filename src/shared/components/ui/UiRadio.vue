@@ -34,6 +34,7 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 <style scoped>
 .ui-radio {
   display: inline-flex;
+  min-height: var(--control-height-md);
   align-items: center;
   gap: var(--space-2);
   color: inherit;
