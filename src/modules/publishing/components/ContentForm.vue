@@ -1,15 +1,15 @@
 <script setup lang="ts">
-/* eslint-disable vue/require-default-prop */
 import { reactive, ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import BlockEditor from "@/modules/publishing/components/BlockEditor.vue";
 import ContentMetadataFields from "@/modules/publishing/components/ContentMetadataFields.vue";
 import ContentIdentityFields, { type ContentIdentityState } from "@/modules/publishing/components/ContentIdentityFields.vue";
 import type { PublishingBlock } from "@/modules/publishing/api/content.client";
 import type { ContentMutation } from "@/modules/publishing/schemas/content.schema";
 import { parseContentMutation, type ValidationErrors } from "@/modules/publishing/schemas/content.schema";
+import UiAlert from "@/shared/components/ui/UiAlert.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
 
 type FormState = ContentIdentityState & {
   blocks: PublishingBlock[];
@@ -23,13 +23,14 @@ const props = withDefaults(defineProps<{
   initial?: Partial<ContentMutation> | undefined;
   mode?: "create" | "edit";
   disabled?: boolean;
-}>(), { mode: "create", disabled: false });
+}>(), { initial: undefined, mode: "create", disabled: false });
 
 const emit = defineEmits<{
   submit: [value: ContentMutation];
   dirty: [value: boolean];
 }>();
 
+const { t } = useI18n();
 const state = reactive<FormState>(createState(props.initial));
 const errors = ref<ValidationErrors>({});
 
@@ -88,11 +89,12 @@ function submit(): void {
     return;
   }
   if (props.mode === "create" && (!state.content_key.trim() || !state.kind)) {
-    errors.value = { content_key: ["Content key and kind are required for new content."] };
+    errors.value = { content_key: [t("publishing.form.key_required")] };
     return;
   }
   if (props.mode === "edit" && (!state.translation_id || state.expected_version === undefined)) {
-    errors.value = { translation_id: ["Translation and expected version are required for edits."] };
+    // Edits target the translation and version that were loaded; without them the server would reject the write.
+    errors.value = { form: [t("publishing.form.stale")] };
     return;
   }
   errors.value = {};
@@ -111,14 +113,12 @@ function errorFor(field: string): string | undefined {
     @submit.prevent="submit"
     @input="markDirty"
   >
-    <p
+    <UiAlert
       v-if="Object.keys(errors).length > 0"
-      class="form-error-summary"
-      role="alert"
-      aria-live="assertive"
+      variant="danger"
     >
-      Review the highlighted fields before saving.
-    </p>
+      {{ errors.form?.[0] ?? t("publishing.form.review_fields") }}
+    </UiAlert>
     <ContentIdentityFields
       :model-value="state"
       :mode="mode"
@@ -139,32 +139,29 @@ function errorFor(field: string): string | undefined {
       @update:geo="state.geo = $event; markDirty()"
       @update:aeo="state.aeo = $event; markDirty()"
     />
-    <label v-if="mode === 'edit'">Expected version<UiInput
-      :model-value="state.expected_version ?? ''"
-      name="expected_version"
-      type="number"
-      min="1"
-      required
-      @update:model-value="state.expected_version = Number($event); markDirty()"
-    /><small v-if="errorFor('expected_version')">{{ errorFor("expected_version") }}</small></label>
-    <UiButton
-      type="submit"
-      :loading="disabled"
-      loading-label="Saving…"
-      :disabled="disabled"
-    >
-      Save content
-    </UiButton>
+    <div class="content-form__footer">
+      <UiButton
+        type="submit"
+        :loading="disabled"
+        :loading-label="t('common.actions.saving')"
+        :disabled="disabled"
+      >
+        {{ t("publishing.form.save") }}
+      </UiButton>
+    </div>
   </form>
 </template>
 
 <style scoped>
-.content-form { display: grid; gap: 1rem; }
-label { display: grid; gap: .3rem; color: #526078; font-size: .8rem; font-weight: 700; }
-input, select, textarea, button { min-height: 2.65rem; padding: .5rem .7rem; border: 1px solid #aeb9c9; border-radius: .55rem; background: white; font: inherit; }
-textarea { resize: vertical; }
-button { color: white; background: #172033; cursor: pointer; font-weight: 750; }
-button:disabled { cursor: wait; opacity: .6; }
-small, .form-error-summary { color: #9f1239; font-weight: 650; }
-.form-error-summary { margin: 0; padding: .7rem .85rem; border: 1px solid #f0b5bd; border-radius: .55rem; background: #fff1f2; }
+.content-form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.content-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
 </style>

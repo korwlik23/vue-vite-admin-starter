@@ -13,6 +13,7 @@ import DiscoverabilityView from "@/modules/discoverability/views/Discoverability
 import type { APIClient } from "@/shared/api/client";
 import CMSRouteLoader, { type CMSRouteAdapterFactory } from "@/app/router/cms/CMSRouteLoader.vue";
 import {
+  contentEditAdapter,
   contentEditorAdapter,
   contentListAdapter,
   reviewQueueAdapter,
@@ -30,7 +31,8 @@ export interface CMSRouteDependencies {
 export function createCMSRoutes(dependencies: CMSRouteDependencies): RouteRecordRaw[] {
   return [
     route("publishing-content", "publishing/content", ContentList, "publishing", "publishing.pages.read.own", contentListAdapter, dependencies),
-    route("publishing-content-create", "publishing/content/new", ContentEditor, "publishing", "publishing.pages.write.own", (client) => contentEditorAdapter(client), dependencies),
+    route("publishing-content-create", "publishing/content/new", ContentEditor, "publishing", "publishing.pages.write.own", contentEditorAdapter, dependencies),
+    route("publishing-content-edit", "publishing/content/:contentID", ContentEditor, "publishing", "publishing.pages.write.own", contentEditAdapter, dependencies),
     route("publishing-review", "publishing/review", ReviewQueue, "publishing", "publishing.pages.review.any", reviewQueueAdapter, dependencies),
     route("publishing-revisions", "publishing/content/:contentID/revisions", RevisionHistory, "publishing", "publishing.revisions.read.own", revisionHistoryAdapter, dependencies),
     route("publishing-schedules", "publishing/schedules", ScheduleView, "publishing", "publishing.pages.publish.any", (client) => schedulesAdapter(client), dependencies),

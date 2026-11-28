@@ -1,103 +1,154 @@
 <script setup lang="ts">
-/* eslint-disable vue/require-default-prop */
-import type { Menu } from "@/modules/navigation/api/menus.client";
-import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
-import UiButton from "@/shared/components/ui/UiButton.vue";
+import { ChevronRight, ListTree } from "@lucide/vue";
+import { computed } from "vue";
+import { RouterLink } from "vue-router";
 
+import { useI18n } from "@/i18n/i18n";
+import type { Menu } from "@/modules/navigation/api/menus.client";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
+import UiBadge from "@/shared/components/ui/UiBadge.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
+
+/** The site's menus (header, footer, docs…), one per language. */
 const props = withDefaults(defineProps<{
   menus?: readonly Menu[];
+  locales?: readonly { id: string; code: string; name: string }[];
   loading?: boolean;
   error?: string;
   forbidden?: boolean;
-  retry?: () => void;
-}>(), { menus: () => [], loading: false, forbidden: false });
+  retry?: (() => void) | undefined;
+  navigate?: ((to: string) => unknown) | undefined;
+}>(), {
+  menus: () => [],
+  locales: () => [],
+  loading: false,
+  error: "",
+  forbidden: false,
+  retry: undefined,
+  navigate: undefined,
+});
 
-const emit = defineEmits<{ select: [value: Menu] }>();
+const { t } = useI18n();
+const localeNames = computed(() => new Map(props.locales.map((locale) => [locale.id, `${locale.name} (${locale.code})`])));
+
+function countItems(items: Menu["items"]): number {
+  return items.reduce((total, item) => total + 1 + countItems(item.children ?? []), 0);
+}
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="menu-list-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        NAVIGATION · MENUS
-      </p>
-      <h1 id="menu-list-title">
-        Menu library
-      </h1>
-      <p class="intro">
-        Build locale-aware menu trees with validated targets and optimistic versions.
-      </p>
-    </header>
-    <ForbiddenState v-if="forbidden" />
-    <div
-      v-else-if="loading"
-      class="panel state"
-      role="status"
+  <UiPage>
+    <UiPageHeader
+      :title="t('menus.list.title')"
+      :description="t('menus.list.summary')"
+    />
+    <ScreenState
+      :forbidden="forbidden"
+      :loading="loading"
+      :error="error"
+      :retry="retry"
+      :loading-label="t('menus.list.loading')"
     >
-      Loading menus…
-    </div>
-    <section
-      v-else-if="error"
-      class="panel state error-panel"
-      role="alert"
-    >
-      <h2>Menus unavailable</h2><p>{{ error }}</p><UiButton
-        v-if="retry"
-        variant="secondary"
-        type="button"
-        @click="retry()"
+      <UiEmptyState
+        v-if="menus.length === 0"
+        :title="t('menus.list.empty_title')"
+        :description="t('menus.list.empty_body')"
+      />
+      <ul
+        v-else
+        class="menu-list"
       >
-        Try again
-      </UiButton>
-    </section>
-    <section
-      v-else-if="props.menus.length === 0"
-      class="panel state"
-    >
-      <h2>No menus</h2><p>Create a menu to start navigation.</p>
-    </section>
-    <div
-      v-else
-      class="menu-list"
-    >
-      <article
-        v-for="menu in props.menus"
-        :key="menu.id"
-        class="panel menu-card"
-      >
-        <div>
-          <p class="eyebrow">
-            {{ menu.key }} · {{ menu.locale_id }}
-          </p><h2>{{ menu.name }}</h2><p>Version {{ menu.version }} · {{ menu.items.length }} top-level items</p>
-        </div>
-        <UiButton
-          variant="secondary"
-          type="button"
-          @click="emit('select', menu)"
+        <li
+          v-for="menu in menus"
+          :key="menu.id"
         >
-          Edit menu
-        </UiButton>
-      </article>
-    </div>
-  </section>
+          <RouterLink
+            :to="`/navigation/menus/${encodeURIComponent(menu.id)}`"
+            class="menu-row"
+            :aria-label="t('menus.list.edit_of', { name: menu.name })"
+          >
+            <span
+              class="menu-row__icon"
+              aria-hidden="true"
+            ><ListTree
+              :size="18"
+              :stroke-width="1.75"
+            /></span>
+            <span class="menu-row__copy">
+              <strong>{{ menu.name }}</strong>
+              <span class="muted">
+                <span class="mono">{{ menu.key }}</span> · {{ localeNames.get(menu.locale_id) ?? menu.locale_id }} · {{ t("menus.list.item_count", { count: countItems(menu.items) }) }}
+              </span>
+            </span>
+            <UiBadge :variant="menu.enabled ? 'success' : 'neutral'">
+              {{ menu.enabled ? t("menus.state.on") : t("menus.state.off") }}
+            </UiBadge>
+            <ChevronRight
+              class="menu-row__arrow"
+              :size="16"
+              aria-hidden="true"
+            />
+          </RouterLink>
+        </li>
+      </ul>
+    </ScreenState>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(80rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-h2 { margin-bottom: .3rem; color: #172033; font-size: 1.2rem; }
-.eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.intro, .menu-card p:not(.eyebrow) { color: #526078; line-height: 1.5; }
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.state { padding-block: 3rem; text-align: center; }
-.error-panel { border-color: #f0b5bd; color: #881337; background: #fff1f2; }
-button { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #aeb9c9; border-radius: .55rem; color: #172033; background: white; cursor: pointer; font: inherit; font-weight: 750; }
-.menu-list { display: grid; gap: .7rem; }
-.menu-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-@media (max-width: 38rem) { .menu-card { align-items: stretch; flex-direction: column; } }
+.menu-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.menu-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.menu-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.menu-row:hover {
+  background: var(--color-surface-subtle);
+}
+
+.menu-row__icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-action);
+  background: var(--color-action-soft);
+}
+
+.menu-row__copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.menu-row__copy > span {
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.menu-row__arrow {
+  color: var(--color-text-subtle);
+}
 </style>

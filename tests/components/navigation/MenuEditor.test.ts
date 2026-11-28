@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { RouterLinkStub, config, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import MenuEditorView from "@/modules/navigation/views/MenuEditorView.vue";
@@ -35,6 +35,9 @@ const menu: Menu = {
     },
   ],
 };
+
+// Screens link to each other; these tests render one screen without a router.
+config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub };
 
 describe("D4 MenuEditor", () => {
   it("renders nested menu items and saves with the current version", async () => {

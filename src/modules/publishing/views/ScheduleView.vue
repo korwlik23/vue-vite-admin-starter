@@ -1,210 +1,194 @@
 <script setup lang="ts">
-/* eslint-disable vue/require-default-prop */
-import { reactive, ref } from "vue";
+import { computed, reactive } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
+import type { PublishingContentListItem } from "@/modules/publishing/api/content.client";
 import type { PublishingSchedule, ScheduleRequest } from "@/modules/publishing/api/schedules.client";
+import PublishingTabs from "@/modules/publishing/components/PublishingTabs.vue";
 import ScheduleForm, { type ScheduleDraft } from "@/modules/publishing/components/ScheduleForm.vue";
-import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
-import { safeError } from "@/shared/api/errors";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
+import UiBadge from "@/shared/components/ui/UiBadge.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
+import UiTableFrame from "@/shared/components/ui/UiTableFrame.vue";
+import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
 
+/** Publish and unpublish times, queued ahead. Each request carries an idempotency key so a retry cannot double-book. */
 const props = withDefaults(defineProps<{
   schedules?: readonly PublishingSchedule[];
+  content?: readonly PublishingContentListItem[];
   loading?: boolean;
   error?: string;
   forbidden?: boolean;
-  retry?: () => void;
+  retry?: (() => void) | undefined;
+  navigate?: ((to: string) => unknown) | undefined;
   createSchedule: (input: ScheduleRequest) => Promise<PublishingSchedule>;
   cancelSchedule: (scheduleID: string) => Promise<void>;
-}>(), { schedules: () => [], loading: false, forbidden: false });
-
-const form = reactive<ScheduleDraft>({
-  translation_id: "",
-  publish_at: "",
-  unpublish_at: "",
-  expected_version: 1,
-  idempotency_key: "",
+}>(), {
+  schedules: () => [],
+  content: () => [],
+  loading: false,
+  error: "",
+  forbidden: false,
+  retry: undefined,
+  navigate: undefined,
 });
-const busyID = ref("");
-const saving = ref(false);
-const localError = ref("");
-const notice = ref("");
+
+const { t, formatDate } = useI18n();
+const mutation = useMutationState();
+const form = reactive<ScheduleDraft>({ translation_id: "", publish_at: "", unpublish_at: "" });
+const titles = computed(() => new Map(props.content.map((item) => [item.translation_id, item.title])));
+// The scheduler only runs a translation still marked "scheduled" at the version it was booked against.
+const schedulable = computed(() => props.content.filter((item) => item.translation_status === "scheduled"));
+let pendingKey = "";
+
+function versionOf(translationID: string): number {
+  return props.content.find((item) => item.translation_id === translationID)?.translation_version ?? 1;
+}
 
 async function create(): Promise<void> {
-  if (saving.value) return;
-  localError.value = "";
-  notice.value = "";
-  if (!form.translation_id.trim() || !form.publish_at || form.expected_version < 1) {
-    localError.value = "Translation, publish time, and expected version are required.";
+  if (!form.translation_id.trim() || !form.publish_at) {
+    mutation.error.value = t("publishing.schedules.required");
     return;
   }
-  saving.value = true;
-  const idempotencyKey = form.idempotency_key.trim() || `schedule-${Date.now()}`;
-  try {
-    const input: ScheduleRequest = {
-      translation_id: form.translation_id.trim(),
-      publish_at: new Date(form.publish_at).toISOString(),
-      expected_version: form.expected_version,
-      idempotency_key: idempotencyKey,
-      ...(form.unpublish_at ? { unpublish_at: new Date(form.unpublish_at).toISOString() } : {}),
-    };
-    await props.createSchedule(input);
-    form.idempotency_key = idempotencyKey;
-    notice.value = "Publication schedule created.";
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    saving.value = false;
-  }
+  // Same key until the request succeeds, so a retried submit is recognised by the server as the same schedule.
+  pendingKey ||= globalThis.crypto?.randomUUID?.() ?? `schedule-${Date.now()}`;
+  const input: ScheduleRequest = {
+    translation_id: form.translation_id.trim(),
+    publish_at: new Date(form.publish_at).toISOString(),
+    expected_version: versionOf(form.translation_id),
+    idempotency_key: pendingKey,
+    ...(form.unpublish_at ? { unpublish_at: new Date(form.unpublish_at).toISOString() } : {}),
+  };
+  const done = await mutation.run("new", () => props.createSchedule(input), t("publishing.schedules.created"));
+  if (done === undefined) return;
+  pendingKey = "";
+  Object.assign(form, { translation_id: "", publish_at: "", unpublish_at: "" });
+  props.retry?.();
 }
 
 async function cancel(schedule: PublishingSchedule): Promise<void> {
-  if (busyID.value) return;
-  if (typeof globalThis.confirm === "function" && !globalThis.confirm("Cancel this publication schedule?")) return;
-  busyID.value = schedule.id;
-  localError.value = "";
-  notice.value = "";
-  try {
-    await props.cancelSchedule(schedule.id);
-    notice.value = "Publication schedule canceled.";
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busyID.value = "";
-  }
+  if (!confirmAction(t("publishing.schedules.confirm_cancel"))) return;
+  const done = await mutation.run(schedule.id, async () => { await props.cancelSchedule(schedule.id); return true; }, t("publishing.schedules.canceled"));
+  if (done !== undefined) props.retry?.();
+}
+
+function when(value: string | undefined): string {
+  return value ? formatDate(value, { dateStyle: "medium", timeStyle: "short" }) : "—";
 }
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="schedule-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        PUBLISHING · SCHEDULES
-      </p>
-      <h1 id="schedule-title">
-        Publication schedules
-      </h1>
-      <p class="intro">
-        Queue publish and unpublish operations with an idempotency key and optimistic version.
-      </p>
-    </header>
-    <ForbiddenState v-if="forbidden" />
-    <div
-      v-else-if="loading"
-      class="panel state"
-      role="status"
+  <UiPage>
+    <UiPageHeader
+      :title="t('publishing.schedules.title')"
+      :description="t('publishing.schedules.summary')"
+    />
+    <PublishingTabs />
+    <MutationNotices
+      :notice="mutation.notice.value"
+      :error="mutation.error.value"
+    />
+    <ScreenState
+      :forbidden="forbidden"
+      :loading="loading"
+      :error="error"
+      :retry="retry"
+      :loading-label="t('publishing.schedules.loading')"
     >
-      Loading schedules…
-    </div>
-    <template v-else>
-      <section
-        v-if="error || localError"
-        class="panel error-panel"
-        role="alert"
-      >
-        <h2>Schedules unavailable</h2>
-        <p>{{ error || localError }}</p>
-        <UiButton
-          v-if="retry"
-          variant="secondary"
-          type="button"
-          @click="retry()"
-        >
-          Try again
-        </UiButton>
-      </section>
-      <p
-        v-if="notice"
-        class="notice"
-        role="status"
-      >
-        {{ notice }}
-      </p>
       <ScheduleForm
         :model-value="form"
-        :disabled="saving"
+        :content="schedulable"
+        :disabled="mutation.busy.value === 'new'"
         @update:model-value="Object.assign(form, $event)"
         @submit="create"
       />
-      <section
-        v-if="props.schedules.length === 0"
-        class="panel state"
-      >
-        <h2>No schedules</h2>
-        <p>Scheduled publication operations will appear here.</p>
-      </section>
-      <div
-        v-else
-        class="panel table-wrap"
-      >
-        <table>
+      <UiEmptyState
+        v-if="schedules.length === 0"
+        :title="t('publishing.schedules.empty_title')"
+        :description="t('publishing.schedules.empty_body')"
+      />
+      <UiTableFrame v-else>
+        <table class="schedule-table">
           <caption class="sr-only">
-            Publication schedules
+            {{ t("publishing.schedules.title") }}
           </caption>
           <thead>
             <tr>
               <th scope="col">
-                Publish
-              </th><th scope="col">
-                Translation
-              </th><th scope="col">
-                State
-              </th><th scope="col">
-                Version
-              </th><th scope="col">
-                <span class="sr-only">Actions</span>
+                {{ t("publishing.schedules.content") }}
+              </th>
+              <th scope="col">
+                {{ t("publishing.schedules.publish_at") }}
+              </th>
+              <th scope="col">
+                {{ t("publishing.schedules.unpublish_at") }}
+              </th>
+              <th scope="col">
+                {{ t("publishing.field.status") }}
+              </th>
+              <th scope="col">
+                <span class="sr-only">{{ t("publishing.list.actions") }}</span>
               </th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="schedule in props.schedules"
+              v-for="schedule in schedules"
               :key="schedule.id"
             >
-              <td><time :datetime="schedule.publish_at">{{ schedule.publish_at }}</time></td>
-              <td>{{ schedule.translation_id }}</td>
-              <td>{{ schedule.state }}</td>
-              <td>{{ schedule.expected_version }}</td>
+              <th scope="row">
+                {{ titles.get(schedule.translation_id) ?? schedule.translation_id }}
+              </th>
               <td>
+                <time :datetime="schedule.publish_at">{{ when(schedule.publish_at) }}</time>
+              </td>
+              <td>{{ when(schedule.unpublish_at) }}</td>
+              <td>
+                <UiBadge :variant="schedule.state === 'pending' ? 'info' : 'neutral'">
+                  {{ t(`publishing.schedules.state.${schedule.state}`) }}
+                </UiBadge>
+              </td>
+              <td class="schedule-table__actions">
                 <UiButton
-                  variant="secondary"
+                  v-if="schedule.state === 'pending'"
+                  variant="danger-quiet"
                   size="sm"
                   type="button"
-                  :disabled="busyID === schedule.id || schedule.state !== 'pending'"
+                  :loading="mutation.busy.value === schedule.id"
+                  :loading-label="t('common.actions.saving')"
                   @click="cancel(schedule)"
                 >
-                  Cancel
+                  {{ t("publishing.schedules.cancel") }}
                 </UiButton>
               </td>
             </tr>
           </tbody>
         </table>
-      </div>
-    </template>
-  </section>
+      </UiTableFrame>
+    </ScreenState>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(92rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-h2 { color: #172033; font-size: 1.2rem; }
-.eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.intro { color: #526078; line-height: 1.6; }
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.state { padding-block: 3rem; text-align: center; }
-.error-panel { border-color: #f0b5bd; color: #881337; background: #fff1f2; }
-.notice { padding: .7rem .85rem; border: 1px solid #b8d9c1; border-radius: .55rem; color: #14532d; background: #f0fdf4; font-weight: 650; }
-button { min-height: 2.75rem; padding: .5rem .7rem; border: 1px solid #aeb9c9; border-radius: .55rem; background: white; font: inherit; }
-button { color: #172033; cursor: pointer; font-weight: 750; }
-button:disabled { cursor: wait; opacity: .55; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; min-width: 42rem; border-collapse: collapse; }
-th, td { padding: .7rem .55rem; border-bottom: 1px solid #e5e9f0; text-align: left; vertical-align: top; }
-th { color: #526078; font-size: .76rem; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.schedule-table th[scope="row"] {
+  vertical-align: middle;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.schedule-table td {
+  font-size: var(--text-sm);
+  vertical-align: middle;
+}
+
+.schedule-table__actions {
+  text-align: end;
+}
 </style>

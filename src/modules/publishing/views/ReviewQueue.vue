@@ -1,154 +1,181 @@
 <script setup lang="ts">
-/* eslint-disable vue/require-default-prop */
-import { ref } from "vue";
+import { RouterLink } from "vue-router";
 
-import type { PublishingContent } from "@/modules/publishing/api/content.client";
+import { useI18n } from "@/i18n/i18n";
+import type { PublishingContentListItem } from "@/modules/publishing/api/content.client";
 import type { WorkflowRequest } from "@/modules/publishing/api/workflow.client";
+import PublishingTabs from "@/modules/publishing/components/PublishingTabs.vue";
 import WorkflowActions from "@/modules/publishing/components/WorkflowActions.vue";
-import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
-import { safeError } from "@/shared/api/errors";
-import UiButton from "@/shared/components/ui/UiButton.vue";
+import { contentEditPath } from "@/modules/publishing/content-status";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
+import UiBadge from "@/shared/components/ui/UiBadge.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
+/** Content waiting for a reviewer. The server decides who may approve or publish; the screen only offers. */
 const props = withDefaults(defineProps<{
-  items?: readonly PublishingContent[];
+  items?: readonly PublishingContentListItem[];
+  locale?: string;
   loading?: boolean;
   error?: string;
   forbidden?: boolean;
-  retry?: () => void;
+  retry?: (() => void) | undefined;
+  navigate?: ((to: string) => unknown) | undefined;
   busyContentID?: string;
   transition: (input: { contentID: string; input: WorkflowRequest }) => Promise<unknown>;
-}>(), { items: () => [], loading: false, forbidden: false });
+}>(), {
+  items: () => [],
+  locale: "en",
+  loading: false,
+  error: "",
+  forbidden: false,
+  retry: undefined,
+  navigate: undefined,
+  busyContentID: "",
+});
 
-const busyID = ref("");
-const localError = ref("");
-const notice = ref("");
+const { t } = useI18n();
+const mutation = useMutationState();
 
-async function runTransition(item: PublishingContent, action: WorkflowRequest["action"]): Promise<void> {
-  if (busyID.value) return;
-  busyID.value = item.content_id;
-  localError.value = "";
-  notice.value = "";
-  try {
-    await props.transition({
-      contentID: item.content_id,
-      input: {
-        action,
-        translation_id: item.translation_id,
-        locale_id: item.locale_id,
-        expected_version: item.content_version,
-      },
-    });
-    notice.value = `${item.title} updated.`;
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busyID.value = "";
-  }
+async function runTransition(item: PublishingContentListItem, action: WorkflowRequest["action"]): Promise<void> {
+  const done = await mutation.run(item.content_id, () => props.transition({
+    contentID: item.content_id,
+    input: {
+      action,
+      translation_id: item.translation_id,
+      locale_id: item.locale_id,
+      // The workflow guards the translation row, so its version is the one to send.
+      expected_version: item.translation_version,
+    },
+  }), t("publishing.review.updated", { title: item.title }));
+  // The item has left (or moved within) the queue; reload so the next action uses the new version.
+  if (done !== undefined) props.retry?.();
 }
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="review-queue-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        PUBLISHING · REVIEW
-      </p>
-      <h1 id="review-queue-title">
-        Review queue
-      </h1>
-      <p class="intro">
-        Reviewers move content through explicit workflow transitions. Server permissions remain authoritative.
-      </p>
-    </header>
-    <ForbiddenState v-if="forbidden" />
-    <div
-      v-else-if="loading"
-      class="panel state"
-      role="status"
+  <UiPage>
+    <UiPageHeader
+      :title="t('publishing.review.title')"
+      :description="t('publishing.review.summary')"
+    />
+    <PublishingTabs />
+    <MutationNotices
+      :notice="mutation.notice.value"
+      :error="mutation.error.value"
+    />
+    <ScreenState
+      :forbidden="forbidden"
+      :loading="loading"
+      :error="error"
+      :retry="retry"
+      :loading-label="t('publishing.review.loading')"
     >
-      Loading review queue…
-    </div>
-    <section
-      v-else-if="error || localError"
-      class="panel error-panel"
-      role="alert"
-    >
-      <h2>Review queue unavailable</h2>
-      <p>{{ error || localError }}</p>
-      <UiButton
-        v-if="retry"
-        variant="secondary"
-        type="button"
-        @click="retry()"
+      <UiEmptyState
+        v-if="items.length === 0"
+        :title="t('publishing.review.empty_title')"
+        :description="t('publishing.review.empty_body')"
+      />
+      <ul
+        v-else
+        class="review-list"
       >
-        Try again
-      </UiButton>
-    </section>
-    <p
-      v-if="notice"
-      class="notice"
-      role="status"
-    >
-      {{ notice }}
-    </p>
-    <section
-      v-if="!loading && !forbidden && !error && !localError && props.items.length === 0"
-      class="panel state"
-    >
-      <h2>No items awaiting review</h2>
-      <p>New drafts will appear here after authors submit them for review.</p>
-    </section>
-    <div
-      v-else-if="!loading && !forbidden && !error && !localError"
-      class="queue"
-    >
-      <article
-        v-for="item in props.items"
-        :key="item.content_id"
-        class="panel queue-card"
-      >
-        <div>
-          <p class="item-kind">
-            {{ item.kind }} · {{ item.content_status }}
-          </p>
-          <h2>{{ item.title }}</h2>
-          <p class="path">
-            {{ item.path }} · v{{ item.content_version }}
-          </p>
-          <p class="excerpt">
-            {{ item.excerpt || "No excerpt" }}
-          </p>
-        </div>
-        <WorkflowActions
-          :actions="['approve', 'publish', 'schedule', 'archive']"
-          :disabled="busyID === item.content_id || busyContentID === item.content_id"
-          :label-prefix="item.title"
-          @action="runTransition(item, $event)"
-        />
-      </article>
-    </div>
-  </section>
+        <li
+          v-for="item in items"
+          :key="item.content_id"
+          class="review-item"
+        >
+          <div class="review-item__copy">
+            <div class="review-item__meta">
+              <UiBadge variant="warning">
+                {{ t(`publishing.status.${item.content_status}`) }}
+              </UiBadge>
+              <span class="muted">{{ t(`publishing.kind.${item.kind}`) }} · v{{ item.content_version }}</span>
+            </div>
+            <h2>
+              <RouterLink :to="contentEditPath(item, locale)">
+                {{ item.title }}
+              </RouterLink>
+            </h2>
+            <p class="mono muted">
+              {{ item.path }}
+            </p>
+          </div>
+          <WorkflowActions
+            :actions="['approve', 'publish', 'schedule', 'archive']"
+            :disabled="mutation.busy.value === item.content_id || busyContentID === item.content_id"
+            :label-prefix="item.title"
+            @action="runTransition(item, $event)"
+          />
+        </li>
+      </ul>
+    </ScreenState>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(76rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-h2 { margin-bottom: .4rem; color: #172033; font-size: 1.2rem; }
-.eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.intro, .excerpt { color: #526078; line-height: 1.6; }
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.state { padding-block: 3rem; text-align: center; }
-.error-panel { border-color: #f0b5bd; color: #881337; background: #fff1f2; }
-.error-panel button { min-height: 2.75rem; padding: .5rem .8rem; border: 1px solid #aeb9c9; border-radius: .55rem; background: white; cursor: pointer; font: inherit; font-weight: 750; }
-.notice { padding: .7rem .85rem; border: 1px solid #b8d9c1; border-radius: .55rem; color: #14532d; background: #f0fdf4; font-weight: 650; }
-.queue { display: grid; gap: .8rem; }
-.queue-card { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) auto; }
-.item-kind, .path { margin-bottom: .35rem; color: #667085; font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
-.path { font-weight: 500; text-transform: none; letter-spacing: normal; overflow-wrap: anywhere; }
-@media (max-width: 42rem) { .queue-card { grid-template-columns: 1fr; } }
+.review-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.review-item:last-child {
+  border-bottom: 0;
+}
+
+.review-item__copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.review-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.review-item h2 {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-md);
+}
+
+.review-item h2 a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.review-item h2 a:hover {
+  color: var(--color-action);
+}
+
+.review-item p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .review-item {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

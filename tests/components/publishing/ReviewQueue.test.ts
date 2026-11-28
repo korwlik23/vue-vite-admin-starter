@@ -1,8 +1,8 @@
-import { mount } from "@vue/test-utils";
+import { RouterLinkStub, config, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import ReviewQueue from "@/modules/publishing/views/ReviewQueue.vue";
-import type { PublishingContent } from "@/modules/publishing/api/content.client";
+import type { PublishingContentListItem } from "@/modules/publishing/api/content.client";
 
 const reviewItem = {
   content_id: "content-review-1",
@@ -18,12 +18,11 @@ const reviewItem = {
   slug: "release-notes",
   path: "/release-notes",
   title: "Release notes",
-  excerpt: "Changes",
-  blocks: [{ type: "text" as const, data: { text: "Changes" } }],
-  seo: { title: "Release notes", description: "Changes", canonical_url: "", robots: "index,follow" },
-  geo: { region: "", locality: "" },
-  aeo: { question: "", answer: "" },
-} satisfies PublishingContent;
+  updated_at: "2026-08-02T00:00:00Z",
+} satisfies PublishingContentListItem;
+
+// Screens link to each other; these tests render one screen without a router.
+config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub };
 
 describe("D3 ReviewQueue", () => {
   it("offers workflow actions without hardcoded roles", async () => {
@@ -43,7 +42,7 @@ describe("D3 ReviewQueue", () => {
 
     expect(transition).toHaveBeenCalledWith({
       contentID: reviewItem.content_id,
-      input: expect.objectContaining({ action: "publish", expected_version: 4 }),
+      input: expect.objectContaining({ action: "publish", expected_version: 3 }),
     });
   });
 

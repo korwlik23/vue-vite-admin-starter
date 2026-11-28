@@ -1,0 +1,19 @@
+{
+  "title": "Media",
+  "summary": "Images and PDFs for your pages. Files are stored privately and checked before they are kept.",
+  "loading": "Loading media…",
+  "upload.title": "Upload a file",
+  "upload.hint": "PNG, JPEG, WebP, GIF or PDF.",
+  "upload.choose": "Choose file",
+  "upload.pending": "Uploading…",
+  "uploaded": "{name} uploaded.",
+  "list_label": "Media files",
+  "empty_title": "No media assets",
+  "empty_body": "Upload an image or PDF to use it in content.",
+  "delete_of": "Delete asset {name}",
+  "confirm_delete": "Delete {name}? Pages that use it will lose the file.",
+  "deleted": "{name} deleted.",
+  "size.bytes": "{value} B",
+  "size.kb": "{value} KB",
+  "size.mb": "{value} MB"
+}

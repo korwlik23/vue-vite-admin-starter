@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import { computed, onMounted, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
@@ -23,16 +23,16 @@ const props = defineProps<{
 }>();
 
 const route = useRoute();
-const loading = ref(true);
+const router = useRouter();
+// The adapter is built before the first render, so the view never mounts without its action props.
+const first = props.factory(props.client, route);
+const loading = ref(first.load !== undefined);
 const error = ref("");
-const adapter = ref<CMSRouteAdapter>();
-const values = ref<Record<string, unknown>>({});
+const values = ref<Record<string, unknown>>({ ...first.initial });
 
-async function load(): Promise<void> {
+async function load(next: CMSRouteAdapter = props.factory(props.client, route)): Promise<void> {
   loading.value = true;
   error.value = "";
-  const next = props.factory(props.client, route);
-  adapter.value = next;
   values.value = { ...next.initial };
   if (!next.load) {
     loading.value = false;
@@ -47,14 +47,16 @@ async function load(): Promise<void> {
   }
 }
 
-onMounted(() => void load());
+onMounted(() => void load(first));
 watch(() => route.fullPath, () => void load());
 
 const viewProps = computed(() => ({
   ...values.value,
   loading: loading.value,
   error: error.value,
-  retry: load,
+  retry: () => void load(),
+  // Views move on after a write (saved → edit page, deleted → list) without importing the router themselves.
+  navigate: (to: string) => router.push(to),
 }));
 </script>
 

@@ -1,75 +1,118 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import type { ContentAudit } from "@/modules/discoverability/api/audits.client";
+import UiBadge from "@/shared/components/ui/UiBadge.vue";
 
 defineOptions({ name: "ContentAuditPanel" });
 
-defineProps<{ audit: ContentAudit }>();
+/** Findings of one audit. Server text is cut to a safe length so a long value cannot flood the page. */
+defineProps<{ audit: ContentAudit; title?: string | undefined }>();
+
+const { t, formatDate } = useI18n();
 
 function bounded(value: string): string {
   return value.length > 240 ? `${value.slice(0, 240)}…` : value;
+}
+
+function variant(level: string): "success" | "warning" | "danger" | "neutral" {
+  if (level === "error") return "danger";
+  if (level === "warning") return "warning";
+  if (level === "pass" || level === "passed" || level === "ok") return "success";
+  return "neutral";
 }
 </script>
 
 <template>
   <article
-    class="panel audit-card"
+    class="audit"
     :data-status="audit.status"
   >
-    <header class="audit-header">
+    <header class="audit__header">
       <div>
-        <p class="eyebrow">
-          CONTENT AUDIT
+        <h3>{{ title || audit.content_id }}</h3>
+        <p class="muted">
+          {{ formatDate(audit.created_at, { dateStyle: "medium", timeStyle: "short" }) }} · v{{ audit.content_version }}
         </p>
-        <h2>{{ audit.content_id }} · {{ audit.locale_id }}</h2>
       </div>
-      <span
-        class="status"
-        :data-status="audit.status"
-      >{{ audit.status }}</span>
+      <UiBadge :variant="variant(audit.status)">
+        {{ t(`seo.audit.status.${audit.status}`) }}
+      </UiBadge>
     </header>
-    <p class="helper">
-      Content v{{ audit.content_version }} · Translation v{{ audit.translation_version }}
-    </p>
     <ul
       v-if="audit.checks.length > 0"
-      class="checks"
+      class="audit__checks"
     >
       <li
         v-for="check in audit.checks"
         :key="`${check.rule_key}-${check.message}`"
-        :data-severity="check.severity"
       >
-        <div class="check-title">
-          <strong>{{ check.rule_key }}</strong><span>{{ check.severity }}</span>
+        <UiBadge :variant="variant(check.severity)">
+          {{ t(`seo.audit.status.${check.severity}`) }}
+        </UiBadge>
+        <div>
+          <p>{{ bounded(check.message) }}</p>
+          <p class="mono muted">
+            {{ check.rule_key }} · {{ t("seo.audit.observed") }}: {{ bounded(check.observed_value) }}
+          </p>
         </div>
-        <p>{{ bounded(check.message) }}</p>
-        <small>Observed: {{ bounded(check.observed_value) }}</small>
       </li>
     </ul>
     <p
       v-else
-      class="helper"
+      class="muted"
     >
-      No rule findings.
+      {{ t("seo.audit.no_findings") }}
     </p>
   </article>
 </template>
 
 <style scoped>
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.audit-card { display: grid; gap: .6rem; }
-.audit-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-h2, p { margin-top: 0; }
-h2 { margin-bottom: .2rem; color: #172033; font-size: 1.05rem; overflow-wrap: anywhere; }
-.eyebrow { margin-bottom: .3rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.helper, small { color: #526078; line-height: 1.5; }
-.status, .check-title span { display: inline-flex; align-items: center; border-radius: 999px; padding: .3rem .55rem; color: #14532d; background: #dcfce7; font-size: .72rem; font-weight: 750; text-transform: uppercase; }
-.status[data-status="warning"], li[data-severity="warning"] .check-title span { color: #92400e; background: #fef3c7; }
-.status[data-status="error"], li[data-severity="error"] .check-title span { color: #9f1239; background: #ffe4e6; }
-.checks { display: grid; gap: .6rem; margin: .35rem 0 0; padding: 0; list-style: none; }
-li { padding: .7rem; border: 1px solid #e2e8f0; border-radius: .65rem; background: #f8fafc; }
-.check-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-li p { margin: .35rem 0 .15rem; color: #27364f; overflow-wrap: anywhere; }
-small { display: block; overflow-wrap: anywhere; }
-@media (max-width: 36rem) { .audit-header { flex-direction: column; } }
+.audit {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.audit:last-child {
+  border-bottom: 0;
+}
+
+.audit__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.audit h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.audit p {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.audit__header p {
+  font-size: var(--text-xs);
+}
+
+.audit__checks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audit__checks li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
 </style>

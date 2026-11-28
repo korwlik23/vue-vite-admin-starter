@@ -1,57 +1,118 @@
 <script setup lang="ts">
+import { FileText, Image } from "@lucide/vue";
+import { computed } from "vue";
+
+import { useI18n } from "@/i18n/i18n";
 import type { Asset } from "@/modules/media/api/assets.client";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 
-defineProps<{
+/** One stored file: name, type, size and dimensions. Storage keys never reach the browser. */
+const props = withDefaults(defineProps<{
   asset: Asset;
   disabled?: boolean;
-}>();
+}>(), { disabled: false });
 
 const emit = defineEmits<{
   remove: [value: Asset];
 }>();
+
+const { t, formatDate } = useI18n();
+const isImage = computed(() => props.asset.mime_type.startsWith("image/"));
+const size = computed(() => {
+  const bytes = props.asset.byte_size;
+  if (bytes < 1024) return t("media.size.bytes", { value: bytes });
+  if (bytes < 1024 * 1024) return t("media.size.kb", { value: (bytes / 1024).toFixed(1) });
+  return t("media.size.mb", { value: (bytes / 1024 / 1024).toFixed(1) });
+});
 </script>
 
 <template>
-  <article class="asset-card">
-    <div
-      class="asset-preview"
+  <li class="asset-row">
+    <span
+      class="asset-row__icon"
       aria-hidden="true"
     >
-      {{ asset.mime_type.split("/")[0]?.toUpperCase() || "FILE" }}
+      <component
+        :is="isImage ? Image : FileText"
+        :size="18"
+        :stroke-width="1.75"
+      />
+    </span>
+    <div class="asset-row__copy">
+      <strong>{{ asset.original_name }}</strong>
+      <span class="muted">
+        {{ asset.mime_type }} · {{ size }}<template v-if="asset.width && asset.height"> · {{ asset.width }} × {{ asset.height }}</template>
+      </span>
     </div>
-    <div class="asset-copy">
-      <h2>{{ asset.original_name }}</h2>
-      <p>{{ asset.mime_type }} · {{ asset.byte_size.toLocaleString() }} bytes</p>
-      <p v-if="asset.width && asset.height">
-        {{ asset.width }} × {{ asset.height }}
-      </p>
-      <p class="version">
-        Version {{ asset.version }}
-      </p>
-    </div>
+    <time
+      class="asset-row__date muted"
+      :datetime="asset.created_at"
+    >{{ formatDate(asset.created_at) }}</time>
     <UiButton
-      variant="danger"
+      variant="danger-quiet"
       size="sm"
       type="button"
-      :aria-label="`Delete asset ${asset.original_name}`"
+      :aria-label="t('media.delete_of', { name: asset.original_name })"
       :disabled="disabled"
       @click="emit('remove', asset)"
     >
-      Delete
+      {{ t("common.actions.delete") }}
     </UiButton>
-  </article>
+  </li>
 </template>
 
 <style scoped>
-.asset-card { display: grid; gap: .75rem; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: center; padding: .8rem; border: 1px solid #d5dbe5; border-radius: .8rem; }
-.asset-preview { display: grid; min-height: 4rem; place-items: center; border-radius: .55rem; color: #1d4ed8; background: #dbeafe; font-size: .7rem; font-weight: 800; }
-.asset-copy { min-width: 0; }
-h2, p { margin-top: 0; }
-h2 { margin-bottom: .25rem; color: #172033; font-size: 1rem; overflow-wrap: anywhere; }
-p { margin-bottom: .2rem; color: #526078; font-size: .8rem; overflow-wrap: anywhere; }
-.version { color: #667085; }
-button { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #aeb9c9; border-radius: .55rem; color: #172033; background: white; cursor: pointer; font: inherit; font-weight: 750; }
-button:disabled { cursor: wait; opacity: .55; }
-@media (max-width: 34rem) { .asset-card { grid-template-columns: 3.5rem minmax(0, 1fr); } .asset-card button { grid-column: 1 / -1; justify-self: start; } }
+.asset-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.asset-row:last-child {
+  border-bottom: 0;
+}
+
+.asset-row__icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-action);
+  background: var(--color-action-soft);
+}
+
+.asset-row__copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.asset-row__copy strong {
+  overflow-wrap: anywhere;
+}
+
+.asset-row__copy span,
+.asset-row__date {
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 40rem) {
+  .asset-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .asset-row__date {
+    display: none;
+  }
+
+  .asset-row > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
 </style>

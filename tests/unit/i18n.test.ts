@@ -28,7 +28,7 @@ describe("admin i18n", () => {
   });
 
   it("keeps Thai and English catalogs in step", () => {
-    for (const category of ["common", "auth", "navigation", "dashboard", "validation"]) {
+    for (const category of ["common", "auth", "navigation", "dashboard", "validation", "publishing", "media", "menus", "seo"]) {
       const english = Object.keys(loadBundledCatalog("en", category) ?? {}).sort();
       const thai = Object.keys(loadBundledCatalog("th", category) ?? {}).sort();
       expect(thai, category).toEqual(english);

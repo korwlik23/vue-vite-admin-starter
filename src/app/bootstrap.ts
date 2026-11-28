@@ -8,6 +8,8 @@ import { moduleManifest } from "@/app/modules/manifest";
 import { activateModules } from "@/app/modules/activate";
 import { createQueryClient } from "@/app/query-client";
 import { createAppRouter } from "@/app/router";
+import { createRouteAccess } from "@/app/router/guards/access";
+import { routeAccessKey } from "@/shared/permissions/route-access";
 import {
   loadRuntimeConfig,
   type RuntimeConfig,
@@ -160,7 +162,12 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     enabledModuleIDs: () => enabledModuleIDs,
     permissions: () => permissions,
   });
+  const routeAccess = createRouteAccess(router, {
+    enabledModuleIDs: () => enabledModuleIDs,
+    permissions: () => permissions,
+  });
   createApp(App)
+    .provide(routeAccessKey, routeAccess)
     .use(i18n)
     .use(createPinia())
     .use(VueQueryPlugin, { queryClient: createQueryClient() })

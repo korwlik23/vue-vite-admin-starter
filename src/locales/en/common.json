@@ -8,5 +8,12 @@
   "skip_to_content": "Skip to content",
   "status.loading": "Loading",
   "status.error_title": "Something went wrong",
-  "status.error_body": "We could not load this page. Check your connection and try again."
+  "status.error_body": "We could not load this page. Check your connection and try again.",
+  "actions.delete": "Delete",
+  "actions.edit": "Edit",
+  "actions.remove": "Remove",
+  "actions.saving": "Saving…",
+  "forbidden.title": "Permission required",
+  "forbidden.body": "Ask an administrator to grant the exact permission needed for this area.",
+  "forbidden.home": "Return to dashboard"
 }

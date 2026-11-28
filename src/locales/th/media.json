@@ -1,0 +1,19 @@
+{
+  "title": "คลังสื่อ",
+  "summary": "รูปภาพและ PDF สำหรับใช้ในหน้าเว็บ ไฟล์เก็บแบบส่วนตัวและผ่านการตรวจก่อนบันทึก",
+  "loading": "กำลังโหลดคลังสื่อ…",
+  "upload.title": "อัปโหลดไฟล์",
+  "upload.hint": "รองรับ PNG, JPEG, WebP, GIF และ PDF",
+  "upload.choose": "เลือกไฟล์",
+  "upload.pending": "กำลังอัปโหลด…",
+  "uploaded": "อัปโหลด {name} แล้ว",
+  "list_label": "ไฟล์ในคลังสื่อ",
+  "empty_title": "ยังไม่มีไฟล์",
+  "empty_body": "อัปโหลดรูปหรือ PDF เพื่อใช้ในเนื้อหา",
+  "delete_of": "ลบไฟล์ {name}",
+  "confirm_delete": "ลบ {name} ใช่ไหม หน้าที่ใช้ไฟล์นี้จะไม่มีไฟล์แสดง",
+  "deleted": "ลบ {name} แล้ว",
+  "size.bytes": "{value} B",
+  "size.kb": "{value} KB",
+  "size.mb": "{value} MB"
+}

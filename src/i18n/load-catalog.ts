@@ -2,11 +2,19 @@ import authEN from "@/locales/en/auth.json";
 import commonEN from "@/locales/en/common.json";
 import dashboardEN from "@/locales/en/dashboard.json";
 import navigationEN from "@/locales/en/navigation.json";
+import mediaEN from "@/locales/en/media.json";
+import menusEN from "@/locales/en/menus.json";
+import publishingEN from "@/locales/en/publishing.json";
+import seoEN from "@/locales/en/seo.json";
 import validationEN from "@/locales/en/validation.json";
 import authTH from "@/locales/th/auth.json";
 import commonTH from "@/locales/th/common.json";
 import dashboardTH from "@/locales/th/dashboard.json";
 import navigationTH from "@/locales/th/navigation.json";
+import mediaTH from "@/locales/th/media.json";
+import menusTH from "@/locales/th/menus.json";
+import publishingTH from "@/locales/th/publishing.json";
+import seoTH from "@/locales/th/seo.json";
 import validationTH from "@/locales/th/validation.json";
 import {
   parseCatalog,
@@ -20,6 +28,10 @@ const bundles: Record<string, Record<string, unknown>> = {
     common: commonEN,
     dashboard: dashboardEN,
     navigation: navigationEN,
+    media: mediaEN,
+    menus: menusEN,
+    publishing: publishingEN,
+    seo: seoEN,
     validation: validationEN,
   },
   th: {
@@ -27,6 +39,10 @@ const bundles: Record<string, Record<string, unknown>> = {
     common: commonTH,
     dashboard: dashboardTH,
     navigation: navigationTH,
+    media: mediaTH,
+    menus: menusTH,
+    publishing: publishingTH,
+    seo: seoTH,
     validation: validationTH,
   },
 };

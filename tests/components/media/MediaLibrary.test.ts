@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { RouterLinkStub, config, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import MediaLibraryView from "@/modules/media/views/MediaLibraryView.vue";
@@ -17,6 +17,9 @@ const asset: Asset = {
   width: 1200,
   height: 630,
 };
+
+// Screens link to each other; these tests render one screen without a router.
+config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub };
 
 describe("D4 MediaLibrary", () => {
   it("renders safe asset metadata and does not expose storage keys", () => {

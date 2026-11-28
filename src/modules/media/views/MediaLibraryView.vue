@@ -1,143 +1,110 @@
 <script setup lang="ts">
-/* eslint-disable vue/require-default-prop */
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import type { Asset } from "@/modules/media/api/assets.client";
 import MediaDetails from "@/modules/media/components/MediaDetails.vue";
 import MediaUploader, { type MediaUploadFile } from "@/modules/media/components/MediaUploader.vue";
-import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
-import { safeError } from "@/shared/api/errors";
-import UiButton from "@/shared/components/ui/UiButton.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
+import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
 
+/** Uploaded images and PDFs for use in content. New uploads appear at the top straight away. */
 const props = withDefaults(defineProps<{
   assets?: readonly Asset[];
   loading?: boolean;
   error?: string;
   forbidden?: boolean;
-  retry?: () => void;
+  retry?: (() => void) | undefined;
+  navigate?: ((to: string) => unknown) | undefined;
   upload: (file: MediaUploadFile) => Promise<Asset>;
   remove: (asset: Asset) => Promise<void>;
-}>(), { assets: () => [], loading: false, forbidden: false });
+}>(), {
+  assets: () => [],
+  loading: false,
+  error: "",
+  forbidden: false,
+  retry: undefined,
+  navigate: undefined,
+});
 
+const { t } = useI18n();
+const mutation = useMutationState();
 const localAssets = ref<Asset[]>([...props.assets]);
-const busyID = ref("");
-const localError = ref("");
-const notice = ref("");
+
+watch(() => props.assets, (assets) => {
+  localAssets.value = [...assets];
+});
 
 async function uploadFile(file: MediaUploadFile): Promise<Asset> {
-  localError.value = "";
+  mutation.error.value = "";
   const asset = await props.upload(file);
   localAssets.value = [asset, ...localAssets.value];
-  notice.value = "Media uploaded and finalized.";
+  mutation.notice.value = t("media.uploaded", { name: asset.original_name });
   return asset;
 }
 
 async function removeAsset(asset: Asset): Promise<void> {
-  if (busyID.value) return;
-  if (typeof globalThis.confirm === "function" && !globalThis.confirm(`Delete ${asset.original_name}?`)) return;
-  busyID.value = asset.id;
-  localError.value = "";
-  notice.value = "";
-  try {
-    await props.remove(asset);
-    localAssets.value = localAssets.value.filter((item) => item.id !== asset.id);
-    notice.value = "Media asset deleted.";
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busyID.value = "";
-  }
+  if (!confirmAction(t("media.confirm_delete", { name: asset.original_name }))) return;
+  const done = await mutation.run(asset.id, async () => { await props.remove(asset); return true; }, t("media.deleted", { name: asset.original_name }));
+  if (done !== undefined) localAssets.value = localAssets.value.filter((item) => item.id !== asset.id);
 }
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="media-library-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        MEDIA · PRIVATE ASSETS
-      </p>
-      <h1 id="media-library-title">
-        Media library
-      </h1>
-      <p class="intro">
-        Upload and manage private media without exposing storage keys or raw upload details.
-      </p>
-    </header>
-    <ForbiddenState v-if="forbidden" />
-    <div
-      v-else-if="loading"
-      class="panel state"
-      role="status"
+  <UiPage>
+    <UiPageHeader
+      :title="t('media.title')"
+      :description="t('media.summary')"
+    />
+    <MutationNotices
+      :notice="mutation.notice.value"
+      :error="mutation.error.value"
+    />
+    <ScreenState
+      :forbidden="forbidden"
+      :loading="loading"
+      :error="error"
+      :retry="retry"
+      :loading-label="t('media.loading')"
     >
-      Loading media assets…
-    </div>
-    <template v-else>
-      <section
-        v-if="error || localError"
-        class="panel error-panel"
-        role="alert"
-      >
-        <h2>Media library unavailable</h2>
-        <p>{{ error || localError }}</p>
-        <UiButton
-          v-if="retry"
-          variant="secondary"
-          type="button"
-          @click="retry()"
-        >
-          Try again
-        </UiButton>
-      </section>
-      <p
-        v-if="notice"
-        class="notice"
-        role="status"
-      >
-        {{ notice }}
-      </p>
       <MediaUploader
         :upload="uploadFile"
-        :disabled="Boolean(busyID)"
+        :disabled="Boolean(mutation.busy.value)"
       />
-      <section
+      <UiEmptyState
         v-if="localAssets.length === 0"
-        class="panel state"
-      >
-        <h2>No media assets</h2>
-        <p>Upload an image or PDF to use it in content.</p>
-      </section>
-      <div
+        :title="t('media.empty_title')"
+        :description="t('media.empty_body')"
+      />
+      <ul
         v-else
         class="asset-list"
-        aria-label="Media assets"
+        :aria-label="t('media.list_label')"
       >
         <MediaDetails
           v-for="asset in localAssets"
           :key="asset.id"
           :asset="asset"
-          :disabled="busyID === asset.id"
+          :disabled="mutation.busy.value === asset.id"
           @remove="removeAsset"
         />
-      </div>
-    </template>
-  </section>
+      </ul>
+    </ScreenState>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(90rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-h2 { color: #172033; font-size: 1.2rem; }
-.eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.intro { color: #526078; line-height: 1.6; }
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.state { padding-block: 3rem; text-align: center; }
-.error-panel { border-color: #f0b5bd; color: #881337; background: #fff1f2; }
-.notice { padding: .7rem .85rem; border: 1px solid #b8d9c1; border-radius: .55rem; color: #14532d; background: #f0fdf4; font-weight: 650; }
-.error-panel button { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #aeb9c9; border-radius: .55rem; background: white; cursor: pointer; font: inherit; font-weight: 750; }
-.asset-list { display: grid; gap: .7rem; margin-top: 1rem; }
+.asset-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
 </style>

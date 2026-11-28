@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { RouterLinkStub, config, flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import ContentEditor from "@/modules/publishing/views/ContentEditor.vue";
@@ -24,6 +24,9 @@ const savedContent: PublishingContent = {
   geo: { region: "", locality: "" },
   aeo: { question: "", answer: "" },
 };
+
+// Screens link to each other; these tests render one screen without a router.
+config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub };
 
 describe("D3 ContentEditor", () => {
   it("submits a schema-valid editor payload and announces success", async () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "danger-quiet";
 type ButtonSize = "sm" | "md" | "lg";
 
 const props = withDefaults(
@@ -76,6 +76,8 @@ const isDisabled = computed(() => props.disabled || props.loading);
 .ui-button--ghost { color: var(--color-action); background: transparent; }
 .ui-button--danger { color: var(--color-text-inverse); background: var(--color-danger); }
 .ui-button--danger:hover:not(:disabled) { background: var(--color-danger-hover); }
+.ui-button--danger-quiet { color: var(--color-danger); border-color: var(--color-border); background: var(--color-surface); }
+.ui-button--danger-quiet:hover:not(:disabled) { border-color: var(--color-danger); background: var(--color-danger-soft); }
 .ui-button__spinner {
   width: 0.9rem;
   height: 0.9rem;

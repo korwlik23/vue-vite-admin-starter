@@ -1,261 +1,187 @@
 <script setup lang="ts">
-/* eslint-disable vue/require-default-prop */
-import { reactive, ref, watch } from "vue";
+import { computed } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import type { ContentAudit, RunContentAuditRequest } from "@/modules/discoverability/api/audits.client";
 import type { SEODefaults, SEOUpdateRequest } from "@/modules/discoverability/api/settings.client";
+import AuditRunner from "@/modules/discoverability/components/AuditRunner.vue";
 import ContentAuditPanel from "@/modules/discoverability/components/ContentAuditPanel.vue";
-import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
-import { safeError } from "@/shared/api/errors";
-import UiButton from "@/shared/components/ui/UiButton.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import SeoDefaultsForm from "@/modules/discoverability/components/SeoDefaultsForm.vue";
+import SeoTabs from "@/modules/discoverability/components/SeoTabs.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
+import UiCard from "@/shared/components/ui/UiCard.vue";
+import type { LocaleOption } from "@/shared/components/ui/UiLocaleSelect.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
 import UiSelect from "@/shared/components/ui/UiSelect.vue";
-import UiTextarea from "@/shared/components/ui/UiTextarea.vue";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
+/** SEO defaults for one language, plus content audits against the SEO rules. */
 const props = withDefaults(defineProps<{
   audits?: readonly ContentAudit[];
-  seo?: SEODefaults;
+  seo?: SEODefaults | undefined;
+  locales?: readonly LocaleOption[];
+  content?: readonly { content_id: string; title: string; path: string }[];
   loading?: boolean;
   error?: string;
   forbidden?: boolean;
-  retry?: () => void;
+  retry?: (() => void) | undefined;
+  navigate?: ((to: string) => unknown) | undefined;
   runAudit: (input?: RunContentAuditRequest) => Promise<ContentAudit>;
   saveSEO: (input: SEOUpdateRequest) => Promise<SEODefaults>;
-}>(), { audits: () => [], loading: false, forbidden: false });
-
-const emit = defineEmits<{ auditCompleted: [value: ContentAudit]; seoSaved: [value: SEODefaults] }>();
-
-const seoDraft = reactive<SEOUpdateRequest>({
-  locale_id: props.seo?.locale_id ?? "",
-  title: props.seo?.title ?? "",
-  description: props.seo?.description ?? "",
-  canonical_base: props.seo?.canonical_base ?? "",
-  robots: props.seo?.robots ?? "index,follow",
-  expected_version: props.seo?.version ?? 0,
+}>(), {
+  audits: () => [],
+  seo: undefined,
+  locales: () => [],
+  content: () => [],
+  loading: false,
+  error: "",
+  forbidden: false,
+  retry: undefined,
+  navigate: undefined,
 });
-const auditInput = reactive<RunContentAuditRequest>({
-  content_id: props.audits[0]?.content_id ?? "",
-  locale_id: props.audits[0]?.locale_id ?? props.seo?.locale_id ?? "",
-});
-const busy = ref("");
-const localError = ref("");
-const notice = ref("");
 
-watch(() => props.seo, (seo) => {
-  if (!seo) return;
-  Object.assign(seoDraft, {
-    locale_id: seo.locale_id,
-    title: seo.title,
-    description: seo.description,
-    canonical_base: seo.canonical_base,
-    robots: seo.robots,
-    expected_version: seo.version,
-  });
-  if (!auditInput.locale_id) auditInput.locale_id = seo.locale_id;
-}, { deep: true });
+const { t } = useI18n();
+const mutation = useMutationState();
+const localeID = computed(() => props.seo?.locale_id ?? props.audits[0]?.locale_id ?? "");
+const localeCode = computed(() => props.locales.find((locale) => locale.id === localeID.value)?.code ?? "");
+const titles = computed(() => new Map(props.content.map((item) => [item.content_id, item.title])));
 
-watch(() => props.audits, (audits) => {
-  const first = audits[0];
-  if (first) {
-    auditInput.content_id = first.content_id;
-    auditInput.locale_id = first.locale_id;
-  }
-}, { deep: true });
-
-async function submitSEO(): Promise<void> {
-  if (busy.value) return;
-  busy.value = "seo";
-  localError.value = "";
-  notice.value = "";
-  try {
-    const saved = await props.saveSEO({ ...seoDraft, expected_version: props.seo?.version ?? seoDraft.expected_version });
-    notice.value = "SEO defaults saved.";
-    emit("seoSaved", saved);
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busy.value = "";
-  }
+async function saveDefaults(input: SEOUpdateRequest): Promise<void> {
+  const saved = await mutation.run("seo", () => props.saveSEO(input), t("seo.defaults.saved"));
+  if (saved !== undefined) props.retry?.();
 }
 
-async function submitAudit(): Promise<void> {
-  if (busy.value) return;
-  if (!auditInput.content_id || !auditInput.locale_id) {
-    localError.value = "Content and locale are required to run an audit.";
+async function startAudit(contentID: string): Promise<void> {
+  if (!localeID.value) {
+    mutation.error.value = t("seo.audit.no_locale");
     return;
   }
-  busy.value = "audit";
-  localError.value = "";
-  notice.value = "";
-  try {
-    const audit = await props.runAudit({ ...auditInput });
-    notice.value = "Content audit completed.";
-    emit("auditCompleted", audit);
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busy.value = "";
-  }
+  const audit = await mutation.run("audit", () => props.runAudit({ content_id: contentID, locale_id: localeID.value }), t("seo.audit.done"));
+  if (audit !== undefined) props.retry?.();
+}
+
+function showLocale(code: string | number): void {
+  void props.navigate?.(`/discoverability?locale=${encodeURIComponent(String(code))}`);
 }
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="discoverability-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        DISCOVERABILITY · SEO
-      </p>
-      <h1 id="discoverability-title">
-        Discoverability controls
-      </h1>
-      <p class="intro">
-        Manage locale defaults and run bounded content audits without exposing internal storage or provider details.
-      </p>
-    </header>
-    <ForbiddenState v-if="props.forbidden" />
-    <div
-      v-else-if="props.loading"
-      class="panel state"
-      role="status"
+  <UiPage class="seo-page">
+    <UiPageHeader
+      :title="t('seo.title')"
+      :description="t('seo.summary')"
+    />
+    <SeoTabs />
+    <label
+      v-if="locales.length > 1"
+      class="field seo-page__locale"
     >
-      Loading discoverability settings…
-    </div>
-    <template v-else>
-      <p
-        v-if="props.error || localError"
-        class="error-panel"
-        role="alert"
+      {{ t("seo.field.locale") }}
+      <UiSelect
+        :model-value="localeCode"
+        name="seo_locale"
+        @update:model-value="showLocale"
       >
-        {{ props.error || localError }}
-      </p>
-      <p
-        v-if="notice"
-        class="notice"
-        role="status"
-      >
-        {{ notice }}
-      </p>
-      <form
-        class="panel seo-form"
-        @submit.prevent="submitSEO"
-      >
-        <div>
-          <p class="eyebrow">
-            SEO DEFAULTS
-          </p><h2>Locale metadata</h2>
-        </div>
-        <div class="fields">
-          <label>Locale ID<UiInput
-            v-model.trim="seoDraft.locale_id"
-            required
-          /></label>
-          <label>Title<UiInput
-            v-model.trim="seoDraft.title"
-            required
-            maxlength="160"
-          /></label>
-          <label class="wide">Description<UiTextarea
-            v-model.trim="seoDraft.description"
-            required
-            maxlength="320"
-          /></label>
-          <label>Canonical base<UiInput
-            v-model.trim="seoDraft.canonical_base"
-            required
-            type="url"
-          /></label>
-          <label>Robots<UiSelect v-model="seoDraft.robots"><option value="index,follow">index,follow</option><option value="noindex,follow">noindex,follow</option><option value="index,nofollow">index,nofollow</option><option value="noindex,nofollow">noindex,nofollow</option></UiSelect></label>
-        </div>
-        <UiButton
-          :loading="busy === 'seo'"
-          loading-label="Saving…"
-          type="submit"
-          :disabled="busy !== ''"
+        <option
+          v-for="locale in locales"
+          :key="locale.id"
+          :value="locale.code"
         >
-          Save SEO defaults
-        </UiButton>
-      </form>
-      <section class="panel audit-runner">
-        <div>
-          <p class="eyebrow">
-            CONTENT AUDIT
-          </p><h2>Check a translation</h2><p class="helper">
-            The audit response is rendered as bounded rule findings.
-          </p>
-        </div>
-        <div class="fields">
-          <label>Content ID<UiInput
-            v-model.trim="auditInput.content_id"
-            required
-          /></label>
-          <label>Locale ID<UiInput
-            v-model.trim="auditInput.locale_id"
-            required
-          /></label>
-        </div>
-        <UiButton
-          :loading="busy === 'audit'"
-          loading-label="Running…"
-          type="button"
-          :disabled="busy !== '' || !auditInput.content_id || !auditInput.locale_id"
-          aria-label="Run content audit"
-          @click="submitAudit"
-        >
-          Run content audit
-        </UiButton>
-      </section>
+          {{ locale.name }} ({{ locale.code }})
+        </option>
+      </UiSelect>
+    </label>
+    <MutationNotices
+      :notice="mutation.notice.value"
+      :error="mutation.error.value"
+    />
+    <ScreenState
+      :forbidden="forbidden"
+      :loading="loading"
+      :error="error"
+      :retry="retry"
+      :loading-label="t('seo.loading')"
+    >
+      <UiCard
+        :title="t('seo.defaults.title')"
+        :description="t('seo.defaults.summary')"
+      >
+        <SeoDefaultsForm
+          :seo="seo"
+          :busy="mutation.busy.value === 'seo'"
+          @submit="saveDefaults"
+        />
+      </UiCard>
+      <UiCard
+        :title="t('seo.audit.title')"
+        :description="t('seo.audit.summary')"
+      >
+        <AuditRunner
+          :content="content"
+          :initial-content="audits[0]?.content_id ?? ''"
+          :busy="mutation.busy.value === 'audit'"
+          @run="startAudit"
+        />
+      </UiCard>
       <section
-        class="audit-list"
+        class="seo-page__audits"
         aria-labelledby="audit-results-title"
       >
-        <div class="section-heading">
-          <h2 id="audit-results-title">
-            Recent audits
-          </h2><span>{{ props.audits.length }}</span>
-        </div>
+        <h2 id="audit-results-title">
+          {{ t("seo.audit.recent") }}
+        </h2>
         <p
-          v-if="props.audits.length === 0"
-          class="panel state"
+          v-if="audits.length === 0"
+          class="muted"
         >
-          No content audits yet.
+          {{ t("seo.audit.empty") }}
         </p>
-        <ContentAuditPanel
-          v-for="audit in props.audits"
+        <div
           v-else
-          :key="audit.id"
-          :audit="audit"
-        />
+          class="seo-page__audit-list"
+        >
+          <ContentAuditPanel
+            v-for="audit in audits"
+            :key="audit.id"
+            :audit="audit"
+            :title="titles.get(audit.content_id)"
+          />
+        </div>
       </section>
-    </template>
-  </section>
+    </ScreenState>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(80rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-h2 { margin-bottom: .4rem; color: #172033; font-size: 1.2rem; }
-.eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.intro, .helper { color: #526078; line-height: 1.5; }
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.seo-form, .audit-runner { display: grid; gap: .9rem; margin-bottom: .8rem; }
-.fields { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: end; }
-.wide { grid-column: span 2; }
-label { display: grid; gap: .3rem; color: #526078; font-size: .78rem; font-weight: 700; }
-input, textarea, select { min-height: 2.6rem; padding: .45rem .6rem; border: 1px solid #aeb9c9; border-radius: .5rem; background: white; font: inherit; }
-textarea { min-height: 5.5rem; resize: vertical; }
-button { min-height: 2.75rem; width: fit-content; padding: .5rem .8rem; border: 1px solid #aeb9c9; border-radius: .55rem; color: white; background: #155eef; cursor: pointer; font: inherit; font-weight: 750; }
-button:disabled { cursor: wait; opacity: .65; }
-.audit-list { display: grid; gap: .8rem; margin-top: 1.5rem; }
-.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.section-heading span { min-width: 1.8rem; padding: .25rem .45rem; border-radius: 999px; color: #344054; background: #e2e8f0; text-align: center; font-size: .78rem; font-weight: 750; }
-.state { padding-block: 2rem; text-align: center; }
-.error-panel, .notice { margin-block: 0 .8rem; padding: .7rem .85rem; border-radius: .55rem; }
-.error-panel { border: 1px solid #f0b5bd; color: #881337; background: #fff1f2; }
-.notice { border: 1px solid #b8d9c1; color: #14532d; background: #f0fdf4; font-weight: 650; }
-@media (max-width: 42rem) { .wide { grid-column: auto; } }
+.seo-page {
+  max-width: 64rem;
+}
+
+.seo-page__locale {
+  max-width: 16rem;
+}
+
+.seo-page__audits {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.seo-page__audits h2 {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.seo-page__audits p {
+  margin: 0;
+}
+
+.seo-page__audit-list {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
 </style>

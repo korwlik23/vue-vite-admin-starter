@@ -1,3 +1,5 @@
+import type { RouteLocationNormalizedLoaded } from "vue-router";
+
 import {
   listDiscoverabilityAudits,
   runDiscoverabilityAudit,
@@ -12,9 +14,10 @@ import {
   getDiscoverabilitySEO,
   updateDiscoverabilitySEO,
 } from "@/modules/discoverability/api/settings.client";
-import { listLocales } from "@/modules/localization/api/locales.client";
 import type { APIClient } from "@/shared/api/client";
 import type { CMSRouteAdapter } from "@/app/router/cms/CMSRouteLoader.vue";
+import { loadLocaleOptions } from "@/app/router/cms/adapters/locales";
+import { listAllContent } from "@/app/router/cms/adapters/publishing";
 
 export function redirectsAdapter(client: APIClient): CMSRouteAdapter {
   return {
@@ -24,11 +27,17 @@ export function redirectsAdapter(client: APIClient): CMSRouteAdapter {
       update: ({ id, ...input }: Parameters<typeof updateDiscoverabilityRedirect>[2] & { id: string }) => updateDiscoverabilityRedirect(client, id, input),
       remove: ({ id, expected_version }: { id: string; expected_version: number }) => deleteDiscoverabilityRedirect(client, id, { expected_version }),
     },
-    load: async () => ({ redirects: (await listDiscoverabilityRedirects(client, { limit: 100 })).items }),
+    load: async () => {
+      const [redirects, locales] = await Promise.all([
+        listDiscoverabilityRedirects(client, { limit: 100 }),
+        loadLocaleOptions(client),
+      ]);
+      return { redirects: redirects.items, locales };
+    },
   };
 }
 
-export function discoverabilityAdapter(client: APIClient): CMSRouteAdapter {
+export function discoverabilityAdapter(client: APIClient, route: RouteLocationNormalizedLoaded): CMSRouteAdapter {
   let localeID = "";
   return {
     initial: {
@@ -38,15 +47,18 @@ export function discoverabilityAdapter(client: APIClient): CMSRouteAdapter {
       saveSEO: (input: Parameters<typeof updateDiscoverabilitySEO>[1]) => updateDiscoverabilitySEO(client, input),
     },
     load: async () => {
-      const locales = (await listLocales(client)).items;
-      const locale = locales.find((item) => item.default && item.enabled) ?? locales.find((item) => item.enabled) ?? locales[0];
-      if (!locale) return { audits: [], seo: undefined };
+      const locales = await loadLocaleOptions(client);
+      const requested = route.query.locale;
+      const locale = locales.find((item) => item.code === requested) ?? locales.find((item) => item.default) ?? locales[0];
+      if (!locale) return { audits: [], seo: undefined, locales };
       localeID = locale.id;
-      const [seo, audits] = await Promise.all([
+      const [seo, audits, content] = await Promise.all([
         getDiscoverabilitySEO(client, localeID),
         listDiscoverabilityAudits(client, { localeId: localeID, limit: 100 }),
+        // Only used to name content in the audit picker; SEO still works for people who cannot read content.
+        listAllContent(client, locale.code).catch(() => []),
       ]);
-      return { seo, audits: audits.items };
+      return { seo, audits: audits.items, locales, content };
     },
   };
 }

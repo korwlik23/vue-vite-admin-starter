@@ -1,25 +1,41 @@
 <script setup lang="ts">
- 
-import { reactive, ref, watch } from "vue";
+import { computed, reactive, watch } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import type { Menu, MenuItem, MenuItemInput, MenuUpdateRequest } from "@/modules/navigation/api/menus.client";
+import MenuSettingsFields from "@/modules/navigation/components/MenuSettingsFields.vue";
 import MenuTreeEditor from "@/modules/navigation/components/MenuTreeEditor.vue";
-import { safeError } from "@/shared/api/errors";
-import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
-import UiCheckbox from "@/shared/components/ui/UiCheckbox.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
+import UiCard from "@/shared/components/ui/UiCard.vue";
+import type { LocaleOption } from "@/shared/components/ui/UiLocaleSelect.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
+import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
 
-const props = defineProps<{
-  menu: Menu;
+/** Edit one menu and its items. Saves carry the loaded version, so a parallel edit is refused instead of overwritten. */
+const props = withDefaults(defineProps<{
+  menu?: Menu | undefined;
+  locales?: readonly LocaleOption[];
   save: (input: MenuUpdateRequest) => Promise<Menu>;
-  remove?: (input: { id: string; expected_version: number }) => Promise<void>;
+  remove?: ((input: { id: string; expected_version: number }) => Promise<void>) | undefined;
   loading?: boolean;
   error?: string;
   forbidden?: boolean;
-}>();
-
-const emit = defineEmits<{ saved: [value: Menu]; removed: [value: string] }>();
+  retry?: (() => void) | undefined;
+  navigate?: ((to: string) => unknown) | undefined;
+}>(), {
+  menu: undefined,
+  locales: () => [],
+  remove: undefined,
+  loading: false,
+  error: "",
+  forbidden: false,
+  retry: undefined,
+  navigate: undefined,
+});
 
 interface MenuDraft {
   key: string;
@@ -28,6 +44,9 @@ interface MenuDraft {
   enabled: boolean;
   items: MenuItemInput[];
 }
+
+const { t } = useI18n();
+const mutation = useMutationState();
 
 function toInput(items: readonly MenuItem[]): MenuItemInput[] {
   return items.map((item) => ({
@@ -42,180 +61,132 @@ function toInput(items: readonly MenuItem[]): MenuItemInput[] {
   }));
 }
 
+// Order on screen is the order on the site: positions follow the list after adds and removals.
+function withPositions(items: readonly MenuItemInput[]): MenuItemInput[] {
+  return items.map((item, position) => ({
+    ...item,
+    position,
+    ...(item.children ? { children: withPositions(item.children) } : {}),
+  }));
+}
+
 function copyMenu(menu: Menu): MenuDraft {
   return { key: menu.key, name: menu.name, locale_id: menu.locale_id, enabled: menu.enabled, items: toInput(menu.items) };
 }
 
-const draft = reactive<MenuDraft>(copyMenu(props.menu));
-const busy = ref(false);
-const localError = ref("");
-const notice = ref("");
+// The route renders this view before the menu has loaded; the form fills in once it arrives.
+const draft = reactive<MenuDraft>({ key: "", name: "", locale_id: "", enabled: true, items: [] });
 
-watch(() => props.menu, (menu) => Object.assign(draft, copyMenu(menu)), { deep: true });
+watch(() => props.menu, (menu) => {
+  if (menu) Object.assign(draft, copyMenu(menu));
+}, { deep: true, immediate: true });
+
+const title = computed(() => props.menu ? t("menus.editor.title", { name: props.menu.name }) : t("menus.list.title"));
 
 async function saveMenu(): Promise<void> {
-  if (busy.value) return;
-  busy.value = true;
-  localError.value = "";
-  notice.value = "";
-  try {
-    const saved = await props.save({ ...draft, expected_version: props.menu.version });
-    notice.value = "Menu saved.";
-    emit("saved", saved);
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busy.value = false;
-  }
+  const menu = props.menu;
+  if (!menu) return;
+  const saved = await mutation.run("save", () => props.save({
+    ...draft,
+    name: draft.name.trim(),
+    key: draft.key.trim(),
+    items: withPositions(draft.items),
+    expected_version: menu.version,
+  }), t("menus.editor.saved"));
+  if (saved !== undefined) props.retry?.();
 }
 
 async function removeMenu(): Promise<void> {
-  if (!props.remove || busy.value || !globalThis.confirm(`Delete menu ${props.menu.name}?`)) return;
-  busy.value = true;
-  localError.value = "";
-  try {
-    await props.remove({ id: props.menu.id, expected_version: props.menu.version });
-    emit("removed", props.menu.id);
-  } catch (error) {
-    localError.value = safeError(error).message;
-  } finally {
-    busy.value = false;
-  }
+  const { menu, remove } = props;
+  if (!menu || !remove || !confirmAction(t("menus.editor.confirm_delete", { name: menu.name }))) return;
+  const done = await mutation.run("delete", async () => {
+    await remove({ id: menu.id, expected_version: menu.version });
+    return true;
+  }, t("menus.editor.deleted"));
+  if (done !== undefined) void props.navigate?.("/navigation/menus");
 }
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="menu-editor-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        NAVIGATION · MENU EDITOR
-      </p>
-      <h1 id="menu-editor-title">
-        Edit {{ props.menu.name }}
-      </h1>
-      <p class="intro">
-        Changes use the server version so another editor cannot silently overwrite this menu.
-      </p>
-    </header>
-    <ForbiddenState v-if="props.forbidden" />
-    <div
-      v-else-if="props.loading"
-      class="panel state"
-      role="status"
+  <UiPage class="menu-editor">
+    <UiPageHeader
+      :title="title"
+      :description="t('menus.editor.summary')"
     >
-      Loading menu…
-    </div>
-    <section
-      v-else
-      class="panel editor"
-      aria-describedby="menu-editor-help"
-    >
-      <p
-        id="menu-editor-help"
-        class="helper"
-      >
-        Version {{ props.menu.version }} · {{ props.menu.locale_id }}
-      </p>
-      <div class="fields">
-        <label>Key<UiInput
-          v-model.trim="draft.key"
-          :disabled="busy"
-          autocomplete="off"
-        /></label>
-        <label>Name<UiInput
-          v-model.trim="draft.name"
-          :disabled="busy"
-          autocomplete="off"
-        /></label>
-        <label>Locale ID<UiInput
-          v-model.trim="draft.locale_id"
-          :disabled="busy"
-          autocomplete="off"
-        /></label>
-        <UiCheckbox
-          v-model="draft.enabled"
-          class="enabled"
-          :disabled="busy"
+      <template #actions>
+        <UiButtonLink
+          to="/navigation/menus"
+          variant="ghost"
+          size="sm"
         >
-          Enabled
-        </UiCheckbox>
-      </div>
-      <div class="tree-section">
-        <div>
-          <h2>Menu items</h2><p class="helper">
-            Use nested items for dropdowns. Targets are validated by the API.
-          </p>
-        </div>
-        <MenuTreeEditor
-          v-model="draft.items"
-          :disabled="busy"
+          {{ t("menus.editor.back") }}
+        </UiButtonLink>
+      </template>
+    </UiPageHeader>
+    <MutationNotices
+      :notice="mutation.notice.value"
+      :error="mutation.error.value"
+    />
+    <ScreenState
+      :forbidden="forbidden"
+      :loading="loading"
+      :error="error"
+      :retry="retry"
+      :loading-label="t('menus.editor.loading')"
+    >
+      <template v-if="menu">
+        <MenuSettingsFields
+          v-model:name="draft.name"
+          v-model:menu-key="draft.key"
+          v-model:locale-id="draft.locale_id"
+          v-model:enabled="draft.enabled"
+          :locales="locales"
+          :disabled="Boolean(mutation.busy.value)"
         />
-      </div>
-      <p
-        v-if="props.error || localError"
-        class="error-panel"
-        role="alert"
-      >
-        {{ props.error || localError }}
-      </p>
-      <p
-        v-if="notice"
-        class="notice"
-        role="status"
-      >
-        {{ notice }}
-      </p>
-      <footer class="actions">
-        <UiButton
-          :loading="busy"
-          loading-label="Saving…"
-          type="button"
-          :disabled="busy"
-          :aria-label="`Save menu ${props.menu.name}`"
-          @click="saveMenu"
+        <UiCard
+          :title="t('menus.editor.items')"
+          :description="t('menus.editor.items_hint')"
         >
-          Save menu
-        </UiButton>
-        <UiButton
-          v-if="props.remove"
-          variant="danger"
-          type="button"
-          class="danger"
-          :disabled="busy"
-          :aria-label="`Delete menu ${props.menu.name}`"
-          @click="removeMenu"
-        >
-          Delete menu
-        </UiButton>
-      </footer>
-    </section>
-  </section>
+          <MenuTreeEditor
+            v-model="draft.items"
+            :disabled="Boolean(mutation.busy.value)"
+          />
+        </UiCard>
+        <footer class="menu-editor__footer">
+          <UiButton
+            v-if="remove"
+            variant="danger-quiet"
+            type="button"
+            :disabled="Boolean(mutation.busy.value)"
+            :aria-label="t('menus.editor.delete_of', { name: menu.name })"
+            @click="removeMenu"
+          >
+            {{ t("menus.editor.delete") }}
+          </UiButton>
+          <UiButton
+            :loading="mutation.busy.value === 'save'"
+            :loading-label="t('common.actions.saving')"
+            type="button"
+            :disabled="Boolean(mutation.busy.value)"
+            :aria-label="t('menus.editor.save_of', { name: menu.name })"
+            @click="saveMenu"
+          >
+            {{ t("menus.editor.save") }}
+          </UiButton>
+        </footer>
+      </template>
+    </ScreenState>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(80rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, p { margin-top: 0; }
-h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-h2 { margin-bottom: .35rem; color: #172033; font-size: 1.2rem; }
-.eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
-.intro, .helper { color: #526078; line-height: 1.5; }
-.panel { padding: 1rem; border: 1px solid #d5dbe5; border-radius: 1rem; background: rgb(255 255 255 / 86%); }
-.state { padding-block: 3rem; text-align: center; }
-.fields { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
-label { display: grid; gap: .3rem; color: #526078; font-size: .78rem; font-weight: 700; }
-input { min-height: 2.6rem; padding: .45rem .6rem; border: 1px solid #aeb9c9; border-radius: .5rem; background: white; font: inherit; }
-input[type="checkbox"] { min-height: 1.1rem; width: 1.1rem; }
-.enabled { display: flex; min-height: 2.6rem; align-items: center; gap: .4rem; }
-.tree-section { display: grid; gap: .9rem; margin-top: 1.6rem; }
-.error-panel, .notice { margin-block: 1rem 0; padding: .7rem .85rem; border-radius: .55rem; }
-.error-panel { border: 1px solid #f0b5bd; color: #881337; background: #fff1f2; }
-.notice { border: 1px solid #b8d9c1; color: #14532d; background: #f0fdf4; font-weight: 650; }
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
-button { min-height: 2.75rem; padding: .5rem .8rem; border: 1px solid #aeb9c9; border-radius: .55rem; color: white; background: #155eef; cursor: pointer; font: inherit; font-weight: 750; }
-button:disabled { cursor: wait; opacity: .65; }
-button.danger { color: #9f1239; background: white; border-color: #f0b5bd; }
+.menu-editor {
+  max-width: 64rem;
+}
+
+.menu-editor__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
 </style>

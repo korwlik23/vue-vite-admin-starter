@@ -8,5 +8,12 @@
   "skip_to_content": "ข้ามไปยังเนื้อหา",
   "status.loading": "กำลังโหลด",
   "status.error_title": "เกิดข้อผิดพลาด",
-  "status.error_body": "โหลดหน้านี้ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  "status.error_body": "โหลดหน้านี้ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "actions.delete": "ลบ",
+  "actions.edit": "แก้ไข",
+  "actions.remove": "เอาออก",
+  "actions.saving": "กำลังบันทึก…",
+  "forbidden.title": "ต้องได้รับสิทธิ์ก่อน",
+  "forbidden.body": "ขอให้ผู้ดูแลระบบให้สิทธิ์ที่ต้องใช้สำหรับส่วนนี้",
+  "forbidden.home": "กลับไปแดชบอร์ด"
 }

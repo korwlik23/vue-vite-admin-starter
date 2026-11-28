@@ -9,6 +9,7 @@ import {
 } from "@/modules/navigation/api/menus.client";
 import type { APIClient } from "@/shared/api/client";
 import type { CMSRouteAdapter } from "@/app/router/cms/CMSRouteLoader.vue";
+import { loadLocaleOptions } from "@/app/router/cms/adapters/locales";
 
 type CMSRoute = RouteLocationNormalizedLoaded;
 
@@ -36,7 +37,8 @@ export function menuListAdapter(client: APIClient, route: CMSRoute): CMSRouteAda
     load: async () => {
       const localeID = localeIDFromRoute(route);
       const query = localeID === undefined ? { limit: 100 } : { localeId: localeID, limit: 100 };
-      return { menus: (await listNavigationMenus(client, query)).items };
+      const [menus, locales] = await Promise.all([listNavigationMenus(client, query), loadLocaleOptions(client)]);
+      return { menus: menus.items, locales };
     },
   };
 }
@@ -49,6 +51,9 @@ export function menuEditorAdapter(client: APIClient, route: CMSRoute): CMSRouteA
       save: (input: Parameters<typeof updateNavigationMenu>[2]) => updateNavigationMenu(client, menuID, input),
       remove: (input: { id: string; expected_version: number }) => deleteNavigationMenu(client, input.id, { expected_version: input.expected_version }),
     },
-    load: async () => ({ menu: await getNavigationMenu(client, menuID) }),
+    load: async () => {
+      const [menu, locales] = await Promise.all([getNavigationMenu(client, menuID), loadLocaleOptions(client)]);
+      return { menu, locales };
+    },
   };
 }

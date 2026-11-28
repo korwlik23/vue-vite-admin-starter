@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { RouterLinkStub, config, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import RevisionHistory from "@/modules/publishing/views/RevisionHistory.vue";
@@ -14,6 +14,9 @@ const revision: PublishingRevision = {
   source_version: 3,
   created_at: "2026-08-02T00:00:00Z",
 };
+
+// Screens link to each other; these tests render one screen without a router.
+config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub };
 
 describe("D3 RevisionHistory", () => {
   it("shows an immutable revision summary and asks the server to rollback", async () => {

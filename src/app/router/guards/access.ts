@@ -1,5 +1,7 @@
 import type { Router } from "vue-router";
 
+import type { RouteAccess } from "@/shared/permissions/route-access";
+
 import { requireAuthentication } from "./auth";
 import { requireModule } from "./module";
 import { requirePermission } from "./permission";
@@ -45,4 +47,21 @@ export function installAccessGuards(
 
 function stringMeta(value: unknown): string | undefined {
   return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+/** Same module and permission rules as the guard, for deciding whether to show a link at all. */
+export function createRouteAccess(
+  router: Router,
+  access: Pick<RouterAccessState, "enabledModuleIDs" | "permissions">,
+): RouteAccess {
+  return {
+    canOpen(path) {
+      const target = router.resolve(path);
+      if (target.matched.length === 0) return false;
+      const requiredModule = stringMeta(target.meta.requiredModule);
+      if (requiredModule && requireModule(access.enabledModuleIDs(), requiredModule) !== true) return false;
+      const requiredPermission = stringMeta(target.meta.requiredPermission);
+      return !requiredPermission || requirePermission(access.permissions(), requiredPermission) === true;
+    },
+  };
 }

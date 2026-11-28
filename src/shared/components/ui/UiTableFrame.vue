@@ -17,5 +17,5 @@
 .ui-table-frame :deep(th),
 .ui-table-frame :deep(td) { padding: var(--space-3); border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: top; }
 .ui-table-frame :deep(th) { color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; }
-.ui-table-frame :deep(tbody tr:last-child td) { border-bottom: 0; }
+.ui-table-frame :deep(tbody tr:last-child > *) { border-bottom: 0; }
 </style>
