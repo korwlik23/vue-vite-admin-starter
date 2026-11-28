@@ -7,6 +7,7 @@ import { safeError } from "@/shared/api/errors";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiInput from "@/shared/components/ui/UiInput.vue";
 import UiSelect from "@/shared/components/ui/UiSelect.vue";
+import UserDetailPanel from "@/modules/identity/components/UserDetailPanel.vue";
 
 const props = defineProps<{ client: APIClient }>();
 const users = ref<AdminUserListItem[]>([]);
@@ -65,6 +66,12 @@ async function toggleStatus(): Promise<void> {
           Review normalized identities, membership counts, and security status.
         </p>
       </div>
+      <RouterLink
+        class="invite-link"
+        to="/users/new"
+      >
+        Invite user
+      </RouterLink>
     </header>
     <p
       v-if="errorMessage"
@@ -102,7 +109,7 @@ async function toggleStatus(): Promise<void> {
       v-else-if="users.length === 0"
       class="panel state"
     >
-      <h2>No users found</h2><p>Adjust the filter or invite a user through the account workflow.</p>
+      <h2>No users found</h2><p>Adjust the filter or invite a new user.</p>
     </div>
     <div
       v-else
@@ -150,55 +157,20 @@ async function toggleStatus(): Promise<void> {
           </tbody>
         </table>
       </div>
-      <aside
-        class="panel detail"
-        aria-live="polite"
-      >
-        <div
-          v-if="detailLoading"
-          role="status"
-        >
-          Loading user detail…
-        </div><div v-else-if="!selected">
-          <h2>Select a user</h2><p>Choose a row to inspect memberships and security state.</p>
-        </div><div v-else>
-          <p class="eyebrow">
-            USER DETAIL
-          </p><h2>{{ selected.user.email }}</h2><dl>
-            <div>
-              <dt>Status</dt><dd>
-                <span
-                  class="status"
-                  :data-status="selected.user.status"
-                >{{ selected.user.status }}</span>
-              </dd>
-            </div><div><dt>Authorization version</dt><dd>{{ selected.user.authorization_version }}</dd></div><div><dt>Memberships</dt><dd>{{ selected.memberships.length }}</dd></div>
-          </dl><UiButton
-            type="button"
-            :disabled="busy"
-            @click="toggleStatus"
-          >
-            {{ selected.user.status === "active" ? "Disable user" : "Enable user" }}
-          </UiButton><h3>Membership summary</h3><ul v-if="selected.memberships.length">
-            <li
-              v-for="membership in selected.memberships"
-              :key="membership.id"
-            >
-              {{ membership.account_slug }} · {{ membership.status }}
-            </li>
-          </ul><p v-else>
-            No memberships.
-          </p>
-        </div>
-      </aside>
+      <UserDetailPanel
+        :detail="selected"
+        :loading="detailLoading"
+        :busy="busy"
+        @toggle-status="toggleStatus"
+      />
     </div>
   </section>
 </template>
 
 <style scoped>
 .admin-page { width: min(90rem, 100%); margin-inline: auto; }
-.page-header { margin-bottom: 1.4rem; }
-h1, h2, h3, p { margin-top: 0; }
+.page-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: 1.4rem; }
+h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: .65rem; color: #101828; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
 h2 { color: #172033; font-size: 1.25rem; }
 .eyebrow { margin-bottom: .35rem; color: #526078; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
@@ -217,13 +189,10 @@ th, td { padding: .75rem .6rem; border-bottom: 1px solid #e5e9f0; text-align: le
 th { color: #526078; font-size: .76rem; }
 .selected { background: #f4f7fb; }
 .link-button { min-height: auto; padding: .25rem .4rem; border: 0; color: #1d4ed8; background: transparent; }
+.invite-link { color: var(--color-action); font-weight: 750; }
 .status { color: #526078; font-size: .82rem; font-weight: 750; text-transform: capitalize; }
 .status[data-status="active"] { color: #166534; }
 .status[data-status="disabled"] { color: #9f1239; }
-dl { display: grid; gap: .7rem; margin-bottom: 1.2rem; }
-dt { color: #667085; font-size: .78rem; }
-dd { margin: .15rem 0 0; color: #172033; font-weight: 700; }
-li { margin-bottom: .35rem; color: #526078; }
 .error-message { margin-bottom: 1rem; padding: .7rem .85rem; border: 1px solid #f0b5bd; border-radius: .55rem; color: #881337; background: #fff1f2; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 62rem) { .layout { grid-template-columns: 1fr; } }

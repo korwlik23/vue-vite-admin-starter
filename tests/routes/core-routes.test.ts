@@ -72,6 +72,38 @@ describe("U14A", () => {
     });
   });
 
+  it("guards each user lifecycle screen with the API permission it calls", () => {
+    const client = { request: vi.fn() } as unknown as APIClient;
+    const routes = createCoreRoutes({
+      login: { authenticated: false, submit: vi.fn() },
+      mfa: { pending: false, methods: [], refreshCSRF: vi.fn(), submit: vi.fn() },
+      foundation: { state: "loading", retry: vi.fn() },
+      authorization: { client },
+    });
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    const shell = routes.find((route) => route.path === "/");
+    const propsOf = (name: string, params: Record<string, string>) => {
+      const route = shell?.children?.find((child) => child.name === name);
+      return (route?.props as (to: { params: Record<string, string> }) => Record<string, unknown>)({ params });
+    };
+
+    expect(router.resolve("/users/new").name).toBe("identity-user-create");
+    expect(router.resolve("/users/new").meta).toMatchObject({
+      requiresAuthentication: true, requiredModule: "identity", requiredPermission: "identity.users.create.system",
+    });
+    expect(router.resolve("/users/user-1/edit").name).toBe("identity-user-edit");
+    expect(router.resolve("/users/user-1/edit").meta).toMatchObject({
+      requiredModule: "identity", requiredPermission: "identity.users.update.system",
+    });
+    expect(router.resolve("/users/user-1/password-reset").name).toBe("identity-user-password-reset");
+    expect(router.resolve("/users/user-1/password-reset").meta).toMatchObject({
+      requiredModule: "identity", requiredPermission: "identity.users.password_reset.system",
+    });
+    expect(propsOf("identity-user-create", {})).toEqual({ client, mode: "create" });
+    expect(propsOf("identity-user-edit", { userID: "user-1" })).toEqual({ client, mode: "edit", userID: "user-1" });
+    expect(propsOf("identity-user-password-reset", { userID: "user-1" })).toEqual({ client, userID: "user-1" });
+  });
+
   it("registers the protected UI component showcase route", () => {
     const client = { request: vi.fn() } as unknown as APIClient;
     const routes = createCoreRoutes({

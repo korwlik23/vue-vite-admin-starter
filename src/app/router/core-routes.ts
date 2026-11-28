@@ -10,8 +10,6 @@ import type {
 } from "@/modules/identity/types";
 import FoundationStatusView from "@/modules/operations/views/FoundationStatusView.vue";
 import RoleAdministrationView from "@/modules/authorization/views/RoleAdministrationView.vue";
-import UsersView from "@/modules/identity/views/UsersView.vue";
-import ProfileView from "@/modules/identity/views/ProfileView.vue";
 import MembershipsView from "@/modules/accounts/views/MembershipsView.vue";
 import AuditEventsView from "@/modules/audit/views/AuditEventsView.vue";
 import ModulesView from "@/modules/operations/views/ModulesView.vue";
@@ -25,6 +23,7 @@ import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
 import NotFoundState from "@/shared/components/feedback/NotFoundState.vue";
 import type { APIClient } from "@/shared/api/client";
 import { createCMSRoutes } from "./cms-routes";
+import { createIdentityRoutes } from "./identity-routes";
 
 export interface CoreRouteDependencies {
   login: {
@@ -96,28 +95,7 @@ export function createCoreRoutes(
         requiredPermission: "authorization.roles.read.system",
       },
     });
-    children.push({
-      path: "users",
-      name: "identity-users",
-      component: UsersView,
-      props: () => ({ client: dependencies.authorization?.client }),
-      meta: {
-        requiresAuthentication: true,
-        requiredModule: "identity",
-        requiredPermission: "identity.users.read.system",
-      },
-    });
-    children.push({
-      path: "profile",
-      name: "identity-profile",
-      component: ProfileView,
-      props: () => ({ client: dependencies.authorization?.client }),
-      meta: {
-        requiresAuthentication: true,
-        requiredModule: "identity",
-        requiredPermission: "identity.profile.read.own",
-      },
-    });
+    children.push(...createIdentityRoutes(dependencies.authorization?.client));
     children.push({
       path: "notifications",
       name: "notifications",
