@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import AdminShell from "@/app/layouts/AdminShell.vue";
 import LocaleSwitcher from "@/shared/components/shell/LocaleSwitcher.vue";
 import Sidebar from "@/shared/components/shell/Sidebar.vue";
+import { createI18n } from "@/i18n/i18n";
 
 describe("U13B", () => {
   it("exposes mobile disclosure state and closes it with Escape", async () => {
@@ -18,19 +19,15 @@ describe("U13B", () => {
     expect(toggle.attributes("aria-expanded")).toBe("false");
   });
 
-  it("switches among the eligible locale options", async () => {
-    const wrapper = mount(LocaleSwitcher, {
-      props: {
-        modelValue: "en",
-        locales: [
-          { code: "en", name: "English" },
-          { code: "th", name: "ไทย" },
-        ],
-      },
-    });
+  it("switches the admin language from the header control", async () => {
+    const i18n = createI18n({ locale: "en" });
+    const wrapper = mount(LocaleSwitcher, { global: { plugins: [i18n] } });
 
-    await wrapper.get("select").setValue("th");
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["th"]);
+    expect(wrapper.get('button[lang="en"]').attributes("aria-pressed")).toBe("true");
+    await wrapper.get('button[lang="th"]').trigger("click");
+    expect(i18n.locale.value).toBe("th");
+    expect(wrapper.get('button[lang="th"]').attributes("aria-pressed")).toBe("true");
+    expect(wrapper.get('[role="group"]').attributes("aria-label")).toBe("ภาษา");
   });
 
   it("uses exact SPA navigation so Foundation is not current on nested routes", async () => {
@@ -45,8 +42,8 @@ describe("U13B", () => {
     await router.isReady();
     const wrapper = mount(Sidebar, {
       props: { items: [
-        { id: "foundation", label: "Foundation", href: "/" },
-        { id: "roles", label: "Roles", href: "/authorization/roles" },
+        { id: "foundation", labelKey: "navigation.item.foundation", href: "/", group: "overview", icon: "dashboard" },
+        { id: "roles", labelKey: "navigation.item.roles", href: "/authorization/roles", group: "people", icon: "roles" },
       ] },
       global: { plugins: [router] },
     });
@@ -55,5 +52,19 @@ describe("U13B", () => {
     await wrapper.get('a[href="/"]').trigger("click");
     await flushPromises();
     expect(router.currentRoute.value.path).toBe("/");
+  });
+
+  it("groups links under translated section headings", async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/:p(.*)*", component: {} }] });
+    await router.push("/");
+    const wrapper = mount(Sidebar, {
+      props: { items: [
+        { id: "users", labelKey: "navigation.item.users", href: "/users", group: "people", icon: "users" },
+        { id: "foundation", labelKey: "navigation.item.foundation", href: "/", group: "overview", icon: "dashboard" },
+      ] },
+      global: { plugins: [router, createI18n({ locale: "th" })] },
+    });
+    expect(wrapper.findAll("h2").map((heading) => heading.text())).toEqual(["ภาพรวม", "ผู้ใช้"]);
+    expect(wrapper.get('a[href="/"]').text()).toBe("แดชบอร์ด");
   });
 });

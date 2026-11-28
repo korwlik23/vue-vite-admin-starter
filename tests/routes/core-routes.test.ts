@@ -123,19 +123,21 @@ describe("U14A", () => {
     });
   });
 
-  it("passes live navigation to the parent shell instead of a child view", () => {
-    const navigation = vi.fn(() => [{ id: "foundation", label: "Foundation", href: "/" }]);
+  it("passes live navigation and the signed-in identity to the shell, and quick links to the dashboard", () => {
+    const navigation = vi.fn(() => [{ id: "foundation", labelKey: "navigation.item.foundation", href: "/", group: "overview", icon: "dashboard" } as const]);
+    const signOut = vi.fn().mockResolvedValue(undefined);
     const routes = createCoreRoutes({
       login: { authenticated: false, submit: vi.fn() },
       mfa: { pending: false, methods: [], refreshCSRF: vi.fn(), submit: vi.fn() },
       foundation: { state: "loading", retry: vi.fn() },
       navigation,
+      shell: { email: () => "admin@example.test", signOut },
     });
     const shell = routes.find((route) => route.path === "/");
     const foundation = shell?.children?.find((route) => route.name === "foundation");
 
     expect(typeof shell?.props).toBe("function");
-    expect((shell?.props as () => unknown)()).toEqual({ navigationItems: navigation() });
-    expect((foundation?.props as () => Record<string, unknown>)()).not.toHaveProperty("navigationItems");
+    expect((shell?.props as () => unknown)()).toEqual({ navigationItems: navigation(), email: "admin@example.test", signOut });
+    expect((foundation?.props as () => Record<string, unknown>)().navigationItems).toEqual(navigation());
   });
 });

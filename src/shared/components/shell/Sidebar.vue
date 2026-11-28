@@ -1,60 +1,125 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
-defineProps<{
-  items: readonly {
-    id: string;
-    label: string;
-    href: string;
-    current?: boolean;
-  }[];
+import { adminNavigationGroups, type AdminNavigationItem } from "@/app/navigation";
+import { useI18n } from "@/i18n/i18n";
+import { navigationIcons } from "@/shared/components/shell/nav-icons";
+
+const props = defineProps<{
+  items: readonly AdminNavigationItem[];
 }>();
+
+defineEmits<{ navigate: [] }>();
+
+const { t } = useI18n();
+
+const sections = computed(() =>
+  adminNavigationGroups
+    .map((group) => ({ group, items: props.items.filter((item) => item.group === group) }))
+    .filter((section) => section.items.length > 0),
+);
 </script>
 
 <template>
-  <ul class="sidebar-list">
-    <li
-      v-for="item in items"
-      :key="item.id"
+  <div class="sidebar">
+    <section
+      v-for="section in sections"
+      :key="section.group"
+      class="sidebar__section"
+      :aria-labelledby="`sidebar-group-${section.group}`"
     >
-      <RouterLink
-        v-slot="{ href, navigate, isExactActive }"
-        :to="item.href"
-        custom
+      <h2
+        :id="`sidebar-group-${section.group}`"
+        class="sidebar__heading"
       >
-        <a
-          :href="href"
-          :aria-current="isExactActive ? 'page' : undefined"
-          @click="navigate"
+        {{ t(`navigation.group.${section.group}`) }}
+      </h2>
+      <ul class="sidebar__list">
+        <li
+          v-for="item in section.items"
+          :key="item.id"
         >
-          {{ item.label }}
-        </a>
-      </RouterLink>
-    </li>
-  </ul>
+          <RouterLink
+            v-slot="{ href, navigate, isActive, isExactActive }"
+            :to="item.href"
+            custom
+          >
+            <a
+              :href="href"
+              class="sidebar__link"
+              :aria-current="(item.href === '/' ? isExactActive : isActive) ? 'page' : undefined"
+              @click="navigate($event); $emit('navigate')"
+            >
+              <component
+                :is="navigationIcons[item.icon]"
+                class="sidebar__icon"
+                aria-hidden="true"
+                :size="18"
+                :stroke-width="1.75"
+              />
+              <span>{{ t(item.labelKey) }}</span>
+            </a>
+          </RouterLink>
+        </li>
+      </ul>
+    </section>
+  </div>
 </template>
 
 <style scoped>
-.sidebar-list {
+.sidebar {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-5);
+}
+
+.sidebar__heading {
+  margin: 0 0 var(--space-1);
+  padding-inline: var(--space-3);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.sidebar__list {
+  display: grid;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-a {
+.sidebar__link {
   display: flex;
   min-height: var(--control-height-md);
   align-items: center;
+  gap: var(--space-3);
   padding-inline: var(--space-3);
-  border-radius: var(--radius-md);
-  color: inherit;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
   text-decoration: none;
 }
 
-a[aria-current="page"] {
-  color: var(--color-text-inverse);
-  background: var(--color-action);
+.sidebar__link:hover {
+  color: var(--color-text);
+  background: var(--color-surface-strong);
+}
+
+.sidebar__link[aria-current="page"] {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-hairline);
+  font-weight: 600;
+}
+
+.sidebar__link[aria-current="page"] .sidebar__icon {
+  color: var(--color-action);
+}
+
+.sidebar__icon {
+  flex: none;
 }
 </style>

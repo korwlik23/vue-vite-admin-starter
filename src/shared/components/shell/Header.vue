@@ -1,69 +1,119 @@
 <script setup lang="ts">
-import UiButton from "@/shared/components/ui/UiButton.vue";
+import { Bell, Menu } from "@lucide/vue";
+import { RouterLink } from "vue-router";
+
+import { useI18n } from "@/i18n/i18n";
+import LocaleSwitcher from "@/shared/components/shell/LocaleSwitcher.vue";
+import UserMenu from "@/shared/components/shell/UserMenu.vue";
 
 defineProps<{
-  accountName?: string | undefined;
   navigationOpen?: boolean;
+  email?: string | undefined;
+  notificationsHref?: string | undefined;
+  profileHref?: string | undefined;
+  signOut?: (() => Promise<void>) | undefined;
 }>();
 
 defineEmits<{
   toggleNavigation: [];
 }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
   <header class="admin-header">
-    <UiButton
-      variant="ghost"
-      size="sm"
-      class="navigation-toggle"
+    <button
       type="button"
-      aria-label="Toggle navigation"
+      class="admin-header__toggle"
+      :aria-label="t('navigation.toggle')"
       aria-controls="admin-navigation"
       :aria-expanded="navigationOpen"
       @click="$emit('toggleNavigation')"
     >
-      Menu
-    </UiButton>
-    <div>
-      <p class="eyebrow">
-        TEWARACH · ADMIN
-      </p>
-      <p class="account-name">
-        {{ accountName || "Workspace" }}
-      </p>
+      <Menu
+        :size="20"
+        aria-hidden="true"
+      />
+    </button>
+    <div class="admin-header__context">
+      <slot />
     </div>
-    <slot />
+    <div class="admin-header__end">
+      <LocaleSwitcher />
+      <RouterLink
+        v-if="notificationsHref"
+        :to="notificationsHref"
+        class="admin-header__icon-link"
+        :aria-label="t('navigation.item.notifications')"
+      >
+        <Bell
+          :size="18"
+          aria-hidden="true"
+        />
+      </RouterLink>
+      <UserMenu
+        v-if="email"
+        :email="email"
+        :profile-href="profileHref"
+        :sign-out="signOut"
+      />
+    </div>
   </header>
 </template>
 
 <style scoped>
 .admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
+  min-height: var(--header-height);
   align-items: center;
-  gap: var(--space-4);
-  min-height: var(--space-16);
-  padding: var(--space-3) clamp(var(--space-4), 3vw, var(--space-8));
+  gap: var(--space-3);
+  padding-inline: clamp(var(--space-3), 3vw, var(--space-8));
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface-overlay);
+  backdrop-filter: blur(8px);
 }
 
-.navigation-toggle {
-  min-height: var(--control-height-md);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+.admin-header__toggle,
+.admin-header__icon-link {
+  display: inline-grid;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  flex: none;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
   background: transparent;
+  cursor: pointer;
 }
 
-.account-name {
-  margin: var(--space-1) 0 0;
+.admin-header__toggle {
+  border-color: var(--color-border);
+}
+
+.admin-header__toggle:hover,
+.admin-header__icon-link:hover {
   color: var(--color-text);
-  font-weight: 750;
+  background: var(--color-surface);
+}
+
+.admin-header__context {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-header__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 @media (min-width: 64rem) {
-  .navigation-toggle {
+  .admin-header__toggle {
     display: none;
   }
 }

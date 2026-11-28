@@ -2,5 +2,11 @@
   "actions.cancel": "Cancel",
   "actions.confirm": "Confirm",
   "actions.save": "Save",
-  "status.loading": "Loading"
+  "actions.retry": "Try again",
+  "brand.name": "Go Lang Starter",
+  "brand.product": "Admin",
+  "skip_to_content": "Skip to content",
+  "status.loading": "Loading",
+  "status.error_title": "Something went wrong",
+  "status.error_body": "We could not load this page. Check your connection and try again."
 }

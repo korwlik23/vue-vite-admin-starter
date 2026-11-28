@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 
 defineProps<{
   retry: () => void;
   message?: string;
 }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -13,14 +16,14 @@ defineProps<{
     aria-labelledby="error-title"
   >
     <h1 id="error-title">
-      We could not load this page
+      {{ t("common.status.error_title") }}
     </h1>
-    <p>{{ message || "Check your connection and try again." }}</p>
+    <p>{{ message || t("common.status.error_body") }}</p>
     <UiButton
       type="button"
       @click="retry"
     >
-      Try again
+      {{ t("common.actions.retry") }}
     </UiButton>
   </section>
 </template>

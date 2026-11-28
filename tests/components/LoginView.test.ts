@@ -1,12 +1,15 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
+const global = { stubs: { RouterLink: { props: ["to"], template: '<a :href="to"><slot /></a>' } } };
+
 import LoginView from "@/modules/identity/views/LoginView.vue";
 
 describe("U11D", () => {
   it("composes the login form and rejects an unsafe return URL", async () => {
     const navigate = vi.fn();
     const wrapper = mount(LoginView, {
+      global,
       props: {
         authenticated: false,
         returnTo: "https://evil.example/steal",
@@ -28,6 +31,7 @@ describe("U11D", () => {
 
   it("does not render an anonymous form for an authenticated session", () => {
     const wrapper = mount(LoginView, {
+      global,
       props: {
         authenticated: true,
         submit: vi.fn(),

@@ -1,0 +1,43 @@
+import {
+  Bell,
+  BookText,
+  Boxes,
+  Building2,
+  Component,
+  FileText,
+  Image,
+  Languages,
+  LayoutDashboard,
+  ListTree,
+  ScrollText,
+  Search,
+  Settings,
+  ShieldCheck,
+  Timer,
+  UserRound,
+  Users,
+} from "@lucide/vue";
+import type { Component as VueComponent } from "vue";
+
+import type { AdminNavigationIcon } from "@/app/navigation";
+
+/** One icon per navigation entry, so the sidebar can be scanned without reading. */
+export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
+  dashboard: LayoutDashboard,
+  content: FileText,
+  media: Image,
+  menus: ListTree,
+  seo: Search,
+  users: Users,
+  roles: ShieldCheck,
+  memberships: Building2,
+  languages: Languages,
+  translations: BookText,
+  settings: Settings,
+  modules: Boxes,
+  jobs: Timer,
+  audit: ScrollText,
+  components: Component,
+  profile: UserRound,
+  notifications: Bell,
+};

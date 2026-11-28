@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import Header from "@/shared/components/shell/Header.vue";
+import ShellBrand from "@/shared/components/shell/ShellBrand.vue";
 
 defineProps<{
-  accountName?: string | undefined;
+  email?: string | undefined;
+  notificationsHref?: string | undefined;
+  profileHref?: string | undefined;
+  signOut?: (() => Promise<void>) | undefined;
 }>();
 
+const { t } = useI18n();
 const navigationOpen = ref(false);
+
+/** Called by the sidebar after a link is followed, so the mobile panel gets out of the way. */
+function closeNavigation(): void {
+  navigationOpen.value = false;
+}
 </script>
 
 <template>
@@ -15,28 +26,45 @@ const navigationOpen = ref(false);
     class="skip-link"
     href="#admin-main"
   >
-    Skip to content
+    {{ t("common.skip_to_content") }}
   </a>
   <div
     class="admin-shell"
-    @keydown.esc="navigationOpen = false"
+    @keydown.esc="closeNavigation"
   >
-    <Header
-      :account-name="accountName"
-      :navigation-open="navigationOpen"
-      @toggle-navigation="navigationOpen = !navigationOpen"
+    <aside
+      class="admin-shell__aside"
+      :data-open="navigationOpen"
     >
-      <slot name="header" />
-    </Header>
-    <div class="admin-body">
+      <ShellBrand />
       <nav
         id="admin-navigation"
         class="admin-navigation"
-        :data-open="navigationOpen"
-        aria-label="Primary navigation"
+        :aria-label="t('navigation.primary_label')"
       >
-        <slot name="navigation" />
+        <slot
+          name="navigation"
+          :close="closeNavigation"
+        />
       </nav>
+    </aside>
+    <div
+      v-if="navigationOpen"
+      class="admin-shell__scrim"
+      aria-hidden="true"
+      @click="closeNavigation"
+    />
+    <div class="admin-shell__main">
+      <Header
+        :navigation-open="navigationOpen"
+        :email="email"
+        :notifications-href="notificationsHref"
+        :profile-href="profileHref"
+        :sign-out="signOut"
+        @toggle-navigation="navigationOpen = !navigationOpen"
+      >
+        <slot name="header" />
+      </Header>
       <main
         id="admin-main"
         tabindex="-1"
@@ -68,35 +96,66 @@ const navigationOpen = ref(false);
   min-height: 100vh;
 }
 
-.admin-body {
-  display: grid;
-  min-height: calc(100vh - 4.5rem);
+.admin-shell__aside {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 50;
+  display: flex;
+  width: min(var(--sidebar-width), 85vw);
+  flex-direction: column;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+  transform: translateX(-100%);
+  transition: transform var(--motion-standard) var(--ease-standard);
+}
+
+.admin-shell__aside[data-open="true"] {
+  transform: translateX(0);
+  box-shadow: var(--shadow-overlay);
 }
 
 .admin-navigation {
-  display: none;
-  padding: var(--space-4);
-  border-inline-end: 1px solid var(--color-border);
-  background: var(--color-surface-overlay);
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3) var(--space-8);
 }
 
-.admin-navigation[data-open="true"] {
-  display: block;
+.admin-shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--color-scrim);
+}
+
+.admin-shell__main {
+  min-width: 0;
 }
 
 main {
   min-width: 0;
-  padding: clamp(var(--space-4), 4vw, var(--space-12));
+  padding: clamp(var(--space-4), 3vw, var(--space-10));
+}
+
+main:focus {
+  outline: none;
 }
 
 @media (min-width: 64rem) {
-  .admin-body {
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  .admin-shell__aside {
+    transform: none;
   }
 
-  .admin-navigation {
-    display: block;
+  .admin-shell__aside[data-open="true"] {
+    box-shadow: none;
+  }
+
+  .admin-shell__scrim {
+    display: none;
+  }
+
+  .admin-shell__main {
+    margin-inline-start: var(--sidebar-width);
   }
 }
-
 </style>

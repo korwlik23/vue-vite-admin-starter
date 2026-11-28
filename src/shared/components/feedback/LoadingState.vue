@@ -1,5 +1,8 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ label?: string }>(), { label: "Loading" });
+import { useI18n } from "@/i18n/i18n";
+
+defineProps<{ label?: string }>();
+const { t } = useI18n();
 </script>
 
 <template>
@@ -12,7 +15,7 @@ withDefaults(defineProps<{ label?: string }>(), { label: "Loading" });
       class="spinner"
       aria-hidden="true"
     />
-    <p>{{ label }}</p>
+    <p>{{ label || t("common.status.loading") }}</p>
   </div>
 </template>
 

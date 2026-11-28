@@ -2,5 +2,11 @@
   "actions.cancel": "ยกเลิก",
   "actions.confirm": "ยืนยัน",
   "actions.save": "บันทึก",
-  "status.loading": "กำลังโหลด"
+  "actions.retry": "ลองอีกครั้ง",
+  "brand.name": "Go Lang Starter",
+  "brand.product": "หลังบ้าน",
+  "skip_to_content": "ข้ามไปยังเนื้อหา",
+  "status.loading": "กำลังโหลด",
+  "status.error_title": "เกิดข้อผิดพลาด",
+  "status.error_body": "โหลดหน้านี้ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
 }

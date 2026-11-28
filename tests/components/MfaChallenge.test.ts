@@ -1,6 +1,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
+const global = { stubs: { RouterLink: { props: ["to"], template: '<a :href="to"><slot /></a>' } } };
+
 import MfaChallengeView from "@/modules/identity/views/MfaChallengeView.vue";
 
 describe("U12", () => {
@@ -8,6 +10,7 @@ describe("U12", () => {
     const refreshCSRF = vi.fn().mockResolvedValue("fresh-token");
     const verified = vi.fn();
     const wrapper = mount(MfaChallengeView, {
+      global,
       props: {
         pending: true,
         methods: ["totp", "recovery_code"],
@@ -27,6 +30,7 @@ describe("U12", () => {
 
   it("denies the challenge UI outside an MFA-pending session", () => {
     const wrapper = mount(MfaChallengeView, {
+      global,
       props: {
         pending: false,
         methods: [],

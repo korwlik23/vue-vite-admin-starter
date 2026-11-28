@@ -42,7 +42,7 @@ test("renders permission-filtered shell with exact navigation and visible focus"
   await page.goto("/ui-components", { waitUntil: "networkidle" });
 
   await expect(page.getByRole("heading", { name: "UI Components" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Foundation" })).not.toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: "UI Components" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("link", { name: "Roles" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);

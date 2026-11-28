@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiField from "@/shared/components/ui/UiField.vue";
 import UiInput from "@/shared/components/ui/UiInput.vue";
@@ -13,12 +14,13 @@ const props = defineProps<{
   onSubmit: (input: { method: Method; code: string }) => Promise<unknown> | unknown;
 }>();
 
+const { t } = useI18n();
 const method = ref<Method>(props.methods[0] ?? "totp");
 const code = ref("");
 const pending = ref(false);
 const error = ref("");
 const label = computed(() =>
-  method.value === "recovery_code" ? "Recovery code" : "Verification code",
+  method.value === "recovery_code" ? t("auth.mfa.recovery_code") : t("auth.mfa.code"),
 );
 
 async function submit(): Promise<void> {
@@ -27,7 +29,7 @@ async function submit(): Promise<void> {
   }
   const normalized = code.value.trim();
   if (normalized === "") {
-    error.value = `${label.value} is required.`;
+    error.value = t("auth.mfa.code_required");
     return;
   }
   pending.value = true;
@@ -35,7 +37,7 @@ async function submit(): Promise<void> {
   try {
     await props.onSubmit({ method: method.value, code: normalized });
   } catch {
-    error.value = "Verification failed. Try another code.";
+    error.value = t("auth.mfa.failed");
   } finally {
     pending.value = false;
   }
@@ -48,21 +50,24 @@ async function submit(): Promise<void> {
     :aria-busy="pending"
     @submit.prevent="submit"
   >
-    <fieldset v-if="methods.length > 1">
-      <legend>Verification method</legend>
+    <fieldset
+      v-if="methods.length > 1"
+      class="mfa-form__methods"
+    >
+      <legend>{{ t("auth.mfa.method") }}</legend>
       <UiRadio
         v-model="method"
         value="totp"
         name="mfa-method"
       >
-        Authenticator app
+        {{ t("auth.mfa.method_totp") }}
       </UiRadio>
       <UiRadio
         v-model="method"
         value="recovery_code"
         name="mfa-method"
       >
-        Recovery code
+        {{ t("auth.mfa.method_recovery") }}
       </UiRadio>
     </fieldset>
     <UiField
@@ -73,7 +78,7 @@ async function submit(): Promise<void> {
       <UiInput
         id="mfa-code"
         v-model="code"
-        inputmode="numeric"
+        :inputmode="method === 'totp' ? 'numeric' : 'text'"
         autocomplete="one-time-code"
         :aria-invalid="Boolean(error)"
         :aria-describedby="error ? 'mfa-code-error' : undefined"
@@ -81,11 +86,11 @@ async function submit(): Promise<void> {
     </UiField>
     <UiButton
       type="submit"
+      size="lg"
       :loading="pending"
-      loading-label="Verifying…"
-      :disabled="pending"
+      :loading-label="t('auth.mfa.submitting')"
     >
-      Verify
+      {{ t("auth.mfa.submit") }}
     </UiButton>
   </form>
 </template>
@@ -93,42 +98,21 @@ async function submit(): Promise<void> {
 <style scoped>
 .mfa-form {
   display: grid;
-  gap: 0.85rem;
+  gap: var(--space-4);
 }
 
-fieldset {
+.mfa-form__methods {
   display: grid;
-  gap: 0.55rem;
+  gap: var(--space-2);
   margin: 0;
-  padding: 0.8rem;
-  border: 1px solid #d5dbe5;
-  border-radius: 0.7rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
-label,
-legend {
-  font-weight: 700;
-}
-
-input:not([type="radio"]) {
-  min-height: 2.85rem;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid #b8c0ce;
-  border-radius: 0.7rem;
-  font: inherit;
-}
-
-button {
-  min-height: 2.9rem;
-  border: 0;
-  border-radius: 0.7rem;
-  color: white;
-  background: #172033;
-  font-weight: 750;
-}
-
-[role="alert"] {
-  margin: 0;
-  color: #912018;
+.mfa-form__methods legend {
+  padding-inline: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 </style>

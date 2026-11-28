@@ -1,148 +1,65 @@
 import { hasPermission } from "@/shared/permissions/permissions";
 
+/** Sidebar sections; "account" items live in the header (profile, notifications). */
+export type AdminNavigationGroup = "overview" | "content" | "people" | "system" | "account";
+
+export type AdminNavigationIcon =
+  | "dashboard" | "content" | "media" | "menus" | "seo"
+  | "users" | "roles" | "memberships"
+  | "languages" | "translations" | "settings" | "modules" | "jobs" | "audit" | "components"
+  | "profile" | "notifications";
+
 export interface AdminNavigationItem {
   id: string;
-  label: string;
+  /** Catalog key, e.g. "navigation.item.users". */
+  labelKey: string;
   href: string;
+  group: AdminNavigationGroup;
+  icon: AdminNavigationIcon;
 }
+
+export const adminNavigationGroups: readonly Exclude<AdminNavigationGroup, "account">[] = [
+  "overview",
+  "content",
+  "people",
+  "system",
+];
+
+interface Candidate {
+  id: string;
+  href: string;
+  group: AdminNavigationGroup;
+  icon: AdminNavigationIcon;
+  module: string;
+  permission: string;
+}
+
+/** Order here is the order in the sidebar. Every entry matches its route's guard. */
+const candidates: readonly Candidate[] = [
+  { id: "foundation", href: "/", group: "overview", icon: "dashboard", module: "operations", permission: "operations.foundation.read.system" },
+  { id: "publishing", href: "/publishing/content", group: "content", icon: "content", module: "publishing", permission: "publishing.pages.read.own" },
+  { id: "media", href: "/media", group: "content", icon: "media", module: "media", permission: "media.assets.read.own" },
+  { id: "navigation", href: "/navigation/menus", group: "content", icon: "menus", module: "navigation", permission: "navigation.menus.read.own" },
+  { id: "discoverability", href: "/discoverability", group: "content", icon: "seo", module: "discoverability", permission: "discoverability.seo.read.own" },
+  { id: "users", href: "/users", group: "people", icon: "users", module: "identity", permission: "identity.users.read.system" },
+  { id: "roles", href: "/authorization/roles", group: "people", icon: "roles", module: "authorization", permission: "authorization.roles.read.system" },
+  { id: "memberships", href: "/accounts/memberships", group: "people", icon: "memberships", module: "accounts", permission: "accounts.memberships.read.system" },
+  { id: "locales", href: "/localization/locales", group: "system", icon: "languages", module: "localization", permission: "localization.locales.manage.system" },
+  { id: "catalog", href: "/localization/catalog", group: "system", icon: "translations", module: "localization", permission: "localization.translations.update.system" },
+  { id: "settings", href: "/settings", group: "system", icon: "settings", module: "settings", permission: "settings.global.read.system" },
+  { id: "modules", href: "/operations/modules", group: "system", icon: "modules", module: "operations", permission: "operations.foundation.read.system" },
+  { id: "jobs", href: "/operations/jobs", group: "system", icon: "jobs", module: "operations", permission: "operations.jobs.read.system" },
+  { id: "audit", href: "/audit/events", group: "system", icon: "audit", module: "audit", permission: "audit.events.read.system" },
+  { id: "ui-components", href: "/ui-components", group: "system", icon: "components", module: "operations", permission: "operations.foundation.read.system" },
+  { id: "notifications", href: "/notifications", group: "account", icon: "notifications", module: "notifications", permission: "notifications.inbox.read.own" },
+  { id: "profile", href: "/profile", group: "account", icon: "profile", module: "identity", permission: "identity.profile.read.own" },
+];
 
 export function buildAdminNavigationItems(
   moduleIDs: readonly string[],
   permissions: readonly string[],
 ): readonly AdminNavigationItem[] {
-  const items: AdminNavigationItem[] = [];
-  const candidates = [
-    {
-      id: "foundation",
-      label: "Foundation",
-      href: "/",
-      module: "operations",
-      permission: "operations.foundation.read.system",
-    },
-    {
-      id: "roles",
-      label: "Roles",
-      href: "/authorization/roles",
-      module: "authorization",
-      permission: "authorization.roles.read.system",
-    },
-    {
-      id: "users",
-      label: "Users",
-      href: "/users",
-      module: "identity",
-      permission: "identity.users.read.system",
-    },
-    {
-      id: "profile",
-      label: "Profile",
-      href: "/profile",
-      module: "identity",
-      permission: "identity.profile.read.own",
-    },
-    {
-      id: "notifications",
-      label: "Notifications",
-      href: "/notifications",
-      module: "notifications",
-      permission: "notifications.inbox.read.own",
-    },
-    {
-      id: "memberships",
-      label: "Memberships",
-      href: "/accounts/memberships",
-      module: "accounts",
-      permission: "accounts.memberships.read.system",
-    },
-    {
-      id: "audit",
-      label: "Audit",
-      href: "/audit/events",
-      module: "audit",
-      permission: "audit.events.read.system",
-    },
-    {
-      id: "modules",
-      label: "Modules",
-      href: "/operations/modules",
-      module: "operations",
-      permission: "operations.foundation.read.system",
-    },
-    {
-      id: "jobs",
-      label: "Jobs",
-      href: "/operations/jobs",
-      module: "operations",
-      permission: "operations.jobs.read.system",
-    },
-    {
-      id: "ui-components",
-      label: "UI Components",
-      href: "/ui-components",
-      module: "operations",
-      permission: "operations.foundation.read.system",
-    },
-    {
-      id: "locales",
-      label: "Locales",
-      href: "/localization/locales",
-      module: "localization",
-      permission: "localization.locales.manage.system",
-    },
-    {
-      id: "catalog",
-      label: "Catalog",
-      href: "/localization/catalog",
-      module: "localization",
-      permission: "localization.translations.update.system",
-    },
-    {
-      id: "settings",
-      label: "Settings",
-      href: "/settings",
-      module: "settings",
-      permission: "settings.global.read.system",
-    },
-    {
-      id: "publishing",
-      label: "Publishing",
-      href: "/publishing/content",
-      module: "publishing",
-      permission: "publishing.pages.read.own",
-    },
-    {
-      id: "media",
-      label: "Media",
-      href: "/media",
-      module: "media",
-      permission: "media.assets.read.own",
-    },
-    {
-      id: "navigation",
-      label: "Navigation",
-      href: "/navigation/menus",
-      module: "navigation",
-      permission: "navigation.menus.read.own",
-    },
-    {
-      id: "discoverability",
-      label: "Discoverability",
-      href: "/discoverability",
-      module: "discoverability",
-      permission: "discoverability.seo.read.own",
-    },
-  ];
-  for (const candidate of candidates) {
-    if (
-      moduleIDs.includes(candidate.module) &&
-      hasPermission(permissions, candidate.permission)
-    ) {
-      items.push({
-        id: candidate.id,
-        label: candidate.label,
-        href: candidate.href,
-      });
-    }
-  }
-  return items;
+  return candidates
+    .filter((candidate) => moduleIDs.includes(candidate.module) && hasPermission(permissions, candidate.permission))
+    .map(({ id, href, group, icon }) => ({ id, labelKey: `navigation.item.${id}`, href, group, icon }));
 }

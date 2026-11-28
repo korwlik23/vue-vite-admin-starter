@@ -19,6 +19,12 @@ import { createAPIClient } from "@/shared/api/client";
 import { createCSRFTokenProvider } from "@/shared/api/csrf";
 import { errorFromResponse } from "@/shared/api/errors";
 import { buildAdminNavigationItems } from "@/app/navigation";
+import { createI18n, translate } from "@/i18n/i18n";
+import {
+  readPreferredLocale,
+  savePreferredLocale,
+  type AdminLocale,
+} from "@/i18n/locale-preference";
 
 interface BootstrapSession {
   state: "authenticated";
@@ -67,6 +73,15 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
   const client = createAPIClient({ baseUrl: config.apiBaseUrl, csrf });
   const auth = createAuthClient(client);
   const session = await auth.currentSession();
+  let principalEmail = session?.principal.email;
+  const i18n = createI18n({
+    locale: readPreferredLocale(globalThis.localStorage, globalThis.navigator?.languages ?? []),
+    onChange: (locale) => {
+      savePreferredLocale(globalThis.localStorage, locale);
+      applyDocumentLocale(locale);
+    },
+  });
+  applyDocumentLocale(i18n.locale.value);
   let enabledModuleIDs: string[] = [];
   let permissions: string[] = [];
   const accessState = {
@@ -91,6 +106,8 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
       submit: async (input) => {
         const result = await auth.login(input);
         accessState.mfaPending = result.status === "mfa_pending";
+        // Known from the form; the MFA step completes the same principal.
+        principalEmail = input.email;
         if (result.status === "authenticated") {
           accessState.authenticated = true;
           await refreshProtectedCapabilities();
@@ -120,13 +137,23 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     },
     foundation: {
       state: () => (accessState.authenticated ? "success" : "loading"),
-      selectedLocale: "",
       enabledModules: () => enabledModuleIDs,
       retry: () => globalThis.location.reload(),
     },
     authorization: { client },
     cms: { client },
     navigation: () => buildAdminNavigationItems(enabledModuleIDs, permissions),
+    shell: {
+      email: () => principalEmail,
+      signOut: async () => {
+        await auth.logout();
+        accessState.authenticated = false;
+        principalEmail = undefined;
+        csrf.clear();
+        // A full reload drops every cached query and module route of the old session.
+        globalThis.location.assign("/login");
+      },
+    },
   }, {
     isAuthenticated: () => accessState.authenticated,
     isMfaPending: () => accessState.mfaPending,
@@ -134,6 +161,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     permissions: () => permissions,
   });
   createApp(App)
+    .use(i18n)
     .use(createPinia())
     .use(VueQueryPlugin, { queryClient: createQueryClient() })
     .use(router)
@@ -144,4 +172,10 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
 export function createClientForConfig(config: RuntimeConfig) {
   const csrf = createCSRFTokenProvider(config.apiBaseUrl);
   return createAPIClient({ baseUrl: config.apiBaseUrl, csrf });
+}
+
+function applyDocumentLocale(locale: AdminLocale): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = locale;
+  document.title = `${translate(locale, "common.brand.product")} · ${translate(locale, "common.brand.name")}`;
 }

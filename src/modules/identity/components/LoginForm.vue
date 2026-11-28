@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiField from "@/shared/components/ui/UiField.vue";
 import UiInput from "@/shared/components/ui/UiInput.vue";
@@ -12,6 +13,7 @@ const props = defineProps<{
   }) => Promise<unknown> | unknown;
 }>();
 
+const { t } = useI18n();
 const email = ref("");
 const password = ref("");
 const pending = ref(false);
@@ -23,15 +25,15 @@ async function submit(): Promise<void> {
   }
   clearErrors();
   if (!email.value.trim()) {
-    errors.email = "Email is required.";
+    errors.email = t("auth.login.email_required");
   } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) {
-    errors.email = "Enter a valid email address.";
+    errors.email = t("auth.login.email_invalid");
   }
   if (!password.value) {
-    errors.password = "Password is required.";
+    errors.password = t("auth.login.password_required");
   }
   if (errors.email || errors.password) {
-    errors.form = "Please review the highlighted fields.";
+    errors.form = t("auth.login.review");
     return;
   }
   pending.value = true;
@@ -41,7 +43,7 @@ async function submit(): Promise<void> {
       password: password.value,
     });
   } catch {
-    errors.form = "Sign in failed. Check your details and try again.";
+    errors.form = t("auth.login.failed");
   } finally {
     pending.value = false;
   }
@@ -63,7 +65,7 @@ function clearErrors(): void {
   >
     <div
       v-if="errors.form"
-      class="form-alert"
+      class="login-form__alert"
       role="alert"
     >
       {{ errors.form }}
@@ -71,7 +73,7 @@ function clearErrors(): void {
 
     <UiField
       id="login-email"
-      label="Email"
+      :label="t('auth.login.email')"
       :error="errors.email"
       required
     >
@@ -89,7 +91,7 @@ function clearErrors(): void {
 
     <UiField
       id="login-password"
-      label="Password"
+      :label="t('auth.login.password')"
       :error="errors.password"
       required
     >
@@ -106,15 +108,27 @@ function clearErrors(): void {
 
     <UiButton
       type="submit"
+      size="lg"
       :loading="pending"
-      loading-label="Signing in…"
+      :loading-label="t('auth.login.submitting')"
     >
-      {{ pending ? "Signing in…" : "Sign in" }}
+      {{ t("auth.login.submit") }}
     </UiButton>
   </form>
 </template>
 
-<style
-  scoped
-  src="./login-form.css"
-></style>
+<style scoped>
+.login-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.login-form__alert {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  font-size: var(--text-sm);
+}
+</style>

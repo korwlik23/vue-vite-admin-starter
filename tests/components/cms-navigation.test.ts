@@ -5,7 +5,7 @@ import { buildAdminNavigationItems } from "@/app/navigation";
 describe("D5", () => {
   it("shows module links only when the module and exact permission are active", () => {
     expect(buildAdminNavigationItems(["media", "navigation"], ["media.assets.read.own"])).toEqual([
-      { id: "media", label: "Media", href: "/media" },
+      { id: "media", labelKey: "navigation.item.media", href: "/media", group: "content", icon: "media" },
     ]);
   });
 
@@ -13,6 +13,6 @@ describe("D5", () => {
     expect(buildAdminNavigationItems(["operations"], [])).toEqual([]);
     expect(buildAdminNavigationItems([], ["operations.foundation.read.system"])).toEqual([]);
     expect(buildAdminNavigationItems(["operations"], ["operations.foundation.read.system"]))
-      .toContainEqual({ id: "foundation", label: "Foundation", href: "/" });
+      .toContainEqual({ id: "foundation", labelKey: "navigation.item.foundation", href: "/", group: "overview", icon: "dashboard" });
   });
 });

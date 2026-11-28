@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { RouterLink } from "vue-router";
+
+import { useI18n } from "@/i18n/i18n";
+import AuthLayout from "@/modules/identity/components/AuthLayout.vue";
 import LoginForm from "@/modules/identity/components/LoginForm.vue";
 import type {
   LoginInput,
@@ -18,6 +22,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   navigate: [path: string];
 }>();
+
+const { t } = useI18n();
 
 async function handleSubmit(input: LoginInput): Promise<void> {
   const result = await props.submit(input);
@@ -45,78 +51,42 @@ function safeReturnPath(value: string): string {
 </script>
 
 <template>
-  <main class="login-page">
+  <AuthLayout>
     <section
       v-if="!authenticated"
-      class="login-panel"
+      class="auth-panel"
       aria-labelledby="login-title"
     >
-      <p class="eyebrow">
-        SECURE ADMIN ACCESS
-      </p>
       <h1 id="login-title">
-        Sign in to your workspace
+        {{ t("auth.login.title") }}
       </h1>
-      <p class="intro">
-        Your session stays in a secure cookie. Passwords and tokens are never
-        stored in the browser.
+      <p class="auth-panel__intro">
+        {{ t("auth.login.intro") }}
       </p>
       <LoginForm :on-submit="handleSubmit" />
+      <p class="auth-panel__note">
+        {{ t("auth.login.security") }}
+      </p>
     </section>
     <section
       v-else
-      class="login-panel"
+      class="auth-panel"
       aria-labelledby="session-title"
     >
       <h1 id="session-title">
-        You are already signed in
+        {{ t("auth.login.already_title") }}
       </h1>
-      <p>Continue to the dashboard from the navigation.</p>
+      <p class="auth-panel__intro">
+        {{ t("auth.login.already_body") }}
+      </p>
+      <RouterLink
+        to="/"
+        class="auth-panel__link"
+      >
+        {{ t("auth.login.already_action") }}
+      </RouterLink>
     </section>
-  </main>
+  </AuthLayout>
 </template>
 
-<style scoped>
-.login-page {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 1rem;
-}
-
-.login-panel {
-  width: min(100%, 28rem);
-  padding: clamp(1.5rem, 5vw, 2.5rem);
-  border: 1px solid #d5dbe5;
-  border-radius: 1.25rem;
-  background: rgb(255 255 255 / 92%);
-}
-
-h1 {
-  margin: 0.65rem 0 0.8rem;
-  color: #101828;
-  font-size: clamp(1.8rem, 7vw, 2.6rem);
-  letter-spacing: -0.04em;
-}
-
-.intro {
-  margin: 0 0 1.75rem;
-  color: #667085;
-  line-height: 1.55;
-}
-
-@media (prefers-color-scheme: dark) {
-  .login-panel {
-    border-color: #293449;
-    background: rgb(15 23 42 / 94%);
-  }
-
-  h1 {
-    color: #f8fafc;
-  }
-
-  .intro {
-    color: #aab5c7;
-  }
-}
-</style>
+<style scoped src="../components/auth-panel.css"></style>

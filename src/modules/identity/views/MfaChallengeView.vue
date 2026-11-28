@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import { RouterLink } from "vue-router";
 
+import { useI18n } from "@/i18n/i18n";
+import AuthLayout from "@/modules/identity/components/AuthLayout.vue";
 import MfaChallengeForm from "@/modules/identity/components/MfaChallengeForm.vue";
 
 type Method = "totp" | "recovery_code";
@@ -13,7 +16,8 @@ const props = defineProps<{
   verified?: () => Promise<unknown> | unknown;
 }>();
 
-const setupError = ref("");
+const { t } = useI18n();
+const setupError = ref(false);
 const emit = defineEmits<{
   verified: [];
 }>();
@@ -25,7 +29,7 @@ onMounted(async () => {
   try {
     await props.refreshCSRF();
   } catch {
-    setupError.value = "The verification session could not be refreshed.";
+    setupError.value = true;
   }
 });
 
@@ -37,23 +41,26 @@ async function handleSubmit(input: { method: Method; code: string }): Promise<vo
 </script>
 
 <template>
-  <main class="challenge-page">
+  <AuthLayout>
     <section
       v-if="pending"
-      class="challenge-panel"
+      class="auth-panel"
       aria-labelledby="challenge-title"
     >
-      <p class="eyebrow">
-        SECOND STEP
+      <p class="auth-panel__eyebrow">
+        {{ t("auth.mfa.eyebrow") }}
       </p>
       <h1 id="challenge-title">
-        Verify your identity
+        {{ t("auth.mfa.title") }}
       </h1>
+      <p class="auth-panel__intro">
+        {{ t("auth.mfa.intro") }}
+      </p>
       <p
         v-if="setupError"
         role="alert"
       >
-        {{ setupError }}
+        {{ t("auth.mfa.setup_error") }}
       </p>
       <MfaChallengeForm
         v-else
@@ -63,33 +70,23 @@ async function handleSubmit(input: { method: Method; code: string }): Promise<vo
     </section>
     <section
       v-else
-      class="challenge-panel"
+      class="auth-panel"
+      aria-labelledby="challenge-expired-title"
     >
-      <h1>This challenge is no longer available</h1>
-      <p>Return to sign in to begin a new session.</p>
+      <h1 id="challenge-expired-title">
+        {{ t("auth.mfa.expired_title") }}
+      </h1>
+      <p class="auth-panel__intro">
+        {{ t("auth.mfa.expired_body") }}
+      </p>
+      <RouterLink
+        to="/login"
+        class="auth-panel__link"
+      >
+        {{ t("auth.mfa.back") }}
+      </RouterLink>
     </section>
-  </main>
+  </AuthLayout>
 </template>
 
-<style scoped>
-.challenge-page {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 1rem;
-}
-
-.challenge-panel {
-  width: min(100%, 28rem);
-  padding: clamp(1.5rem, 5vw, 2.5rem);
-  border: 1px solid #d5dbe5;
-  border-radius: 1.25rem;
-  background: rgb(255 255 255 / 92%);
-}
-
-h1 {
-  margin: 0.65rem 0 1.5rem;
-  font-size: clamp(1.8rem, 7vw, 2.6rem);
-  letter-spacing: -0.04em;
-}
-</style>
+<style scoped src="../components/auth-panel.css"></style>

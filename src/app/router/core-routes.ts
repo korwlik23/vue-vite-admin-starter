@@ -22,6 +22,7 @@ import CatalogEditorView from "@/modules/localization/views/CatalogEditorView.vu
 import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
 import NotFoundState from "@/shared/components/feedback/NotFoundState.vue";
 import type { APIClient } from "@/shared/api/client";
+import type { AdminNavigationItem } from "@/app/navigation";
 import { createCMSRoutes } from "./cms-routes";
 import { createIdentityRoutes } from "./identity-routes";
 
@@ -45,7 +46,6 @@ export interface CoreRouteDependencies {
     state:
       "loading" | "error" | "success" | (() => "loading" | "error" | "success");
     account?: { name: string; slug: string } | undefined;
-    selectedLocale?: string;
     enabledModules?: string[] | (() => string[]);
     retry: () => void;
   };
@@ -54,7 +54,12 @@ export interface CoreRouteDependencies {
     accountID?: string | (() => string | undefined);
   };
   cms?: { client: APIClient };
-  navigation?: () => readonly { id: string; label: string; href: string }[];
+  navigation?: () => readonly AdminNavigationItem[];
+  /** Signed-in identity for the header and the sign-out action. */
+  shell?: {
+    email: () => string | undefined;
+    signOut: () => Promise<void>;
+  };
 }
 
 export function createCoreRoutes(
@@ -68,6 +73,7 @@ export function createCoreRoutes(
       props: () => ({
         ...dependencies.foundation,
         state: resolveValue(dependencies.foundation.state),
+        navigationItems: dependencies.navigation?.() ?? [],
         enabledModules:
           typeof dependencies.foundation.enabledModules === "function"
             ? dependencies.foundation.enabledModules()
@@ -230,7 +236,11 @@ export function createCoreRoutes(
     {
       path: "/",
       component: AdminRouteShell,
-      props: () => ({ navigationItems: dependencies.navigation?.() ?? [] }),
+      props: () => ({
+        navigationItems: dependencies.navigation?.() ?? [],
+        email: dependencies.shell?.email(),
+        signOut: dependencies.shell?.signOut,
+      }),
       children,
     },
     {
