@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import { UiButton, UiFileInput } from "@/shared/components/ui";
 
 const props = defineProps<{
@@ -6,6 +7,8 @@ const props = defineProps<{
   disabled: boolean;
 }>();
 const emit = defineEmits<{ export: []; import: [file: globalThis.File] }>();
+
+const { t } = useI18n();
 
 function selectFile(event: globalThis.Event): void {
   const input = event.target as globalThis.HTMLInputElement;
@@ -19,16 +22,16 @@ function selectFile(event: globalThis.Event): void {
   <div class="transfer-actions">
     <UiButton
       type="button"
-      variant="secondary"
+      variant="ghost"
       :loading="props.transferring === 'export'"
-      loading-label="Exporting…"
+      :loading-label="t('catalog.transfer.exporting')"
       :disabled="props.disabled || Boolean(props.transferring)"
       @click="emit('export')"
     >
-      Export JSON
+      {{ t("catalog.transfer.export") }}
     </UiButton>
     <label class="file-action">
-      <span>{{ props.transferring === "import" ? "Importing…" : "Import JSON" }}</span>
+      <span>{{ props.transferring === "import" ? t("catalog.transfer.importing") : t("catalog.transfer.import") }}</span>
       <UiFileInput
         accept="application/json,.json"
         :disabled="props.disabled || Boolean(props.transferring)"
@@ -39,6 +42,6 @@ function selectFile(event: globalThis.Event): void {
 </template>
 
 <style scoped>
-.transfer-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.transfer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .file-action { display: inline-grid; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--text-sm); }
 </style>

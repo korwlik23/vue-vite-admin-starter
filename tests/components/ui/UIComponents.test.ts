@@ -75,7 +75,7 @@ describe("UI component system", () => {
   it("renders the in-app showcase with representative states", () => {
     const wrapper = mount(UIComponentsView);
 
-    expect(wrapper.get("h1").text()).toBe("UI Components");
+    expect(wrapper.get("h1").text()).toBe("UI components");
     expect(wrapper.get(".ui-page").element.tagName).toBe("SECTION");
     expect(wrapper.find("main").exists()).toBe(false);
     expect(wrapper.text()).toContain("Buttons");

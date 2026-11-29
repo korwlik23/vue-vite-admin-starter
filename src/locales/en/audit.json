@@ -1,0 +1,21 @@
+{
+  "title": "Audit log",
+  "summary": "A permanent record of security-relevant actions. Sensitive fields are removed before they reach this page.",
+  "filter.label": "Filter events",
+  "filter.submit": "Apply",
+  "field.action": "Action",
+  "field.actor": "User ID",
+  "field.when": "When",
+  "field.who": "Who",
+  "field.details": "Details",
+  "loading": "Loading events…",
+  "caption": "Audit events",
+  "actor.system": "System",
+  "actor.anonymous": "Anonymous",
+  "actor.user": "User",
+  "details.none": "No details",
+  "more": "Load more",
+  "count": "{count} events shown",
+  "empty_title": "No matching events",
+  "empty_body": "Try a different action or user, or clear the filters."
+}

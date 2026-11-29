@@ -18,6 +18,8 @@
 .ui-table-frame :deep(caption) { padding: var(--space-3); color: var(--color-text-muted); text-align: start; }
 .ui-table-frame :deep(th),
 .ui-table-frame :deep(td) { padding: var(--space-3); border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: top; }
-.ui-table-frame :deep(th) { color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; }
+.ui-table-frame :deep(thead th) { color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; }
+/* Row headers label a record, not a column: keep their real casing (keys and codes are case-sensitive). */
+.ui-table-frame :deep(tbody th) { color: var(--color-text); }
 .ui-table-frame :deep(tbody tr:last-child > *) { border-bottom: 0; }
 </style>

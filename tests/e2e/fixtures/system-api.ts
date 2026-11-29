@@ -1,0 +1,93 @@
+import type { Page, Route } from "@playwright/test";
+
+/** Read-only API for the system screens: languages, translations, settings, modules, jobs and the audit log. */
+const at = (day: number, hour = 9, minute = 0) =>
+  `2026-11-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00Z`;
+
+const locales = [
+  { id: "l-en", code: "en", name: "English", direction: "ltr", enabled: true, selectable: true, default: true, version: 4 },
+  { id: "l-th", code: "th", name: "ไทย", direction: "ltr", enabled: true, selectable: true, default: false, version: 6 },
+  { id: "l-en-gb", code: "en-GB", name: "English (UK)", direction: "ltr", enabled: false, selectable: false, default: false, version: 1 },
+];
+
+const common: Record<string, Record<string, string>> = {
+  en: {
+    "actions.cancel": "Cancel", "actions.continue": "Continue", "actions.save": "Save", "actions.search": "Search",
+    "footer.copyright": "© Baan Coffee. All rights reserved.", "footer.contact": "Contact us",
+    "header.menu": "Menu", "header.skip": "Skip to content", "status.loading": "Loading…", "status.not_found": "We couldn't find that page.",
+  },
+  th: {
+    "actions.cancel": "ยกเลิก", "actions.continue": "ดำเนินการต่อ", "actions.save": "บันทึก", "actions.search": "ค้นหา",
+    "footer.copyright": "© บ้านกาแฟ สงวนลิขสิทธิ์", "footer.contact": "ติดต่อเรา",
+    "header.menu": "เมนู", "header.skip": "ข้ามไปยังเนื้อหา", "status.loading": "กำลังโหลด…", "status.not_found": "ไม่พบหน้าที่คุณต้องการ",
+  },
+};
+
+const settings = [
+  { key: "site.name", value: "Baan Coffee", version: 3 },
+  { key: "site.tagline", value: "Small-batch coffee from Chiang Mai", version: 2 },
+  { key: "contact.support_url", value: "https://baan.example/help", version: 1 },
+  { key: "media.max_upload_mb", value: "25", version: 4 },
+  { key: "publishing.review_required", value: "true", version: 2 },
+];
+
+const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "localization", "media", "navigation", "notifications", "operations", "publishing", "settings"]
+  .map((id) => ({ id, enabled: true, reconcile_revision: id === "localization" ? 3 : 1 }));
+
+const jobs = [
+  { id: "j-5", name: "media.thumbnails", state: "failed", attempts: 3, last_error: "image decoder: unsupported format (HEIC)", day: 9, hour: 8 },
+  { id: "j-4", name: "search.reindex", state: "running", attempts: 1, last_error: null, day: 9, hour: 7 },
+  { id: "j-3", name: "sitemap.rebuild", state: "queued", attempts: 0, last_error: null, day: 9, hour: 7 },
+  { id: "j-2", name: "notifications.digest", state: "done", attempts: 1, last_error: null, day: 8, hour: 18 },
+  { id: "j-1", name: "media.cleanup", state: "done", attempts: 1, last_error: null, day: 8, hour: 2 },
+].map(({ day, hour, ...job }) => ({ ...job, payload: {}, created_at: at(day, hour), updated_at: at(day, hour, 12) }));
+
+const actor = "7d3e9a10-5b2c-4f8e-9c61-0a4b8e2d1f37";
+const audit = [
+  { action: "identity.session.created", data: { method: "password", result: "success" }, hour: 9, minute: 41 },
+  { action: "publishing.content.published", data: { content_id: "c-pricing", revision: 7 }, hour: 9, minute: 20 },
+  { action: "localization.locale.status.updated", data: { locale: "th", version: 6 }, hour: 8, minute: 55 },
+  { action: "authorization.role.updated", data: { role: "Editors", permissions_added: 2 }, hour: 8, minute: 30 },
+  { action: "settings.setting.updated", data: { key: "media.max_upload_mb", version: 4 }, hour: 8, minute: 2 },
+  { action: "operations.job.failed", data: { job: "media.thumbnails", attempts: 3 }, hour: 8, minute: 0, system: true },
+  { action: "identity.user.disabled", data: { user_id: "user-somchai", email: "somchai.w@baan.example" }, hour: 7, minute: 15 },
+].map((item, index) => ({
+  id: `event-${index + 1}`, scope: "system", actor_type: item.system ? "system" : "user", actor_id: item.system ? null : actor,
+  action: item.action, operation_id: `op-${index + 1}`, request_id: `req-${index + 1}`, data: item.data,
+  occurred_at: at(9, item.hour, item.minute), recorded_at: at(9, item.hour, item.minute),
+}));
+
+const systemPermissions = [
+  "operations.foundation.read.system", "operations.jobs.read.system", "operations.jobs.manage.system",
+  "localization.locales.manage.system", "localization.translations.update.system",
+  "settings.global.read.system", "settings.global.update.system", "audit.events.read.system",
+];
+
+export async function installSystemAPI(target: Page): Promise<void> {
+  await target.route("**/api/v1/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname.replace(/^\/api\/v1/, "");
+    if (request.method() !== "GET") return json(route, { message: "Mutation not stubbed" }, 405);
+
+    const answers: Record<string, unknown> = {
+      "/auth/session": { state: "authenticated", session_id: "session-e2e", principal: { id: actor, email: "ploy@baan.example" } },
+      "/operations/modules": { items: modules },
+      "/authorization/effective-permissions": { account_id: "acc-1", permissions: systemPermissions },
+      "/locales": { items: locales },
+      "/settings": { items: settings },
+      "/operations/jobs": { items: jobs },
+      "/audit/events": { items: audit, next_cursor: "cursor-2" },
+    };
+    if (path === "/localization/catalog") {
+      const locale = url.searchParams.get("locale") ?? "en";
+      return json(route, { locale, category: url.searchParams.get("category") ?? "common", version: 12, entries: common[locale] ?? {} });
+    }
+    if (path in answers) return json(route, answers[path]);
+    return json(route, { message: `No fixture for ${path}` }, 404);
+  });
+}
+
+async function json(route: Route, body: unknown, status = 200): Promise<void> {
+  await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+}

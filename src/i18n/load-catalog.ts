@@ -11,6 +11,13 @@ import notificationsEN from "@/locales/en/notifications.json";
 import profileEN from "@/locales/en/profile.json";
 import rolesEN from "@/locales/en/roles.json";
 import usersEN from "@/locales/en/users.json";
+import auditEN from "@/locales/en/audit.json";
+import catalogEN from "@/locales/en/catalog.json";
+import componentsEN from "@/locales/en/components.json";
+import jobsEN from "@/locales/en/jobs.json";
+import localesEN from "@/locales/en/locales.json";
+import modulesEN from "@/locales/en/modules.json";
+import settingsEN from "@/locales/en/settings.json";
 import validationEN from "@/locales/en/validation.json";
 import authTH from "@/locales/th/auth.json";
 import commonTH from "@/locales/th/common.json";
@@ -25,6 +32,13 @@ import notificationsTH from "@/locales/th/notifications.json";
 import profileTH from "@/locales/th/profile.json";
 import rolesTH from "@/locales/th/roles.json";
 import usersTH from "@/locales/th/users.json";
+import auditTH from "@/locales/th/audit.json";
+import catalogTH from "@/locales/th/catalog.json";
+import componentsTH from "@/locales/th/components.json";
+import jobsTH from "@/locales/th/jobs.json";
+import localesTH from "@/locales/th/locales.json";
+import modulesTH from "@/locales/th/modules.json";
+import settingsTH from "@/locales/th/settings.json";
 import validationTH from "@/locales/th/validation.json";
 import {
   parseCatalog,
@@ -47,6 +61,13 @@ const bundles: Record<string, Record<string, unknown>> = {
     profile: profileEN,
     roles: rolesEN,
     users: usersEN,
+    audit: auditEN,
+    catalog: catalogEN,
+    components: componentsEN,
+    jobs: jobsEN,
+    locales: localesEN,
+    modules: modulesEN,
+    settings: settingsEN,
     validation: validationEN,
   },
   th: {
@@ -63,6 +84,13 @@ const bundles: Record<string, Record<string, unknown>> = {
     profile: profileTH,
     roles: rolesTH,
     users: usersTH,
+    audit: auditTH,
+    catalog: catalogTH,
+    components: componentsTH,
+    jobs: jobsTH,
+    locales: localesTH,
+    modules: modulesTH,
+    settings: settingsTH,
     validation: validationTH,
   },
 };

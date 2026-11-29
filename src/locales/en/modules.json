@@ -1,0 +1,15 @@
+{
+  "title": "Modules",
+  "summary": "The parts of the product switched on for this installation. Modules are turned on and off in deployment config, not here.",
+  "loading": "Loading modules…",
+  "empty_title": "No modules reported",
+  "empty_body": "The API did not report any modules. Check the server's module configuration.",
+  "list.title": "Installed modules",
+  "list.description": "{on} of {total} on",
+  "caption": "Modules",
+  "field.module": "Module",
+  "field.state": "State",
+  "field.revision": "Config revision",
+  "state.on": "On",
+  "state.off": "Off"
+}

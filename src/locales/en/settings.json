@@ -1,0 +1,16 @@
+{
+  "title": "Settings",
+  "summary": "Site-wide values that are not secret. Passwords and API keys stay in the server's environment.",
+  "loading": "Loading settings…",
+  "empty_title": "No settings to edit",
+  "empty_body": "Settings appear here once a module registers them.",
+  "list.title": "Global settings",
+  "list.label": "Global settings",
+  "field.version": "Version {version}",
+  "unsaved": "Unsaved",
+  "save": "Save",
+  "save_of": "Save {key}",
+  "reset": "Undo",
+  "reset_of": "Undo changes to {key}",
+  "done": "{key} saved."
+}

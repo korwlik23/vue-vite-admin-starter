@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
-import UiButton from "@/shared/components/ui/UiButton.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import { useI18n } from "@/i18n/i18n";
+import { UiButton, UiField, UiInput, UiTableFrame } from "@/shared/components/ui";
 
 const props = defineProps<{
   modelValue: Record<string, string>;
@@ -14,13 +14,16 @@ const emit = defineEmits<{
   "update:modelValue": [value: Record<string, string>];
 }>();
 
+const { t } = useI18n();
 const newKey = ref("");
 const newValue = ref("");
-const entries = computed(() =>
-  Object.entries(props.modelValue)
-    .filter(([key]) => key.includes((props.filter ?? "").trim()))
-    .sort(([left], [right]) => left.localeCompare(right)),
-);
+const duplicate = computed(() => Object.hasOwn(props.modelValue, newKey.value.trim()));
+const entries = computed(() => {
+  const needle = (props.filter ?? "").trim().toLowerCase();
+  return Object.entries(props.modelValue)
+    .filter(([key]) => key.toLowerCase().includes(needle))
+    .sort(([left], [right]) => left.localeCompare(right));
+});
 
 function update(key: string, value: string): void {
   emit("update:modelValue", { ...props.modelValue, [key]: value });
@@ -34,7 +37,7 @@ function remove(key: string): void {
 
 function add(): void {
   const key = newKey.value.trim();
-  if (!key || Object.prototype.hasOwnProperty.call(props.modelValue, key)) return;
+  if (!key || duplicate.value) return;
   emit("update:modelValue", { ...props.modelValue, [key]: newValue.value });
   newKey.value = "";
   newValue.value = "";
@@ -43,55 +46,27 @@ function add(): void {
 
 <template>
   <div class="entry-editor">
-    <form
-      class="add-entry"
-      @submit.prevent="add"
-    >
-      <label>
-        New key
-        <UiInput
-          v-model="newKey"
-          :disabled="disabled"
-          placeholder="navigation.save"
-        />
-      </label>
-      <label>
-        Value
-        <UiInput
-          v-model="newValue"
-          :disabled="disabled"
-          placeholder="Save"
-        />
-      </label>
-      <UiButton
-        type="submit"
-        :disabled="disabled || !newKey.trim()"
-      >
-        Add key
-      </UiButton>
-    </form>
     <p
       v-if="entries.length === 0"
-      class="empty"
+      class="muted"
     >
-      No matching entries.
+      {{ t("catalog.entry.empty") }}
     </p>
-    <div
-      v-else
-      class="entry-table-wrap"
-    >
-      <table>
+    <UiTableFrame v-else>
+      <table class="entry-table">
         <caption class="sr-only">
-          Translation entries
+          {{ t("catalog.entry.caption") }}
         </caption>
         <thead>
           <tr>
             <th scope="col">
-              Key
-            </th><th scope="col">
-              Value
-            </th><th scope="col">
-              <span class="sr-only">Actions</span>
+              {{ t("catalog.entry.key") }}
+            </th>
+            <th scope="col">
+              {{ t("catalog.entry.value") }}
+            </th>
+            <th scope="col">
+              <span class="sr-only">{{ t("catalog.entry.actions") }}</span>
             </th>
           </tr>
         </thead>
@@ -100,46 +75,98 @@ function add(): void {
             v-for="[key, value] in entries"
             :key="key"
           >
-            <th scope="row">
-              <code>{{ key }}</code>
+            <th
+              scope="row"
+              class="mono"
+            >
+              {{ key }}
             </th>
             <td>
               <UiInput
                 :model-value="value"
                 :disabled="disabled"
+                :aria-label="t('catalog.entry.value_of', { key })"
                 @update:model-value="update(key, $event)"
               />
             </td>
-            <td>
+            <td class="entry-action">
               <UiButton
-                variant="danger"
+                variant="danger-quiet"
                 size="sm"
                 type="button"
                 :disabled="disabled"
+                :aria-label="t('catalog.entry.remove_of', { key })"
                 @click="remove(key)"
               >
-                Remove
+                {{ t("catalog.entry.remove") }}
               </UiButton>
             </td>
           </tr>
         </tbody>
       </table>
-    </div>
+    </UiTableFrame>
+
+    <form
+      class="add-entry"
+      :aria-label="t('catalog.entry.add_label')"
+      @submit.prevent="add"
+    >
+      <UiField
+        id="catalog-new-key"
+        :label="t('catalog.entry.new_key')"
+        :error="duplicate ? t('catalog.entry.exists') : ''"
+      >
+        <UiInput
+          id="catalog-new-key"
+          v-model="newKey"
+          class="mono"
+          autocomplete="off"
+          :disabled="disabled"
+          :invalid="duplicate"
+          placeholder="actions.save"
+        />
+      </UiField>
+      <UiField
+        id="catalog-new-value"
+        :label="t('catalog.entry.value')"
+      >
+        <UiInput
+          id="catalog-new-value"
+          v-model="newValue"
+          autocomplete="off"
+          :disabled="disabled"
+        />
+      </UiField>
+      <UiButton
+        type="submit"
+        variant="secondary"
+        :disabled="disabled || !newKey.trim() || duplicate"
+      >
+        {{ t("catalog.entry.add") }}
+      </UiButton>
+    </form>
   </div>
 </template>
 
 <style scoped>
-.entry-editor { display: grid; gap: .8rem; }
-.add-entry { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
-label { display: grid; gap: .3rem; color: #526078; font-size: .8rem; font-weight: 700; }
-input, button { min-height: 2.5rem; padding: .45rem .65rem; border: 1px solid #aeb9c9; border-radius: .5rem; background: white; font: inherit; }
-button { color: #172033; cursor: pointer; font-weight: 750; }
-button:disabled { cursor: wait; opacity: .6; }
-.entry-table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: .65rem .5rem; border-bottom: 1px solid #e5e9f0; text-align: left; }
-th { color: #526078; }
-code { color: #344054; }
-.empty { color: #667085; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.entry-editor { display: grid; gap: var(--space-4); }
+.entry-table th[scope="row"] { width: 38%; font-size: var(--text-sm); font-weight: 500; overflow-wrap: anywhere; text-align: start; }
+.entry-table th[scope="row"], .entry-table td { vertical-align: middle; }
+.entry-action { width: 1%; white-space: nowrap; text-align: end; }
+.add-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+/* Phones: each key sits above its text field, so neither is cut down to a few characters. */
+@media (max-width: 40rem) {
+  .entry-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .entry-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .entry-table th[scope="row"] { grid-column: 1 / -1; width: auto; padding-bottom: 0; border-bottom: 0; }
+  .entry-table td { border-bottom: 0; }
+  .entry-table tr + tr { border-top: 1px solid var(--color-border); }
+  .add-entry { grid-template-columns: minmax(0, 1fr); }
+  .add-entry > :last-child { justify-self: start; }
+}
 </style>

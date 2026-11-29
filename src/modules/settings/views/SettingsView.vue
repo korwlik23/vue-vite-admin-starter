@@ -1,185 +1,160 @@
-<!-- eslint-disable vue/max-attributes-per-line vue/singleline-html-element-content-newline vue/multiline-html-element-content-newline vue/html-indent vue/html-closing-bracket-newline vue/html-closing-bracket-spacing -->
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import {
-  listSettings,
-  updateSetting,
-  type Setting,
-} from "@/modules/settings/api/settings.client";
+import { onMounted, reactive, ref } from "vue";
+
+import { useI18n } from "@/i18n/i18n";
+import { listSettings, updateSetting, type Setting } from "@/modules/settings/api/settings.client";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
-import UiButton from "@/shared/components/ui/UiButton.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
+import ScreenState from "@/shared/components/feedback/ScreenState.vue";
+import { UiBadge, UiButton, UiCard, UiEmptyState, UiInput, UiPage, UiPageHeader } from "@/shared/components/ui";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
+/** Non-secret global values, one row each, saved one at a time with the row's version. */
 const props = defineProps<{ client: APIClient }>();
+
+const { t } = useI18n();
 const items = ref<Setting[]>([]);
+const drafts = reactive<Record<string, string>>({});
 const loading = ref(true);
-const saving = ref("");
-const errorMessage = ref("");
-const notice = ref("");
+const error = ref("");
+const mutation = useMutationState();
+
 onMounted(() => void load());
+
 async function load(): Promise<void> {
   loading.value = true;
-  errorMessage.value = "";
+  error.value = "";
   try {
     items.value = await listSettings(props.client);
-  } catch (error) {
-    errorMessage.value = safeError(error).message;
+    for (const item of items.value) drafts[item.key] = item.value;
+  } catch (cause) {
+    error.value = safeError(cause).message;
   } finally {
     loading.value = false;
   }
 }
+
+function changed(item: Setting): boolean {
+  return drafts[item.key] !== item.value;
+}
+
 async function save(item: Setting): Promise<void> {
-  saving.value = item.key;
-  errorMessage.value = "";
-  notice.value = "";
-  try {
-    const result = await updateSetting(
-      props.client,
-      item.key,
-      item.value,
-      item.version,
-    );
-    items.value = items.value.map((current) =>
-      current.key === result.key ? result : current,
-    );
-    notice.value = `Saved ${item.key}`;
-  } catch (error) {
-    errorMessage.value = safeError(error).message;
-  } finally {
-    saving.value = "";
-  }
+  const value = drafts[item.key] ?? item.value;
+  const result = await mutation.run(
+    item.key,
+    () => updateSetting(props.client, item.key, value, item.version),
+    t("settings.done", { key: item.key }),
+  );
+  if (!result) return;
+  items.value = items.value.map((current) => current.key === result.key ? result : current);
+  drafts[result.key] = result.value;
 }
 </script>
+
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="settings-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        SYSTEM · GLOBAL SETTINGS
-      </p>
-      <h1 id="settings-title">
-        Settings
-      </h1>
-      <p class="intro">
-        Edit non-secret global values. Secrets stay in environment
-        configuration.
-      </p>
-    </header>
-    <p
-      v-if="notice"
-      class="notice"
-      role="status"
+  <UiPage>
+    <UiPageHeader
+      :title="t('settings.title')"
+      :description="t('settings.summary')"
+    />
+    <MutationNotices
+      :notice="mutation.notice.value"
+      :error="mutation.error.value"
+    />
+    <ScreenState
+      :loading="loading"
+      :error="error"
+      :retry="load"
+      :loading-label="t('settings.loading')"
     >
-      {{ notice }}
-    </p>
-    <p
-      v-if="errorMessage"
-      class="error-message"
-      role="alert"
-    >
-      {{ errorMessage }}
-      <UiButton
-        size="sm"
-        variant="secondary"
-        @click="load"
+      <UiEmptyState
+        v-if="items.length === 0"
+        :title="t('settings.empty_title')"
+        :description="t('settings.empty_body')"
+      />
+      <UiCard
+        v-else
+        :title="t('settings.list.title')"
       >
-        Retry
-      </UiButton>
-    </p>
-    <div
-      v-if="loading"
-      class="panel state"
-      role="status"
-    >
-      Loading settings…
-    </div>
-    <div
-      v-else-if="items.length === 0"
-      class="panel state"
-    >
-      No editable settings.
-    </div>
-    <div
-      v-else
-      class="panel list"
-    >
-      <label
-        v-for="item in items"
-        :key="item.key"
-      ><span>{{ item.key }} · v{{ item.version }}</span><UiInput
-        v-model="item.value"
-        :aria-label="item.key"
-      /><UiButton
-        size="sm"
-        :loading="saving === item.key"
-        :disabled="saving !== ''"
-        @click="save(item)"
-      >Save</UiButton></label>
-    </div>
-  </section>
+        <ul
+          class="settings-list"
+          :aria-label="t('settings.list.label')"
+        >
+          <li
+            v-for="item in items"
+            :key="item.key"
+            class="setting-row"
+          >
+            <form
+              class="setting-form"
+              :aria-label="item.key"
+              @submit.prevent="save(item)"
+            >
+              <label
+                class="setting-key"
+                :for="`setting-${item.key}`"
+              >
+                <span class="mono">{{ item.key }}</span>
+                <span class="muted">{{ t("settings.field.version", { version: item.version }) }}</span>
+              </label>
+              <UiInput
+                :id="`setting-${item.key}`"
+                :model-value="drafts[item.key] ?? item.value"
+                autocomplete="off"
+                @update:model-value="drafts[item.key] = $event"
+              />
+              <span class="setting-actions">
+                <UiBadge
+                  v-if="changed(item)"
+                  variant="warning"
+                >
+                  {{ t("settings.unsaved") }}
+                </UiBadge>
+                <UiButton
+                  v-if="changed(item)"
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  :aria-label="t('settings.reset_of', { key: item.key })"
+                  @click="drafts[item.key] = item.value"
+                >
+                  {{ t("settings.reset") }}
+                </UiButton>
+                <UiButton
+                  type="submit"
+                  size="sm"
+                  :loading="mutation.busy.value === item.key"
+                  :loading-label="t('settings.save')"
+                  :disabled="!changed(item) || mutation.busy.value !== ''"
+                  :aria-label="t('settings.save_of', { key: item.key })"
+                >
+                  {{ t("settings.save") }}
+                </UiButton>
+              </span>
+            </form>
+          </li>
+        </ul>
+      </UiCard>
+    </ScreenState>
+  </UiPage>
 </template>
+
 <style scoped>
-.admin-page {
-  width: min(70rem, 100%);
-  margin: auto;
-}
-.page-header {
-  margin-bottom: 1.4rem;
-}
-h1,
-p {
-  margin-top: 0;
-}
-h1 {
-  color: #101828;
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  letter-spacing: -0.045em;
-}
-.eyebrow {
-  color: #526078;
-  font-size: 0.7rem;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-}
-.intro {
-  color: #526078;
-  line-height: 1.6;
-}
-.panel {
-  padding: 1rem;
-  border: 1px solid #d5dbe5;
-  border-radius: 1rem;
-  background: #fff;
-}
-.list {
+.settings-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.setting-row + .setting-row { border-top: 1px solid var(--color-border); }
+.setting-form {
   display: grid;
-  gap: 0.8rem;
-}
-.list label {
-  display: grid;
-  grid-template-columns: minmax(12rem, 0.8fr) minmax(15rem, 2fr) auto;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr) minmax(11rem, auto);
   align-items: center;
-  gap: 0.7rem;
-  color: #344054;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
 }
-.state {
-  text-align: center;
-  padding-block: 3rem;
-}
-.notice,
-.error-message {
-  padding: 0.7rem 0.85rem;
-  border: 1px solid #b8d9c1;
-  border-radius: 0.55rem;
-  color: #14532d;
-  background: #f0fdf4;
-}
-.error-message {
-  border-color: #f0b5bd;
-  color: #881337;
-  background: #fff1f2;
+.setting-key { display: grid; gap: var(--space-1); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.setting-key .muted { font-size: var(--text-xs); }
+.setting-actions { display: inline-flex; align-items: center; justify-content: end; gap: var(--space-2); }
+@media (max-width: 48rem) {
+  .setting-form { grid-template-columns: minmax(0, 1fr); }
+  .setting-actions { justify-content: start; }
 }
 </style>

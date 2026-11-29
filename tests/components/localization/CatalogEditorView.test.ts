@@ -39,7 +39,7 @@ describe("catalog editor view", () => {
     const wrapper = mount(CatalogEditorView, { props: { client } });
     await flushPromises();
 
-    expect(wrapper.get("h1").text()).toBe("Catalog editor");
+    expect(wrapper.get("h1").text()).toBe("Translations");
     expect(wrapper.text()).toContain("actions.save");
     const valueInput = wrapper.get("tbody input");
     await valueInput.setValue("Save now");
@@ -50,10 +50,10 @@ describe("catalog editor view", () => {
     expect(unload.defaultPrevented).toBe(true);
 
     await wrapper.get("button").findAll("button");
-    const save = wrapper.findAll("button").find((button) => button.text() === "Save catalog");
+    const save = wrapper.findAll("button").find((button) => button.text() === "Save translations");
     await save!.trigger("click");
     await flushPromises();
-    expect(wrapper.text()).toContain("Catalog saved");
+    expect(wrapper.text()).toContain("Translations saved");
     expect(client.request).toHaveBeenCalledWith(
       "/localization/catalog",
       expect.objectContaining({ method: "PUT" }),

@@ -1,87 +1,90 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
+
 import LoadingState from "@/shared/components/feedback/LoadingState.vue";
 import {
   UiBadge, UiButton, UiCard, UiCheckbox, UiEmptyState, UiField, UiInput,
   UiPage, UiPageHeader, UiRadio, UiSelect, UiTextarea,
 } from "@/shared/components/ui";
 
-const title = ref("Example page title");
+const { t } = useI18n();
+const title = ref(t("components.forms.field_title_value"));
 const locale = ref("en");
-const body = ref("Reusable primitives keep labels, focus states and validation consistent.");
+const body = ref(t("components.forms.field_body_value"));
 const enabled = ref(true);
 const density = ref("comfortable");
 </script>
 
 <template>
-  <UiPage aria-labelledby="ui-components-title">
+  <UiPage>
     <UiPageHeader
-      title="UI Components"
-      description="Reusable Admin primitives and their supported states."
+      :title="t('components.title')"
+      :description="t('components.summary')"
     />
     <section
       class="showcase-grid"
-      aria-label="UI component examples"
+      :aria-label="t('components.examples')"
     >
       <UiCard
-        title="Buttons"
-        description="Actions share variants, sizes and loading behavior."
+        :title="t('components.buttons.title')"
+        :description="t('components.buttons.description')"
       >
         <div class="example-row">
-          <UiButton>Primary</UiButton>
+          <UiButton>{{ t("components.buttons.primary") }}</UiButton>
           <UiButton variant="secondary">
-            Secondary
+            {{ t("components.buttons.secondary") }}
           </UiButton>
           <UiButton
             variant="ghost"
             size="sm"
           >
-            Ghost
+            {{ t("components.buttons.ghost") }}
           </UiButton>
           <UiButton
             variant="danger"
             size="sm"
           >
-            Danger
+            {{ t("components.buttons.danger") }}
           </UiButton>
           <UiButton
             loading
-            loading-label="Saving"
+            :loading-label="t('components.buttons.saving')"
           >
-            Loading
+            {{ t("components.buttons.loading") }}
           </UiButton>
         </div>
       </UiCard>
 
       <UiCard
-        title="Status"
-        description="Badges communicate state without relying on color alone."
+        :title="t('components.status.title')"
+        :description="t('components.status.description')"
       >
         <div class="example-row">
-          <UiBadge>Draft</UiBadge>
+          <UiBadge>{{ t("components.status.draft") }}</UiBadge>
           <UiBadge variant="info">
-            Review
+            {{ t("components.status.review") }}
           </UiBadge>
           <UiBadge variant="success">
-            Published
+            {{ t("components.status.published") }}
           </UiBadge>
           <UiBadge variant="warning">
-            Scheduled
+            {{ t("components.status.scheduled") }}
           </UiBadge>
           <UiBadge variant="danger">
-            Failed
+            {{ t("components.status.failed") }}
           </UiBadge>
         </div>
       </UiCard>
 
       <UiCard
-        title="Selection controls"
-        description="Native keyboard and form semantics are preserved."
+        :title="t('components.selection.title')"
+        :description="t('components.selection.description')"
       >
         <div class="selection-stack">
           <UiCheckbox v-model="enabled">
-            Enable public preview
+            {{ t("components.selection.preview") }}
           </UiCheckbox>
           <div class="example-row">
             <UiRadio
@@ -89,29 +92,29 @@ const density = ref("comfortable");
               value="comfortable"
               name="density"
             >
-              Comfortable
+              {{ t("components.selection.comfortable") }}
             </UiRadio>
             <UiRadio
               v-model="density"
               value="compact"
               name="density"
             >
-              Compact
+              {{ t("components.selection.compact") }}
             </UiRadio>
           </div>
         </div>
       </UiCard>
 
       <UiCard
-        title="Form controls"
-        description="Labels and error text remain associated with controls."
+        :title="t('components.forms.title')"
+        :description="t('components.forms.description')"
       >
         <div class="form-grid">
           <UiField
             id="showcase-title"
-            label="Title"
+            :label="t('components.forms.field_title')"
             required
-            hint="Shown in the content header."
+            :hint="t('components.forms.field_title_hint')"
           >
             <UiInput
               id="showcase-title"
@@ -121,7 +124,7 @@ const density = ref("comfortable");
           </UiField>
           <UiField
             id="showcase-locale"
-            label="Locale"
+            :label="t('components.forms.field_locale')"
           >
             <UiSelect
               id="showcase-locale"
@@ -137,8 +140,8 @@ const density = ref("comfortable");
           </UiField>
           <UiField
             id="showcase-body"
-            label="Body"
-            error="Example validation message."
+            :label="t('components.forms.field_body')"
+            :error="t('components.forms.field_body_error')"
           >
             <UiTextarea
               id="showcase-body"
@@ -150,17 +153,17 @@ const density = ref("comfortable");
         </div>
       </UiCard>
 
-      <UiCard title="Loading state">
-        <LoadingState label="Loading component preview" />
+      <UiCard :title="t('components.loading.title')">
+        <LoadingState :label="t('components.loading.label')" />
       </UiCard>
-      <UiCard title="Empty state">
+      <UiCard :title="t('components.empty.title')">
         <UiEmptyState
-          title="No records yet"
-          description="Create a record to see it appear in this collection."
+          :title="t('components.empty.heading')"
+          :description="t('components.empty.body')"
         >
           <template #action>
             <UiButton size="sm">
-              Create record
+              {{ t("components.empty.action") }}
             </UiButton>
           </template>
         </UiEmptyState>
