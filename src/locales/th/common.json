@@ -15,5 +15,6 @@
   "actions.saving": "กำลังบันทึก…",
   "forbidden.title": "ต้องได้รับสิทธิ์ก่อน",
   "forbidden.body": "ขอให้ผู้ดูแลระบบให้สิทธิ์ที่ต้องใช้สำหรับส่วนนี้",
-  "forbidden.home": "กลับไปแดชบอร์ด"
+  "forbidden.home": "กลับไปแดชบอร์ด",
+  "actions.close": "ปิด"
 }

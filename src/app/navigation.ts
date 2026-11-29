@@ -63,3 +63,33 @@ export function buildAdminNavigationItems(
     .filter((candidate) => moduleIDs.includes(candidate.module) && hasPermission(permissions, candidate.permission))
     .map(({ id, href, group, icon }) => ({ id, labelKey: `navigation.item.${id}`, href, group, icon }));
 }
+
+/** Tabs of the iOS-style bar shown on phones and tablets, in order. "account" is always present. */
+export const compactTabGroups: readonly AdminNavigationGroup[] = ["overview", "content", "people", "system", "account"];
+
+export interface CompactTab {
+  group: AdminNavigationGroup;
+  /** A group with one screen opens it directly; a larger group opens its menu page. */
+  href: string;
+  items: readonly AdminNavigationItem[];
+}
+
+export function compactGroupHref(group: AdminNavigationGroup): string {
+  return `/m/${group}`;
+}
+
+export function buildCompactTabs(items: readonly AdminNavigationItem[]): readonly CompactTab[] {
+  return compactTabGroups.flatMap((group): CompactTab[] => {
+    const members = items.filter((item) => item.group === group);
+    if (group === "account") return [{ group, href: compactGroupHref(group), items: members }];
+    if (members.length === 0) return [];
+    const only = members.length === 1 ? members[0] : undefined;
+    return [{ group, href: only ? only.href : compactGroupHref(group), items: members }];
+  });
+}
+
+/** True when `path` is the screen of `item` or one of its sub-pages. The dashboard only matches itself. */
+export function pathBelongsTo(path: string, href: string): boolean {
+  if (href === "/") return path === "/";
+  return path === href || path.startsWith(`${href}/`);
+}

@@ -72,6 +72,7 @@ function closeNavigation(): void {
         <slot />
       </main>
     </div>
+    <slot name="tabbar" />
   </div>
 </template>
 
@@ -139,6 +140,22 @@ main {
 
 main:focus {
   outline: none;
+}
+
+/* Phones and tablets use the bottom tab bar instead of the sidebar drawer. */
+@media (max-width: 63.99rem) {
+  .admin-shell__aside,
+  .admin-shell__scrim {
+    display: none;
+  }
+
+  main {
+    padding:
+      var(--space-4)
+      max(var(--space-4), env(safe-area-inset-right))
+      calc(var(--compact-tabbar-height) + env(safe-area-inset-bottom) + var(--space-8))
+      max(var(--space-4), env(safe-area-inset-left));
+  }
 }
 
 @media (min-width: 64rem) {

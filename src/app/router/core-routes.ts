@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from "vue-router";
 
 import AdminRouteShell from "@/app/layouts/AdminRouteShell.vue";
+import { createCompactMenuRoutes } from "@/app/router/compact-routes";
 import MfaChallengeView from "@/modules/identity/views/MfaChallengeView.vue";
 import LoginView from "@/modules/identity/views/LoginView.vue";
 import type {
@@ -207,6 +208,7 @@ export function createCoreRoutes(
   if (dependencies.cms !== undefined) {
     children.push(...createCMSRoutes(dependencies.cms));
   }
+  children.push(...createCompactMenuRoutes(dependencies));
   return [
     {
       path: "/login",

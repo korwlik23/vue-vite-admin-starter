@@ -63,3 +63,32 @@ test("no system screen scrolls sideways on a phone", async ({ page }) => {
     expect(width, screen.path).toBeLessThanOrEqual(390);
   }
 });
+
+test.describe("phones use the iOS-style layout", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the tab bar replaces the sidebar and a section opens its menu", async ({ page }) => {
+    await installSystemAPI(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const tabs = page.getByRole("navigation", { name: "Sections" });
+    await expect(tabs).toBeVisible();
+    await expect(page.locator(".admin-shell__aside")).toBeHidden();
+    await tabs.getByRole("link", { name: "System" }).click();
+    await expect(page).toHaveURL(/\/m\/system$/);
+    await page.getByRole("link", { name: "Languages" }).click();
+    await expect(page.getByRole("link", { name: "Back to System" })).toBeVisible();
+  });
+
+  test("a language's actions open in an action sheet without Turn off for the default", async ({ page }) => {
+    await installSystemAPI(page);
+    await page.goto("/localization/locales", { waitUntil: "networkidle" });
+
+    await page.getByRole("button", { name: "English" }).first().click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Turn off" })).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Cancel" }).click();
+    await expect(sheet).toBeHidden();
+  });
+});

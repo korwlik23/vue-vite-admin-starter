@@ -3,6 +3,7 @@ import {
   BookText,
   Boxes,
   Building2,
+  CircleUserRound,
   Component,
   FileText,
   Image,
@@ -13,13 +14,14 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Timer,
   UserRound,
   Users,
 } from "@lucide/vue";
 import type { Component as VueComponent } from "vue";
 
-import type { AdminNavigationIcon } from "@/app/navigation";
+import type { AdminNavigationGroup, AdminNavigationIcon } from "@/app/navigation";
 
 /** One icon per navigation entry, so the sidebar can be scanned without reading. */
 export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
@@ -40,4 +42,13 @@ export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
   components: Component,
   profile: UserRound,
   notifications: Bell,
+};
+
+/** Tab bar icons on phones and tablets, one per navigation group. */
+export const groupIcons: Record<AdminNavigationGroup, VueComponent> = {
+  overview: LayoutDashboard,
+  content: FileText,
+  people: Users,
+  system: SlidersHorizontal,
+  account: CircleUserRound,
 };

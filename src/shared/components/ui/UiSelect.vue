@@ -42,4 +42,6 @@ function selectedValue(event: globalThis.Event): string | number {
 .ui-select:focus-visible { border-color: var(--color-focus); outline: none; box-shadow: var(--focus-ring); }
 .ui-select:disabled { cursor: not-allowed; opacity: 0.6; background: var(--color-surface-subtle); }
 .ui-select--invalid { border-color: var(--color-danger); }
+/* iOS zooms into fields with text under 16px. */
+@media (max-width: 63.99rem) { .ui-select { font-size: max(1rem, 16px); } }
 </style>

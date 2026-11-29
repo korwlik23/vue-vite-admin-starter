@@ -55,14 +55,17 @@ test("keeps mobile navigation operable with touch-sized controls", async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/ui-components", { waitUntil: "networkidle" });
 
-  const toggle = page.getByRole("button", { name: "Toggle navigation" });
-  await expect(toggle).toBeVisible();
-  const box = await toggle.boundingBox();
+  // Phones use an iOS-style bottom tab bar instead of the sidebar drawer.
+  const tabs = page.getByRole("navigation", { name: "Sections" });
+  await expect(tabs).toBeVisible();
+  const systemTab = tabs.getByRole("link", { name: "System" });
+  await expect(systemTab).toHaveAttribute("aria-current", "page");
+  const box = await systemTab.boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(44);
   expect(box?.height).toBeGreaterThanOrEqual(44);
 
-  await toggle.click();
-  const link = page.getByRole("link", { name: "UI Components" });
+  await page.goto("/m/system", { waitUntil: "networkidle" });
+  const link = page.locator("main").getByRole("link", { name: "UI Components" });
   await expect(link).toBeVisible();
   const linkBox = await link.boundingBox();
   expect(linkBox?.height).toBeGreaterThanOrEqual(44);

@@ -1,25 +1,46 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import { useI18n } from "@/i18n/i18n";
 import UserDetailPanel from "@/modules/identity/components/UserDetailPanel.vue";
+import UsersList from "@/modules/identity/components/UsersList.vue";
 import UsersTable from "@/modules/identity/components/UsersTable.vue";
 import { useUserDirectory } from "@/modules/identity/composables/useUserDirectory";
 import type { APIClient } from "@/shared/api/client";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
-import UiButton from "@/shared/components/ui/UiButton.vue";
+import {
+  UiButton, UiEmptyState, UiInput, UiPage, UiPageHeader, UiSegmented, UiSelect, UiSheet,
+} from "@/shared/components/ui";
 import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
-import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
-import UiPage from "@/shared/components/ui/UiPage.vue";
-import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
-import UiSelect from "@/shared/components/ui/UiSelect.vue";
+import { useCompactLayout } from "@/shared/composables/useCompactLayout";
 
-/** Everyone who can sign in: filter by email or status, open one in the side panel. */
+/**
+ * Everyone who can sign in: filter by email or status, open one in the side panel.
+ * On phones the table becomes an iOS list, the status filter a segmented control, and the panel a sheet.
+ */
 const props = defineProps<{ client: APIClient }>();
 
 const { t } = useI18n();
+const compact = useCompactLayout();
 const directory = useUserDirectory(props.client);
 const { users, selected, selectedID, loading, detailLoading, error, filter, mutation } = directory;
+
+const statusOptions = computed(() => [
+  { value: "" as const, label: t("users.filter.all") },
+  { value: "active" as const, label: t("users.status.active") },
+  { value: "disabled" as const, label: t("users.status.disabled") },
+]);
+const sheetOpen = computed(() => compact.value && (detailLoading.value || selected.value !== undefined));
+
+function setStatus(value: "" | "active" | "disabled"): void {
+  filter.value.status = value;
+  void directory.load();
+}
+
+function closeSheet(): void {
+  selected.value = undefined;
+}
 </script>
 
 <template>
@@ -35,6 +56,31 @@ const { users, selected, selectedID, loading, detailLoading, error, filter, muta
       </template>
     </UiPageHeader>
     <form
+      v-if="compact"
+      class="users-search"
+      role="search"
+      :aria-label="t('users.filter.label')"
+      @submit.prevent="directory.load"
+    >
+      <UiInput
+        v-model="filter.email"
+        class="users-search__field"
+        name="email"
+        type="search"
+        autocomplete="off"
+        :aria-label="t('users.filter.email')"
+        :placeholder="t('users.filter.email')"
+      />
+      <UiSegmented
+        :model-value="filter.status"
+        name="user-status"
+        :label="t('users.filter.status')"
+        :options="statusOptions"
+        @update:model-value="setStatus"
+      />
+    </form>
+    <form
+      v-else
       class="users-filter"
       :aria-label="t('users.filter.label')"
       @submit.prevent="directory.load"
@@ -83,6 +129,11 @@ const { users, selected, selectedID, loading, detailLoading, error, filter, muta
         :title="t('users.list.empty_title')"
         :description="t('users.list.empty_body')"
       />
+      <UsersList
+        v-else-if="compact"
+        :users="users"
+        @select="directory.select"
+      />
       <div
         v-else
         class="users-layout"
@@ -100,6 +151,20 @@ const { users, selected, selectedID, loading, detailLoading, error, filter, muta
         />
       </div>
     </ScreenState>
+    <UiSheet
+      v-if="compact"
+      :open="sheetOpen"
+      :title="selected?.user.email ?? ''"
+      :cancel-label="t('common.actions.close')"
+      @close="closeSheet"
+    >
+      <UserDetailPanel
+        :detail="selected"
+        :loading="detailLoading"
+        :busy="mutation.busy.value !== ''"
+        @toggle-status="directory.toggleStatus"
+      />
+    </UiSheet>
   </UiPage>
 </template>
 
@@ -119,19 +184,7 @@ const { users, selected, selectedID, loading, detailLoading, error, filter, muta
   gap: var(--space-4);
 }
 
-@media (max-width: 64rem) {
-  .users-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 40rem) {
-  .users-filter {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .users-filter > :last-child {
-    justify-self: start;
-  }
-}
+/* iOS search field: filled grey pill, no outline until focused. */
+.users-search { display: grid; gap: var(--space-3); }
+.users-search__field { min-height: 2.25rem; border-color: transparent; border-radius: var(--radius-md); background: var(--color-surface-strong); }
 </style>

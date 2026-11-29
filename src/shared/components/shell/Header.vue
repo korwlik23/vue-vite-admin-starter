@@ -40,7 +40,9 @@ const { t } = useI18n();
       <slot />
     </div>
     <div class="admin-header__end">
-      <LocaleSwitcher />
+      <span class="admin-header__desktop-only">
+        <LocaleSwitcher />
+      </span>
       <RouterLink
         v-if="notificationsHref"
         :to="notificationsHref"
@@ -52,12 +54,16 @@ const { t } = useI18n();
           aria-hidden="true"
         />
       </RouterLink>
-      <UserMenu
+      <span
         v-if="email"
-        :email="email"
-        :profile-href="profileHref"
-        :sign-out="signOut"
-      />
+        class="admin-header__desktop-only"
+      >
+        <UserMenu
+          :email="email"
+          :profile-href="profileHref"
+          :sign-out="signOut"
+        />
+      </span>
     </div>
   </header>
 </template>
@@ -106,6 +112,10 @@ const { t } = useI18n();
   flex: 1;
 }
 
+.admin-header__desktop-only {
+  display: contents;
+}
+
 .admin-header__end {
   display: flex;
   align-items: center;
@@ -115,6 +125,26 @@ const { t } = useI18n();
 @media (min-width: 64rem) {
   .admin-header__toggle {
     display: none;
+  }
+}
+
+/* Phones and tablets: an iOS navigation bar. Language and account live in the Account tab. */
+@media (max-width: 63.99rem) {
+  .admin-header {
+    min-height: calc(2.75rem + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
+    border-bottom: 0.5px solid var(--color-separator);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .admin-header__toggle,
+  .admin-header__desktop-only {
+    display: none;
+  }
+
+  .admin-header__icon-link {
+    color: var(--color-action);
   }
 }
 </style>

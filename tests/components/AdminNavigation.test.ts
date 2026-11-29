@@ -64,7 +64,7 @@ describe("U13B", () => {
       ] },
       global: { plugins: [router, createI18n({ locale: "th" })] },
     });
-    expect(wrapper.findAll("h2").map((heading) => heading.text())).toEqual(["ภาพรวม", "ผู้ใช้"]);
+    expect(wrapper.findAll("h2").map((heading) => heading.text())).toEqual(["ภาพรวม", "บุคคล"]);
     expect(wrapper.get('a[href="/"]').text()).toBe("แดชบอร์ด");
   });
 });

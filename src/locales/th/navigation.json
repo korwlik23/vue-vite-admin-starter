@@ -4,7 +4,7 @@
   "menu": "เมนู",
   "group.overview": "ภาพรวม",
   "group.content": "เนื้อหา",
-  "group.people": "ผู้ใช้",
+  "group.people": "บุคคล",
   "group.system": "ระบบ",
   "item.foundation": "แดชบอร์ด",
   "item.publishing": "เนื้อหา",
@@ -27,5 +27,9 @@
   "account_menu": "เมนูบัญชี",
   "signed_in_as": "เข้าสู่ระบบในชื่อ",
   "sign_out": "ออกจากระบบ",
-  "signing_out": "กำลังออกจากระบบ…"
+  "signing_out": "กำลังออกจากระบบ…",
+  "group.account": "บัญชี",
+  "tabs_label": "ส่วนต่างๆ",
+  "back_to": "กลับไปที่{group}",
+  "more": "เพิ่มเติม"
 }

@@ -41,4 +41,11 @@ withDefaults(defineProps<{ title?: string; description?: string }>(), {
 .ui-card__header p { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 .ui-card__body { padding: var(--space-5); }
 .ui-card__footer { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-5) var(--space-5); }
+/* Phones and tablets: an iOS inset group, solid white on the grey grouped background, no outline. */
+@media (max-width: 63.99rem) {
+  .ui-card { border: 0; background: var(--color-surface); box-shadow: none; }
+  .ui-card__header { padding: var(--space-4) var(--space-4) 0; }
+  .ui-card__body { padding: var(--space-4); }
+  .ui-card__footer { padding: 0 var(--space-4) var(--space-4); }
+}
 </style>

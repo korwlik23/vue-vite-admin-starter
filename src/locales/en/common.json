@@ -15,5 +15,6 @@
   "actions.saving": "Saving…",
   "forbidden.title": "Permission required",
   "forbidden.body": "Ask an administrator to grant the exact permission needed for this area.",
-  "forbidden.home": "Return to dashboard"
+  "forbidden.home": "Return to dashboard",
+  "actions.close": "Close"
 }

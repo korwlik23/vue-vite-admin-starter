@@ -64,6 +64,8 @@
   --radius-lg: 0.85rem;
   --radius-xl: 1.1rem;
   --radius-pill: 999px;
+  --radius-circle: 50%;
+  --radius-sheet: 0.875rem;
   --shadow-hairline: 0 0 0 1px rgb(24 24 27 / 8%), 0 1px 2px rgb(24 24 27 / 6%);
   --shadow-surface: 0 1px 2px rgb(24 24 27 / 5%);
   --shadow-overlay: 0 12px 32px rgb(24 24 27 / 14%), 0 0 0 1px rgb(24 24 27 / 6%);
@@ -114,5 +116,44 @@
     --shadow-hairline: 0 0 0 1px rgb(255 255 255 / 8%);
     --shadow-surface: 0 0 0 1px rgb(255 255 255 / 4%);
     --shadow-overlay: 0 16px 40px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 8%);
+  }
+}
+
+/*
+ * Phones and tablets (below the desktop sidebar breakpoint) follow iOS conventions:
+ * the system font, a grey grouped background with white inset groups, and a green switch.
+ */
+:root {
+  --compact-tabbar-height: 3.25rem;
+  --color-switch-on: #34c759;
+  --color-separator: rgb(60 60 67 / 18%);
+  --color-switch-thumb: #ffffff;
+  --shadow-switch-thumb: 0 3px 8px rgb(0 0 0 / 15%), 0 1px 1px rgb(0 0 0 / 16%);
+  --shadow-sheet: 0 -8px 30px rgb(0 0 0 / 18%);
+}
+
+@media (max-width: 63.99rem) {
+  :root {
+    --color-canvas: #f2f2f7;
+    --color-surface-overlay: rgb(242 242 247 / 82%);
+    --font-sans:
+      -apple-system, BlinkMacSystemFont, system-ui, "IBM Plex Sans Thai", "Noto Sans Thai",
+      "Segoe UI", sans-serif;
+    --radius-lg: 0.75rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-switch-on: #30d158;
+    --color-separator: rgb(84 84 88 / 55%);
+  }
+}
+
+@media (max-width: 63.99rem) and (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #000000;
+    --color-surface: #1c1c1e;
+    --color-surface-overlay: rgb(22 22 24 / 82%);
   }
 }

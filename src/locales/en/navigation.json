@@ -27,5 +27,9 @@
   "account_menu": "Account menu",
   "signed_in_as": "Signed in as",
   "sign_out": "Sign out",
-  "signing_out": "Signing out…"
+  "signing_out": "Signing out…",
+  "group.account": "Account",
+  "tabs_label": "Sections",
+  "back_to": "Back to {group}",
+  "more": "More"
 }
