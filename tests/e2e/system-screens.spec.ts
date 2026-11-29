@@ -80,6 +80,20 @@ test.describe("phones use the iOS-style layout", () => {
     await expect(page.getByRole("link", { name: "Back to System" })).toBeVisible();
   });
 
+  test("the tab bar stays pinned to the bottom of the screen while the page scrolls", async ({ page }) => {
+    await installSystemAPI(page);
+    await page.goto("/operations/jobs", { waitUntil: "networkidle" });
+
+    const tabs = page.getByRole("navigation", { name: "Sections" });
+    const height = page.viewportSize()?.height ?? 0;
+    expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
+    for (const y of [0, 300]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      const box = await tabs.boundingBox();
+      expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(height);
+    }
+  });
+
   test("a language's actions open in an action sheet without Turn off for the default", async ({ page }) => {
     await installSystemAPI(page);
     await page.goto("/localization/locales", { waitUntil: "networkidle" });
