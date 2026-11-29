@@ -93,3 +93,31 @@ export function pathBelongsTo(path: string, href: string): boolean {
   if (href === "/") return path === "/";
   return path === href || path.startsWith(`${href}/`);
 }
+
+export interface CompactBackLink {
+  href: string;
+  labelKey: string;
+}
+
+/**
+ * Where the phone navigation bar's back link goes, or undefined on a tab root.
+ * A sub-page (/users/new) goes back to its screen; a screen opened from a section's
+ * menu goes back to that menu; a screen outside the menu (/publishing/review) goes
+ * back to the listed screen of the same area (/publishing/content).
+ */
+export function compactBackLink(path: string, tabs: readonly CompactTab[]): CompactBackLink | undefined {
+  for (const tab of tabs) {
+    const item = tab.items.find((candidate) => pathBelongsTo(path, candidate.href));
+    if (!item) continue;
+    if (path !== item.href) return { href: item.href, labelKey: item.labelKey };
+    const menu = compactGroupHref(tab.group);
+    return tab.href === menu ? { href: menu, labelKey: `navigation.group.${tab.group}` } : undefined;
+  }
+  const area = path.split("/")[1];
+  if (!area || area === "m") return undefined;
+  for (const tab of tabs) {
+    const item = tab.items.find((candidate) => candidate.href.split("/")[1] === area);
+    if (item) return { href: item.href, labelKey: item.labelKey };
+  }
+  return undefined;
+}

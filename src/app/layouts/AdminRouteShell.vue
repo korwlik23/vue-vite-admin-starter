@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { RouterView, useRoute } from "vue-router";
 
 import AdminShell from "@/app/layouts/AdminShell.vue";
-import { buildCompactTabs, compactGroupHref, pathBelongsTo, type AdminNavigationItem } from "@/app/navigation";
+import { buildCompactTabs, compactBackLink, type AdminNavigationItem } from "@/app/navigation";
 import { useI18n } from "@/i18n/i18n";
 import CompactNavContext from "@/shared/components/shell/CompactNavContext.vue";
 import MobileTabBar from "@/shared/components/shell/MobileTabBar.vue";
@@ -27,15 +27,8 @@ const tabs = computed(() => buildCompactTabs(props.navigationItems));
  * and a screen reached from a section's menu page goes back to that menu. Tab roots have none.
  */
 const back = computed(() => {
-  for (const tab of tabs.value) {
-    const item = tab.items.find((candidate) => pathBelongsTo(route.path, candidate.href));
-    if (!item) continue;
-    if (route.path !== item.href) return { href: item.href, label: t(item.labelKey) };
-    const menu = compactGroupHref(tab.group);
-    if (tab.href === menu) return { href: menu, label: t(`navigation.group.${tab.group}`) };
-    return undefined;
-  }
-  return undefined;
+  const link = compactBackLink(route.path, tabs.value);
+  return link ? { href: link.href, label: t(link.labelKey) } : undefined;
 });
 </script>
 

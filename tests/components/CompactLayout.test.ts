@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import { buildCompactTabs, pathBelongsTo, type AdminNavigationItem } from "@/app/navigation";
+import { buildCompactTabs, compactBackLink, pathBelongsTo, type AdminNavigationItem } from "@/app/navigation";
 import UiSheet from "@/shared/components/ui/UiSheet.vue";
 import UiSwitch from "@/shared/components/ui/UiSwitch.vue";
 
@@ -29,6 +29,32 @@ describe("compact tab bar model", () => {
     expect(pathBelongsTo("/users/u-1/edit", "/users")).toBe(true);
     expect(pathBelongsTo("/users-archive", "/users")).toBe(false);
     expect(pathBelongsTo("/settings", "/")).toBe(false);
+  });
+});
+
+describe("compact back link", () => {
+  const tabs = buildCompactTabs([
+    item("foundation", "/", "overview"),
+    item("publishing", "/publishing/content", "content"),
+    item("media", "/media", "content"),
+    item("users", "/users", "people"),
+  ]);
+  const back = (path: string) => compactBackLink(path, tabs);
+
+  it("has no back link on tab roots", () => {
+    expect(back("/")).toBeUndefined();
+    expect(back("/users")).toBeUndefined();
+    expect(back("/m/content")).toBeUndefined();
+  });
+
+  it("goes from a sub-page to its screen and from a screen to its section menu", () => {
+    expect(back("/users/u-1/edit")).toEqual({ href: "/users", labelKey: "navigation.item.users" });
+    expect(back("/media")).toEqual({ href: "/m/content", labelKey: "navigation.group.content" });
+  });
+
+  it("sends screens that are not in the menu back to the listed screen of the same area", () => {
+    expect(back("/publishing/review")).toEqual({ href: "/publishing/content", labelKey: "navigation.item.publishing" });
+    expect(back("/publishing/schedules")).toEqual({ href: "/publishing/content", labelKey: "navigation.item.publishing" });
   });
 });
 

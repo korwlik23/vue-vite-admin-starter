@@ -36,3 +36,16 @@ for (const locale of ["en", "th"] as const) {
     }
   });
 }
+
+test.describe("content screens on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  for (const path of ["/publishing/review", "/publishing/schedules"]) {
+    test(`${path} has a back link to Content`, async ({ page }) => {
+      await installContentAPI(page);
+      await page.goto(path, { waitUntil: "networkidle" });
+      await page.getByRole("link", { name: "Back to Content" }).click();
+      await expect(page).toHaveURL(/\/publishing\/content$/);
+    });
+  }
+});
