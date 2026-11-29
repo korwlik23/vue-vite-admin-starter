@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildCompactTabs, compactBackLink, pathBelongsTo, type AdminNavigationItem } from "@/app/navigation";
 import UiSheet from "@/shared/components/ui/UiSheet.vue";
 import UiSwitch from "@/shared/components/ui/UiSwitch.vue";
+import UiTableFrame from "@/shared/components/ui/UiTableFrame.vue";
 
 const item = (id: string, href: string, group: AdminNavigationItem["group"]): AdminNavigationItem =>
   ({ id, href, group, icon: "settings", labelKey: `navigation.item.${id}` });
@@ -74,5 +75,20 @@ describe("iOS controls", () => {
     await wrapper.get("button.ui-sheet__action").trigger("click");
     expect(wrapper.emitted("select")?.[0]).toEqual(["default"]);
     expect(wrapper.emitted("close")).toHaveLength(1);
+  });
+});
+
+describe("stacked tables", () => {
+  it("captions each cell with its visible column heading and leaves actions uncaptioned", () => {
+    const wrapper = mount(UiTableFrame, {
+      props: { stack: true },
+      slots: {
+        default: `<table><thead><tr><th scope="col">Job</th><th scope="col">Status</th>
+          <th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody><tr><th scope="row">media.cleanup</th><td>Done</td><td data-stack="actions">Retry</td></tr></tbody></table>`,
+      },
+    });
+    const cells = wrapper.findAll("tbody tr > *");
+    expect(cells.map((cell) => cell.attributes("data-label"))).toEqual([undefined, "Status", undefined]);
   });
 });

@@ -91,7 +91,10 @@ const { t, formatDate } = useI18n();
       </div>
     </form>
 
-    <UiTableFrame v-if="assignments && assignments.items.length > 0">
+    <UiTableFrame
+      v-if="assignments && assignments.items.length > 0"
+      stack
+    >
       <table class="assignment-table">
         <caption class="sr-only">
           {{ t("roles.assign.caption") }}
@@ -122,7 +125,10 @@ const { t, formatDate } = useI18n();
             </td>
             <td>{{ t(`roles.scope.${assignment.scope}`) }}</td>
             <td>{{ formatDate(assignment.created_at) }}</td>
-            <td class="assignment-action">
+            <td
+              class="assignment-action"
+              data-stack="actions"
+            >
               <UiButton
                 type="button"
                 variant="danger-quiet"

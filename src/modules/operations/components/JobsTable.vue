@@ -12,7 +12,7 @@ const dateTime: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "
 </script>
 
 <template>
-  <UiTableFrame>
+  <UiTableFrame stack>
     <table class="jobs-table">
       <caption class="sr-only">
         {{ t("jobs.list.caption") }}
@@ -64,7 +64,10 @@ const dateTime: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "
           <td class="nowrap">
             <time :datetime="job.updated_at">{{ formatDate(job.updated_at, dateTime) }}</time>
           </td>
-          <td class="row-action">
+          <td
+            class="row-action"
+            data-stack="actions"
+          >
             <UiButton
               v-if="job.state === 'failed'"
               type="button"

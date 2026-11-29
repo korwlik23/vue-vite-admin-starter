@@ -22,7 +22,7 @@ function summaryOf(revision: PublishingRevision): string {
 </script>
 
 <template>
-  <UiTableFrame>
+  <UiTableFrame stack>
     <table class="history-table">
       <caption class="sr-only">
         {{ t("publishing.history.title") }}
@@ -58,7 +58,10 @@ function summaryOf(revision: PublishingRevision): string {
           <td class="mono">
             v{{ revision.source_version }}
           </td>
-          <td class="history-table__actions">
+          <td
+            class="history-table__actions"
+            data-stack="actions"
+          >
             <UiButton
               variant="ghost"
               size="sm"

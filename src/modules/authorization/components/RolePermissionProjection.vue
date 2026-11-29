@@ -18,7 +18,10 @@ const { t } = useI18n();
       v-if="loading"
       :label="t('roles.permissions.loading')"
     />
-    <UiTableFrame v-else-if="permissions && permissions.items.length > 0">
+    <UiTableFrame
+      v-else-if="permissions && permissions.items.length > 0"
+      stack
+    >
       <table class="permission-table">
         <caption class="sr-only">
           {{ t("roles.permissions.caption") }}

@@ -111,7 +111,10 @@ function when(value: string | undefined): string {
         :title="t('publishing.schedules.empty_title')"
         :description="t('publishing.schedules.empty_body')"
       />
-      <UiTableFrame v-else>
+      <UiTableFrame
+        v-else
+        stack
+      >
         <table class="schedule-table">
           <caption class="sr-only">
             {{ t("publishing.schedules.title") }}
@@ -152,7 +155,10 @@ function when(value: string | undefined): string {
                   {{ t(`publishing.schedules.state.${schedule.state}`) }}
                 </UiBadge>
               </td>
-              <td class="schedule-table__actions">
+              <td
+                class="schedule-table__actions"
+                data-stack="actions"
+              >
                 <UiButton
                   v-if="schedule.state === 'pending'"
                   variant="danger-quiet"

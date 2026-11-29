@@ -14,7 +14,7 @@ const { t, formatDate } = useI18n();
 </script>
 
 <template>
-  <UiTableFrame>
+  <UiTableFrame stack>
     <table class="members-table">
       <caption class="sr-only">
         {{ t("memberships.caption") }}
@@ -55,7 +55,10 @@ const { t, formatDate } = useI18n();
             </UiBadge>
           </td>
           <td>{{ formatDate(member.created_at) }}</td>
-          <td class="members-table__action">
+          <td
+            class="members-table__action"
+            data-stack="actions"
+          >
             <UiButton
               size="sm"
               :variant="member.status === 'active' ? 'danger-quiet' : 'secondary'"

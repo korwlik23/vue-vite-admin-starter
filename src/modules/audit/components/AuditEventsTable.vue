@@ -11,7 +11,7 @@ const dateTime: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "
 </script>
 
 <template>
-  <UiTableFrame>
+  <UiTableFrame stack>
     <table class="audit-table">
       <caption class="sr-only">
         {{ t("audit.caption") }}

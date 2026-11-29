@@ -3,6 +3,7 @@ import { RouterLink } from "vue-router";
 
 import { useI18n } from "@/i18n/i18n";
 import type { PublishingContentListItem } from "@/modules/publishing/api/content.client";
+import ContentRows from "@/modules/publishing/components/ContentRows.vue";
 import PublishingTabs from "@/modules/publishing/components/PublishingTabs.vue";
 import { contentEditPath, contentHistoryPath, contentStatusVariant } from "@/modules/publishing/content-status";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
@@ -13,6 +14,7 @@ import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
 import UiSelect from "@/shared/components/ui/UiSelect.vue";
 import UiTableFrame from "@/shared/components/ui/UiTableFrame.vue";
+import { useCompactLayout } from "@/shared/composables/useCompactLayout";
 
 /** Every page and post in the current language, newest change first. */
 const props = withDefaults(defineProps<{
@@ -27,6 +29,7 @@ const props = withDefaults(defineProps<{
 }>(), { items: () => [], locales: () => [], locale: "en", loading: false, error: "", forbidden: false, retry: undefined, navigate: undefined });
 
 const { t } = useI18n();
+const compact = useCompactLayout();
 
 function showLocale(code: string | number): void {
   void props.navigate?.(`/publishing/content?locale=${encodeURIComponent(String(code))}`);
@@ -76,6 +79,11 @@ function showLocale(code: string | number): void {
         v-if="items.length === 0"
         :title="t('publishing.list.empty_title')"
         :description="t('publishing.list.empty_body')"
+      />
+      <ContentRows
+        v-else-if="compact"
+        :items="items"
+        :locale="locale"
       />
       <UiTableFrame v-else>
         <table class="content-table">

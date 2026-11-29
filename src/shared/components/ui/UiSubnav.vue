@@ -62,4 +62,36 @@ const visible = computed(() => props.items.filter((item) => access.canOpen(item.
   border-bottom-color: var(--color-action);
   color: var(--color-text);
 }
+
+/* Phones and tablets: an iOS segmented control. */
+@media (max-width: 63.99rem) {
+  .ui-subnav {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 2px;
+    padding: 2px;
+    border-bottom: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-strong);
+  }
+  .ui-subnav__link {
+    display: grid;
+    min-height: 2rem;
+    place-items: center;
+    margin: 0;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-align: center;
+  }
+  .ui-subnav__link--active {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-hairline);
+    font-weight: 600;
+  }
+}
 </style>
