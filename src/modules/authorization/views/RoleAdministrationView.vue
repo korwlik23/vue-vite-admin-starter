@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import RoleDetailsPanel from "@/modules/authorization/components/RoleDetailsPanel.vue";
 import RoleDirectoryPanel from "@/modules/authorization/components/RoleDirectoryPanel.vue";
 import { useRoleAdministration } from "@/modules/authorization/composables/useRoleAdministration";
 import type { APIClient } from "@/shared/api/client";
 import LoadingState from "@/shared/components/feedback/LoadingState.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import {
-  UiAlert,
-  UiBadge,
   UiButton,
   UiEmptyState,
   UiPage,
@@ -18,56 +18,38 @@ const props = defineProps<{
   accountID?: string | (() => string | undefined);
 }>();
 
+const { t } = useI18n();
 const state = useRoleAdministration(props.client, props.accountID);
 </script>
 
 <template>
-  <UiPage aria-labelledby="role-administration-title">
+  <UiPage>
     <UiPageHeader
-      title="Role administration"
-      description="Manage account-owned roles, review their permission projection, and maintain principal assignments."
-    >
-      <template #actions>
-        <UiBadge variant="info">
-          Language-neutral Admin URLs
-        </UiBadge>
-      </template>
-    </UiPageHeader>
+      :title="t('roles.title')"
+      :description="t('roles.summary')"
+    />
 
-    <UiAlert
-      v-if="state.notice.value"
-      variant="success"
-    >
-      {{ state.notice.value }}
-    </UiAlert>
-    <UiAlert
-      v-if="state.formError.value"
-      variant="danger"
-    >
-      {{ state.formError.value }}
-    </UiAlert>
-    <UiAlert
-      v-if="state.errorMessage.value"
-      variant="danger"
-    >
-      {{ state.errorMessage.value }}
-    </UiAlert>
+    <MutationNotices
+      :notice="state.notice.value"
+      :error="state.formError.value || (state.roles.value.length > 0 ? state.errorMessage.value : '')"
+    />
 
     <LoadingState
       v-if="state.loading.value"
-      label="Loading roles"
+      :label="t('roles.loading')"
     />
     <UiEmptyState
       v-else-if="state.errorMessage.value && state.roles.value.length === 0"
-      title="Roles unavailable"
-      description="The role directory could not be loaded."
+      :title="t('roles.unavailable_title')"
+      :description="state.errorMessage.value || t('roles.unavailable_body')"
     >
       <template #action>
         <UiButton
           type="button"
+          variant="secondary"
           @click="state.loadRoles"
         >
-          Try again
+          {{ t("common.actions.retry") }}
         </UiButton>
       </template>
     </UiEmptyState>
@@ -101,8 +83,8 @@ const state = useRoleAdministration(props.client, props.accountID);
       />
       <UiEmptyState
         v-else
-        title="Select a role"
-        description="Choose a role to inspect permissions and assignments."
+        :title="t('roles.select_title')"
+        :description="t('roles.select_body')"
       />
     </div>
   </UiPage>
@@ -111,7 +93,7 @@ const state = useRoleAdministration(props.client, props.accountID);
 <style scoped>
 .role-layout {
   display: grid;
-  grid-template-columns: minmax(20rem, 0.85fr) minmax(28rem, 1.15fr);
+  grid-template-columns: minmax(18rem, 0.8fr) minmax(0, 1.2fr);
   align-items: start;
   gap: var(--space-4);
 }

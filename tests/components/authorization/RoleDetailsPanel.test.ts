@@ -26,7 +26,7 @@ describe("role detail sections", () => {
         { permission_key: "authorization.roles.read.system", active: true, delegable: false, tier: "core" as const },
       ] },
     } });
-    expect(wrapper.get("caption").text()).toContain("Permissions granted");
+    expect(wrapper.get("caption").text()).toContain("Permissions granted by this role");
     expect(wrapper.text()).toContain("authorization.roles.read.system");
   });
 
@@ -40,7 +40,7 @@ describe("role detail sections", () => {
       assignmentUserId: "user-2", busy: false,
     } });
     await wrapper.get('form[aria-label="Assign role"]').trigger("submit");
-    await wrapper.get('button[aria-label="Revoke assignment user-1"]').trigger("click");
+    await wrapper.get('button[aria-label="Remove role from user-1"]').trigger("click");
     expect(wrapper.emitted("assign")).toHaveLength(1);
     expect(wrapper.emitted("revoke")?.at(-1)).toEqual(["assignment-1"]);
   });

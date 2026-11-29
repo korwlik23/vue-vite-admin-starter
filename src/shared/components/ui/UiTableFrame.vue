@@ -6,6 +6,8 @@
 
 <style scoped>
 .ui-table-frame {
+  /* Contains absolutely positioned children (visually hidden labels), so they scroll with the table instead of widening the page. */
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-border);

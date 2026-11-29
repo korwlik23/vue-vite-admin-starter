@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import type {
   Role, RoleAssignments, RolePermissions,
 } from "@/modules/authorization/api/roles.client";
@@ -26,12 +27,14 @@ defineEmits<{
   assign: [];
   revoke: [assignmentId: string];
 }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
   <section
     class="detail-stack"
-    aria-label="Selected role details"
+    :aria-label="t('roles.detail_label')"
   >
     <RoleSummaryPanel
       :role="role"

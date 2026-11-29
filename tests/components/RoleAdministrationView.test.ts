@@ -78,7 +78,7 @@ describe("role administration view", () => {
     const wrapper = mount(RoleAdministrationView, { props: { client: roleClient() } });
     await flushPromises();
 
-    expect(wrapper.get("h1").text()).toBe("Role administration");
+    expect(wrapper.get("h1").text()).toBe("Roles");
     expect(wrapper.text()).toContain("Editors");
     expect(wrapper.text()).toContain("authorization.roles.read.system");
     expect(wrapper.text()).toContain("user-1");
@@ -111,19 +111,19 @@ describe("role administration view", () => {
     await wrapper.get("#rename-role-name").setValue("Reviewers");
     await wrapper.get('form[aria-label="Rename role"]').trigger("submit");
     await flushPromises();
-    expect(wrapper.text()).toContain("Role updated");
+    expect(wrapper.text()).toContain("Role renamed");
 
     await wrapper.get("#assignment-user-id").setValue("user-2");
     await wrapper.get("#assignment-account-id").setValue("account-1");
     await wrapper.get('form[aria-label="Assign role"]').trigger("submit");
     await flushPromises();
-    expect(wrapper.text()).toContain("Assignment created");
+    expect(wrapper.text()).toContain("Role given");
 
-    const revoke = wrapper.findAll("button").find((button) => button.text() === "Revoke");
+    const revoke = wrapper.findAll("button").find((button) => button.text() === "Remove");
     expect(revoke).toBeDefined();
     await revoke!.trigger("click");
     await flushPromises();
     expect(confirm).toHaveBeenCalled();
-    expect(wrapper.text()).toContain("Assignment revoked");
+    expect(wrapper.text()).toContain("Role removed");
   });
 });

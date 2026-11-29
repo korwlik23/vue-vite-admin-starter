@@ -1,0 +1,13 @@
+{
+  "title": "Notifications",
+  "summary": "Messages for you only. Nobody else can see them.",
+  "loading": "Loading notifications…",
+  "list_label": "Notifications",
+  "empty_title": "You're all caught up",
+  "empty_body": "New notifications will appear here.",
+  "unread_count": "{count} unread",
+  "unread": "Unread",
+  "mark_all": "Mark all as read",
+  "mark_read": "Mark as read",
+  "mark_read_of": "Mark “{title}” as read"
+}

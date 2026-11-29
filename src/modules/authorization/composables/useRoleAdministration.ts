@@ -1,5 +1,6 @@
 import { computed, onMounted, ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import {
   assignRole as assignRoleRequest,
   createRole as createRoleRequest,
@@ -14,11 +15,13 @@ import {
 } from "@/modules/authorization/api/roles.client";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
+import { confirmAction } from "@/shared/composables/useMutationState";
 
 export function useRoleAdministration(
   client: APIClient,
   initialAccountID?: string | (() => string | undefined),
 ) {
+  const { t } = useI18n();
   const roles = ref<Role[]>([]);
   const selectedRoleId = ref("");
   const permissions = ref<RolePermissions>();
@@ -75,6 +78,14 @@ export function useRoleAdministration(
     }
   }
 
+  /**
+   * Giving or removing a role bumps the role's version. Keep the list in step, or the next write on
+   * the same role (another assignment, a rename) is rejected as a stale edit.
+   */
+  function setRoleVersion(roleID: string, version: number): void {
+    roles.value = roles.value.map((role) => (role.id === roleID ? { ...role, version } : role));
+  }
+
   function selectRole(roleID: string): void {
     selectedRoleId.value = roleID;
     clearFeedback();
@@ -84,11 +95,11 @@ export function useRoleAdministration(
   async function submitCreateRole(): Promise<void> {
     const name = createName.value.trim();
     const targetAccountID = accountId.value.trim();
-    if (!validate(targetAccountID !== "" && name !== "", "Account ID and role name are required.")) return;
+    if (!validate(targetAccountID !== "" && name !== "", t("roles.validation.create"))) return;
     await mutate(async () => {
       const created = await createRoleRequest(client, { scope: "account", account_id: targetAccountID, name });
       createName.value = "";
-      notice.value = "Role created.";
+      notice.value = t("roles.created");
       await loadRoles();
       selectedRoleId.value = created.id;
       await loadDetails();
@@ -98,12 +109,12 @@ export function useRoleAdministration(
   async function submitRenameRole(): Promise<void> {
     const role = selectedRole.value;
     const name = renameName.value.trim();
-    if (!validate(Boolean(role) && name !== "", "Select a role and enter a name.")) return;
+    if (!role || !validate(name !== "", t("roles.validation.rename"))) return;
     await mutate(async () => {
-      const updated = await updateRole(client, role!.id, { name, expected_version: role!.version });
-      roles.value = roles.value.map((item) => item.id === updated.id ? updated : item);
+      const updated = await updateRole(client, role.id, { name, expected_version: role.version });
+      roles.value = roles.value.map((item) => (item.id === updated.id ? updated : item));
       renameName.value = updated.name;
-      notice.value = "Role updated.";
+      notice.value = t("roles.renamed");
     }, loadRoles);
   }
 
@@ -111,27 +122,30 @@ export function useRoleAdministration(
     const role = selectedRole.value;
     const userID = assignmentUserId.value.trim();
     const targetAccountID = assignmentAccountId.value.trim();
-    const valid = Boolean(role) && userID !== "" && (assignmentScope.value === "system" || targetAccountID !== "");
-    if (!validate(valid, "Role, user ID, and the required account ID are required.")) return;
+    const valid = userID !== "" && (assignmentScope.value === "system" || targetAccountID !== "");
+    if (!role || !validate(valid, t("roles.validation.assign"))) return;
     await mutate(async () => {
       const request = assignmentScope.value === "account"
-        ? { scope: "account" as const, account_id: targetAccountID, user_id: userID, expected_version: role!.version }
-        : { scope: "system" as const, user_id: userID, expected_version: role!.version };
-      await assignRoleRequest(client, role!.id, request);
+        ? { scope: "account" as const, account_id: targetAccountID, user_id: userID, expected_version: role.version }
+        : { scope: "system" as const, user_id: userID, expected_version: role.version };
+      const result = await assignRoleRequest(client, role.id, request);
+      setRoleVersion(role.id, result.version);
       assignmentUserId.value = "";
-      notice.value = "Assignment created.";
+      notice.value = t("roles.assigned");
       await loadDetails();
-    });
+    }, loadRoles);
   }
 
   async function removeAssignment(assignmentID: string): Promise<void> {
     const role = selectedRole.value;
-    if (!role || !globalThis.confirm("Revoke this role assignment?")) return;
+    const user = assignments.value?.items.find((item) => item.assignment_id === assignmentID)?.user_id ?? "";
+    if (!role || !confirmAction(t("roles.confirm.revoke", { user }))) return;
     await mutate(async () => {
-      await revokeRole(client, assignmentID, { expected_version: role.version });
-      notice.value = "Assignment revoked.";
+      const result = await revokeRole(client, assignmentID, { expected_version: role.version });
+      setRoleVersion(role.id, result.version);
+      notice.value = t("roles.revoked");
       await loadDetails();
-    });
+    }, loadRoles);
   }
 
   function clearFeedback(): void { notice.value = ""; formError.value = ""; }

@@ -1,33 +1,38 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import type { RolePermissions } from "@/modules/authorization/api/roles.client";
 import LoadingState from "@/shared/components/feedback/LoadingState.vue";
 import { UiBadge, UiCard, UiEmptyState, UiTableFrame } from "@/shared/components/ui";
 
 defineProps<{ permissions: RolePermissions | undefined; loading: boolean }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
   <UiCard
-    title="Permission projection"
-    description="Effective keys granted to this role"
+    :title="t('roles.permissions.title')"
+    :description="t('roles.permissions.description')"
   >
     <LoadingState
       v-if="loading"
-      label="Loading role details"
+      :label="t('roles.permissions.loading')"
     />
     <UiTableFrame v-else-if="permissions && permissions.items.length > 0">
-      <table>
-        <caption>Permissions granted to the selected role</caption>
+      <table class="permission-table">
+        <caption class="sr-only">
+          {{ t("roles.permissions.caption") }}
+        </caption>
         <thead>
           <tr>
             <th scope="col">
-              Permission key
+              {{ t("roles.field.permission") }}
             </th>
             <th scope="col">
-              Tier
+              {{ t("roles.field.tier") }}
             </th>
             <th scope="col">
-              State
+              {{ t("roles.field.state") }}
             </th>
           </tr>
         </thead>
@@ -42,7 +47,7 @@ defineProps<{ permissions: RolePermissions | undefined; loading: boolean }>();
             <td>{{ permission.tier }}</td>
             <td>
               <UiBadge :variant="permission.active ? 'success' : 'neutral'">
-                {{ permission.active ? "Active" : "Inactive" }}
+                {{ permission.active ? t("roles.permissions.active") : t("roles.permissions.inactive") }}
               </UiBadge>
             </td>
           </tr>
@@ -51,12 +56,13 @@ defineProps<{ permissions: RolePermissions | undefined; loading: boolean }>();
     </UiTableFrame>
     <UiEmptyState
       v-else
-      title="No permissions"
-      description="No permissions are granted to this role."
+      :title="t('roles.permissions.empty_title')"
+      :description="t('roles.permissions.empty_body')"
     />
   </UiCard>
 </template>
 
 <style scoped>
-.mono { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.mono { overflow-wrap: anywhere; }
+.permission-table td { font-size: var(--text-sm); vertical-align: middle; }
 </style>

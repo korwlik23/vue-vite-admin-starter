@@ -23,7 +23,13 @@ export async function updateMyProfile(
 ): Promise<UserProfile> {
   const response = await client.request("/me/profile", {
     method: "PATCH",
-    body: JSON.stringify({ ...profile, expected_version: expectedVersion }),
+    // Only the editable fields: the response's IDs and timestamps are not part of the request.
+    body: JSON.stringify({
+      display_name: profile.display_name,
+      timezone: profile.timezone,
+      preferred_locale: profile.preferred_locale,
+      expected_version: expectedVersion,
+    }),
   });
   if (!response.ok) throw await errorFromResponse(response);
   const body: unknown = await response.json();

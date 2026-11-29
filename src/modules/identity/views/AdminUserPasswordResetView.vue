@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import { requestAdminUserPasswordReset } from "@/modules/identity/api/admin-users.client";
 import { useAdminUserDetail } from "@/modules/identity/composables/useAdminUserDetail";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
+import LoadingState from "@/shared/components/feedback/LoadingState.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
+import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
+import UiCard from "@/shared/components/ui/UiCard.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
 
 // The admin never sees or sets a password: the API emails a one-time link to the user.
 const props = defineProps<{ client: APIClient; userID: string }>();
 
+const { t } = useI18n();
 const user = useAdminUserDetail(props.client, props.userID);
 const sending = ref(false);
 const errorMessage = ref("");
@@ -24,7 +33,7 @@ async function send(): Promise<void> {
   notice.value = "";
   try {
     await requestAdminUserPasswordReset(props.client, props.userID);
-    notice.value = `Password reset email sent to ${user.detail.value?.user.email ?? "the user"}.`;
+    notice.value = t("users.reset.sent", { email: user.detail.value?.user.email ?? "" });
   } catch (error) {
     errorMessage.value = safeError(error).message;
   } finally {
@@ -34,78 +43,91 @@ async function send(): Promise<void> {
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="password-reset-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        IDENTITY · SYSTEM ADMINISTRATION
-      </p>
-      <h1 id="password-reset-title">
-        Reset password
-      </h1>
-    </header>
-    <p
-      v-if="notice"
-      class="notice"
-      role="status"
+  <UiPage class="reset-page">
+    <UiPageHeader
+      :title="t('users.reset.title')"
+      :description="t('users.reset.summary')"
     >
-      {{ notice }}
-    </p>
-    <p
-      v-if="errorMessage || user.errorMessage.value"
-      class="error-message"
-      role="alert"
-    >
-      {{ errorMessage || user.errorMessage.value }}
-    </p>
-    <div
+      <template #actions>
+        <UiButtonLink
+          to="/users"
+          variant="secondary"
+        >
+          {{ t("users.form.back") }}
+        </UiButtonLink>
+      </template>
+    </UiPageHeader>
+    <MutationNotices
+      :notice="notice"
+      :error="errorMessage || user.errorMessage.value"
+    />
+    <LoadingState
       v-if="user.loading.value"
-      class="panel state"
-      role="status"
-    >
-      Loading user details…
-    </div>
-    <div
+      :label="t('users.form.loading')"
+    />
+    <UiEmptyState
       v-else-if="user.notFound.value"
-      class="panel state"
-    >
-      <h2>User not found</h2>
-      <p>The user may have been removed. Return to the user list and try again.</p>
-    </div>
-    <form
-      v-else-if="user.detail.value"
-      class="panel form"
-      @submit.prevent="send"
-    >
-      <p>
-        Send a password reset link to <strong>{{ user.detail.value.user.email }}</strong>.
-        Their current sessions end once they choose a new password.
-      </p>
-      <!-- click.prevent: sends once whether or not the form is attached to a document -->
-      <UiButton
-        type="submit"
-        :loading="sending"
-        @click.prevent="send"
+      :title="t('users.not_found.title')"
+      :description="t('users.not_found.body')"
+    />
+    <UiCard v-else-if="user.detail.value">
+      <form
+        class="reset-form"
+        :aria-label="t('users.reset.label')"
+        @submit.prevent="send"
       >
-        Send reset email
-      </UiButton>
-    </form>
-  </section>
+        <dl class="reset-form__recipient">
+          <dt>{{ t("users.reset.recipient") }}</dt>
+          <dd>{{ user.detail.value.user.email }}</dd>
+        </dl>
+        <p class="reset-form__body">
+          {{ t("users.reset.body") }}
+        </p>
+        <div>
+          <!-- click.prevent: sends once whether or not the form is attached to a document -->
+          <UiButton
+            type="submit"
+            :loading="sending"
+            :loading-label="t('users.form.sending')"
+            @click.prevent="send"
+          >
+            {{ t("users.reset.submit") }}
+          </UiButton>
+        </div>
+      </form>
+    </UiCard>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(50rem, 100%); margin: auto; }
-.page-header { margin-bottom: var(--space-5); }
-h1, h2, p { margin-top: 0; }
-h1 { color: var(--color-text); font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-.eyebrow { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 750; letter-spacing: .14em; }
-.intro { color: var(--color-text-muted); line-height: var(--line-normal); }
-.panel { padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); }
-.state { padding-block: var(--space-12); text-align: center; }
-.notice, .error-message { padding: var(--space-3); border: 1px solid var(--color-success); border-radius: var(--radius-md); color: var(--color-success); background: var(--color-success-soft); }
-.error-message { border-color: var(--color-danger); color: var(--color-danger); background: var(--color-danger-soft); }
-.form { display: grid; gap: var(--space-4); color: var(--color-text); line-height: var(--line-normal); }
-.form button { justify-self: start; }
+.reset-page {
+  max-width: var(--content-reading);
+}
+
+.reset-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.reset-form__recipient {
+  margin: 0;
+}
+
+.reset-form__recipient dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.reset-form__recipient dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reset-form__body {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: var(--line-normal);
+}
 </style>

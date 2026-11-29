@@ -10,7 +10,7 @@ interface VisualViolation {
 
 const legacyVisualDebt: Record<string, number> = {
   "src/app/layouts/AdminShell.vue": 0,
-  "src/modules/accounts/views/MembershipsView.vue": 21,
+  "src/modules/accounts/views/MembershipsView.vue": 0,
   "src/modules/audit/views/AuditEventsView.vue": 19,
   "src/modules/authorization/components/RoleDetailsPanel.vue": 0,
   "src/modules/authorization/components/RoleDirectoryPanel.vue": 0,
@@ -19,8 +19,6 @@ const legacyVisualDebt: Record<string, number> = {
   "src/modules/identity/components/MfaChallengeForm.vue": 0,
   "src/modules/identity/views/LoginView.vue": 0,
   "src/modules/identity/views/MfaChallengeView.vue": 0,
-  "src/modules/identity/views/ProfileView.vue": 17,
-  "src/modules/identity/views/UsersView.vue": 26,
   "src/modules/localization/components/CatalogEntryEditor.vue": 9,
   "src/modules/localization/views/CatalogEditorView.vue": 0,
   "src/modules/localization/views/LocalesView.vue": 18,
@@ -29,7 +27,6 @@ const legacyVisualDebt: Record<string, number> = {
   "src/modules/media/views/MediaLibraryView.vue": 0,
   "src/modules/navigation/components/MenuTreeEditor.vue": 0,
   "src/modules/navigation/views/MenuListView.vue": 0,
-  "src/modules/notifications/views/NotificationsView.vue": 13,
   "src/modules/operations/views/FoundationStatusView.vue": 0,
   "src/modules/operations/views/JobsView.vue": 13,
   "src/modules/operations/views/ModulesView.vue": 18,
@@ -66,10 +63,7 @@ const legacyVisualDebt: Record<string, number> = {
 };
 
 const legacySizeLimits: Record<string, number> = {
-  "src/modules/identity/views/ProfileView.vue": 276,
-  "src/modules/identity/views/UsersView.vue": 230,
   "src/modules/operations/views/JobsView.vue": 223,
-  "src/modules/notifications/views/NotificationsView.vue": 201,
   "src/app/router/core-routes.ts": 268,
   "src/modules/authorization/api/roles.client.ts": 278,
   "src/modules/publishing/api/content.client.ts": 298,

@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount as baseMount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import AdminUserFormView from "@/modules/identity/views/AdminUserFormView.vue";
@@ -24,6 +24,10 @@ function clientWith(...responses: Response[]) {
   return { client: { request } as unknown as APIClient, request };
 }
 
+// The screens link back to the user list; a stub stands in for the router.
+const mount: typeof baseMount = ((component: never, options: Record<string, unknown> = {}) =>
+  baseMount(component, { ...options, global: { stubs: { RouterLink: RouterLinkStub } } })) as never;
+
 describe("admin user lifecycle views", () => {
   it("shows edit loading, empty, and error states", async () => {
     let resolveRequest!: (response: Response) => void;
@@ -31,7 +35,7 @@ describe("admin user lifecycle views", () => {
       request: vi.fn(() => new Promise<Response>((resolve) => { resolveRequest = resolve; })),
     } as unknown as APIClient;
     const loading = mount(AdminUserFormView, { props: { client: pendingClient, mode: "edit", userID: "user-1" } });
-    expect(loading.text()).toContain("Loading user details");
+    expect(loading.text()).toContain("Loading user");
     resolveRequest(Response.json({ code: "not_found", message: "Missing" }, { status: 404 }));
     await flushPromises();
     expect(loading.text()).toContain("User not found");

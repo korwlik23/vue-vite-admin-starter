@@ -6,6 +6,11 @@ import mediaEN from "@/locales/en/media.json";
 import menusEN from "@/locales/en/menus.json";
 import publishingEN from "@/locales/en/publishing.json";
 import seoEN from "@/locales/en/seo.json";
+import membershipsEN from "@/locales/en/memberships.json";
+import notificationsEN from "@/locales/en/notifications.json";
+import profileEN from "@/locales/en/profile.json";
+import rolesEN from "@/locales/en/roles.json";
+import usersEN from "@/locales/en/users.json";
 import validationEN from "@/locales/en/validation.json";
 import authTH from "@/locales/th/auth.json";
 import commonTH from "@/locales/th/common.json";
@@ -15,6 +20,11 @@ import mediaTH from "@/locales/th/media.json";
 import menusTH from "@/locales/th/menus.json";
 import publishingTH from "@/locales/th/publishing.json";
 import seoTH from "@/locales/th/seo.json";
+import membershipsTH from "@/locales/th/memberships.json";
+import notificationsTH from "@/locales/th/notifications.json";
+import profileTH from "@/locales/th/profile.json";
+import rolesTH from "@/locales/th/roles.json";
+import usersTH from "@/locales/th/users.json";
 import validationTH from "@/locales/th/validation.json";
 import {
   parseCatalog,
@@ -32,6 +42,11 @@ const bundles: Record<string, Record<string, unknown>> = {
     menus: menusEN,
     publishing: publishingEN,
     seo: seoEN,
+    memberships: membershipsEN,
+    notifications: notificationsEN,
+    profile: profileEN,
+    roles: rolesEN,
+    users: usersEN,
     validation: validationEN,
   },
   th: {
@@ -43,6 +58,11 @@ const bundles: Record<string, Record<string, unknown>> = {
     menus: menusTH,
     publishing: publishingTH,
     seo: seoTH,
+    memberships: membershipsTH,
+    notifications: notificationsTH,
+    profile: profileTH,
+    roles: rolesTH,
+    users: usersTH,
     validation: validationTH,
   },
 };

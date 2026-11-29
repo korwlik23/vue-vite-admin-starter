@@ -86,6 +86,8 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
   applyDocumentLocale(i18n.locale.value);
   let enabledModuleIDs: string[] = [];
   let permissions: string[] = [];
+  // The account the session resolved to; account-scoped screens (roles, members) start from it.
+  let currentAccountID: string | undefined;
   const accessState = {
     authenticated: session !== undefined,
     mfaPending: false,
@@ -94,7 +96,9 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
   async function refreshProtectedCapabilities(): Promise<void> {
     const modules = await listEnabledModules(client);
     enabledModuleIDs = modules.filter((item) => item.enabled).map((item) => item.id);
-    permissions = (await getEffectivePermissions(client)).permissions;
+    const effective = await getEffectivePermissions(client);
+    permissions = effective.permissions;
+    currentAccountID = effective.account_id || undefined;
     activateModules(createModuleRegistry(moduleManifest), enabledModuleIDs);
   }
 
@@ -142,7 +146,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
       enabledModules: () => enabledModuleIDs,
       retry: () => globalThis.location.reload(),
     },
-    authorization: { client },
+    authorization: { client, accountID: () => currentAccountID },
     cms: { client },
     navigation: () => buildAdminNavigationItems(enabledModuleIDs, permissions),
     shell: {

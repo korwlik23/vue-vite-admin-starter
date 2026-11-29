@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import type { Role } from "@/modules/authorization/api/roles.client";
 import {
-  UiBadge, UiButton, UiCard, UiEmptyState, UiField, UiInput, UiTableFrame,
+  UiButton, UiCard, UiEmptyState, UiField, UiInput, UiTableFrame,
 } from "@/shared/components/ui";
 
 defineProps<{
@@ -17,35 +18,81 @@ defineEmits<{
   select: [roleId: string];
   create: [];
 }>();
+
+const { t } = useI18n();
 </script>
 
 <template>
   <UiCard
-    title="Role directory"
-    description="Create and select account-owned roles"
+    :title="t('roles.directory.title')"
+    :description="t('roles.directory.description')"
   >
+    <UiEmptyState
+      v-if="roles.length === 0"
+      :title="t('roles.directory.empty_title')"
+      :description="t('roles.directory.empty_body')"
+    />
+    <UiTableFrame v-else>
+      <table class="role-table">
+        <caption class="sr-only">
+          {{ t("roles.directory.caption") }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              {{ t("roles.field.name") }}
+            </th>
+            <th scope="col">
+              {{ t("roles.field.owner") }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="role in roles"
+            :key="role.id"
+            :class="{ 'role-table__row--selected': role.id === selectedRoleId }"
+          >
+            <th scope="row">
+              <UiButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="role-table__pick"
+                :aria-pressed="role.id === selectedRoleId"
+                @click="$emit('select', role.id)"
+              >
+                {{ role.name }}
+              </UiButton>
+            </th>
+            <td>{{ t(`roles.owner.${role.owner_type}`) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </UiTableFrame>
+
     <form
       class="create-form"
-      aria-label="Create role"
+      :aria-label="t('roles.create.label')"
       @submit.prevent="$emit('create')"
     >
       <UiField
         id="account-id"
-        label="Account ID"
+        :label="t('roles.field.account_id')"
         required
       >
         <UiInput
           id="account-id"
+          class="mono"
           :model-value="accountId"
           autocomplete="off"
           required
-          placeholder="account-…"
           @update:model-value="$emit('update:accountId', $event)"
         />
       </UiField>
       <UiField
         id="role-name"
-        label="Role name"
+        :label="t('roles.field.name')"
         required
       >
         <UiInput
@@ -54,71 +101,52 @@ defineEmits<{
           autocomplete="off"
           maxlength="128"
           required
-          placeholder="Editors"
+          :placeholder="t('roles.create.placeholder')"
           @update:model-value="$emit('update:createName', $event)"
         />
       </UiField>
-      <UiButton
-        type="submit"
-        :disabled="busy"
-      >
-        Create role
-      </UiButton>
+      <div>
+        <UiButton
+          type="submit"
+          variant="secondary"
+          :disabled="busy"
+        >
+          {{ t("roles.create.submit") }}
+        </UiButton>
+      </div>
     </form>
-
-    <UiEmptyState
-      v-if="roles.length === 0"
-      title="No roles"
-      description="No roles are visible for this administration scope."
-    />
-    <UiTableFrame v-else>
-      <table>
-        <caption>Visible authorization roles</caption>
-        <thead>
-          <tr>
-            <th scope="col">
-              Name
-            </th><th scope="col">
-              Scope
-            </th><th scope="col">
-              Version
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="role in roles"
-            :key="role.id"
-          >
-            <td>
-              <UiButton
-                type="button"
-                variant="ghost"
-                size="sm"
-                :aria-pressed="role.id === selectedRoleId"
-                @click="$emit('select', role.id)"
-              >
-                {{ role.name }}
-              </UiButton>
-              <small>{{ role.id }}</small>
-            </td>
-            <td>{{ role.owner_type }}</td>
-            <td>
-              <UiBadge :variant="role.id === selectedRoleId ? 'info' : 'neutral'">
-                v{{ role.version }}
-              </UiBadge>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </UiTableFrame>
   </UiCard>
 </template>
 
 <style scoped>
-.create-form { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
-td small { display: block; margin-top: var(--space-1); color: var(--color-text-muted); font-size: var(--text-xs); }
-@media (min-width: 48rem) {
-  .create-form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.role-table th[scope="row"] {
+  vertical-align: middle;
+  text-transform: none;
+}
+
+.role-table td {
+  font-size: var(--text-sm);
+  vertical-align: middle;
+}
+
+.role-table__pick {
+  margin-inline-start: calc(var(--space-3) * -1);
+  color: var(--color-text);
+}
+
+.role-table__row--selected > * {
+  background: var(--color-action-soft);
+}
+
+.role-table__row--selected .role-table__pick {
+  color: var(--color-action);
+}
+
+.create-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
 }
 </style>

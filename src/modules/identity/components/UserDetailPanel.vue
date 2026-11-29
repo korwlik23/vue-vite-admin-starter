@@ -1,99 +1,172 @@
 <script setup lang="ts">
+import { useI18n } from "@/i18n/i18n";
 import type { AdminUserDetail } from "@/modules/identity/api/admin-users.client";
+import { accessStatusVariant } from "@/shared/format/access-status";
+import LoadingState from "@/shared/components/feedback/LoadingState.vue";
+import UiBadge from "@/shared/components/ui/UiBadge.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
+import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
+import UiCard from "@/shared/components/ui/UiCard.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
 
+/** The user picked in the list: sign-in status, accounts, and the lifecycle actions. */
 defineProps<{ detail: AdminUserDetail | undefined; loading: boolean; busy: boolean }>();
 defineEmits<{ "toggle-status": [] }>();
+
+const { t, formatDate } = useI18n();
+const userPath = (id: string, page: string) => `/users/${encodeURIComponent(id)}/${page}`;
 </script>
 
 <template>
   <aside
-    class="panel detail"
+    class="user-detail"
+    :aria-label="t('users.detail.label')"
     aria-live="polite"
   >
-    <div
+    <LoadingState
       v-if="loading"
-      role="status"
+      :label="t('users.detail.loading')"
+    />
+    <UiEmptyState
+      v-else-if="!detail"
+      :title="t('users.detail.empty_title')"
+      :description="t('users.detail.empty_body')"
+    />
+    <UiCard
+      v-else
+      :title="detail.profile.display_name || detail.user.email"
+      :description="detail.user.email"
     >
-      Loading user detail…
-    </div>
-    <div v-else-if="!detail">
-      <h2>Select a user</h2>
-      <p>Choose a row to inspect memberships and security state.</p>
-    </div>
-    <div v-else>
-      <p class="eyebrow">
-        USER DETAIL
-      </p>
-      <h2>{{ detail.user.email }}</h2>
-      <dl>
+      <dl class="user-detail__facts">
         <div>
-          <dt>Status</dt>
+          <dt>{{ t("users.field.status") }}</dt>
           <dd>
-            <span
-              class="status"
-              :data-status="detail.user.status"
-            >{{ detail.user.status }}</span>
+            <UiBadge :variant="accessStatusVariant(detail.user.status)">
+              {{ t(`users.status.${detail.user.status}`) }}
+            </UiBadge>
           </dd>
         </div>
         <div>
-          <dt>Authorization version</dt>
-          <dd>{{ detail.user.authorization_version }}</dd>
+          <dt>{{ t("users.field.email_verified") }}</dt>
+          <dd>{{ detail.email_verified ? t("users.detail.verified") : t("users.detail.unverified") }}</dd>
         </div>
         <div>
-          <dt>Memberships</dt>
-          <dd>{{ detail.memberships.length }}</dd>
+          <dt>{{ t("users.field.locale") }}</dt>
+          <dd>{{ detail.profile.preferred_locale }} · {{ detail.profile.timezone }}</dd>
+        </div>
+        <div>
+          <dt>{{ t("users.field.joined") }}</dt>
+          <dd>{{ formatDate(detail.user.created_at) }}</dd>
         </div>
       </dl>
-      <div class="actions">
+      <div class="user-detail__actions">
+        <UiButtonLink
+          variant="secondary"
+          size="sm"
+          :to="userPath(detail.user.id, 'edit')"
+        >
+          {{ t("users.detail.edit") }}
+        </UiButtonLink>
+        <UiButtonLink
+          variant="secondary"
+          size="sm"
+          :to="userPath(detail.user.id, 'password-reset')"
+        >
+          {{ t("users.detail.reset") }}
+        </UiButtonLink>
         <UiButton
           type="button"
-          :disabled="busy"
+          size="sm"
+          :variant="detail.user.status === 'active' ? 'danger' : 'primary'"
+          :loading="busy"
+          :loading-label="t('common.actions.saving')"
           @click="$emit('toggle-status')"
         >
-          {{ detail.user.status === "active" ? "Disable user" : "Enable user" }}
+          {{ detail.user.status === "active" ? t("users.detail.disable") : t("users.detail.enable") }}
         </UiButton>
-        <RouterLink
-          class="action-link"
-          :to="`/users/${encodeURIComponent(detail.user.id)}/edit`"
-        >
-          Edit
-        </RouterLink>
-        <RouterLink
-          class="action-link"
-          :to="`/users/${encodeURIComponent(detail.user.id)}/password-reset`"
-        >
-          Reset password
-        </RouterLink>
       </div>
-      <h3>Membership summary</h3>
-      <ul v-if="detail.memberships.length">
+      <h3>{{ t("users.detail.memberships") }}</h3>
+      <ul
+        v-if="detail.memberships.length"
+        class="user-detail__accounts"
+      >
         <li
           v-for="membership in detail.memberships"
           :key="membership.id"
         >
-          {{ membership.account_slug }} · {{ membership.status }}
+          <span>{{ membership.account_slug }}</span>
+          <UiBadge :variant="accessStatusVariant(membership.status)">
+            {{ t(`users.status.${membership.status}`) }}
+          </UiBadge>
         </li>
       </ul>
-      <p v-else>
-        No memberships.
+      <p
+        v-else
+        class="muted"
+      >
+        {{ t("users.detail.no_memberships") }}
       </p>
-    </div>
+    </UiCard>
   </aside>
 </template>
 
 <style scoped>
-.panel { min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); }
-h2, h3, p { margin-top: 0; }
-h2 { color: var(--color-text); font-size: var(--text-lg); }
-.eyebrow { margin-bottom: var(--space-1); color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 750; letter-spacing: .14em; }
-dl { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
-dt { color: var(--color-text-subtle); font-size: var(--text-xs); }
-dd { margin: var(--space-1) 0 0; color: var(--color-text); font-weight: 700; }
-li { margin-bottom: var(--space-1); color: var(--color-text-muted); }
-.status { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 750; text-transform: capitalize; }
-.status[data-status="active"] { color: var(--color-success); }
-.status[data-status="disabled"] { color: var(--color-danger); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
-.action-link { color: var(--color-action); font-weight: 700; }
+.user-detail {
+  min-width: 0;
+}
+
+.user-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+}
+
+.user-detail__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.user-detail__facts dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.user-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+h3 {
+  margin: var(--space-5) 0 var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.user-detail__accounts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-detail__accounts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--text-sm);
+}
 </style>

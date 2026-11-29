@@ -1,5 +1,6 @@
 import { reactive, ref } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import {
   createAdminUser,
   updateAdminUser,
@@ -20,6 +21,7 @@ export interface AdminUserFormOptions {
  * Edit = optimistic update guarded by the user and profile versions loaded with the form.
  */
 export function useAdminUserForm(options: AdminUserFormOptions) {
+  const { t } = useI18n();
   const existing = useAdminUserDetail(options.client, options.userID ?? "");
   const form = reactive({
     email: "",
@@ -52,7 +54,7 @@ export function useAdminUserForm(options: AdminUserFormOptions) {
       timezone: form.timezone.trim(),
       preferred_locale: form.preferred_locale.trim(),
     });
-    notice.value = `Invitation sent to ${created.user.email}.`;
+    notice.value = t("users.form.invited", { email: created.user.email });
     form.email = "";
     form.display_name = "";
   }
@@ -70,7 +72,7 @@ export function useAdminUserForm(options: AdminUserFormOptions) {
     });
     existing.detail.value = updated;
     fill(updated);
-    notice.value = "User saved.";
+    notice.value = t("users.form.saved");
   }
 
   async function submit(): Promise<void> {

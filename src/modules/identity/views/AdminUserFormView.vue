@@ -1,14 +1,26 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
 
+import { useI18n } from "@/i18n/i18n";
 import { useAdminUserForm } from "@/modules/identity/composables/useAdminUserForm";
+import { profileLocales } from "@/modules/identity/profile-locales";
 import type { APIClient } from "@/shared/api/client";
+import LoadingState from "@/shared/components/feedback/LoadingState.vue";
+import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
+import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
+import UiCard from "@/shared/components/ui/UiCard.vue";
+import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import UiField from "@/shared/components/ui/UiField.vue";
 import UiInput from "@/shared/components/ui/UiInput.vue";
+import UiPage from "@/shared/components/ui/UiPage.vue";
+import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
 import UiSelect from "@/shared/components/ui/UiSelect.vue";
 
+/** Invite a new user (no password: they get an email) or edit an existing one's profile and status. */
 const props = defineProps<{ client: APIClient; mode: "create" | "edit"; userID?: string }>();
 
+const { t } = useI18n();
 const editing = computed(() => props.mode === "edit");
 const { existing, form, saving, errorMessage, notice, loadExisting, submit } = useAdminUserForm(props);
 
@@ -18,121 +30,135 @@ onMounted(() => {
 </script>
 
 <template>
-  <section
-    class="admin-page"
-    aria-labelledby="user-form-title"
-  >
-    <header class="page-header">
-      <p class="eyebrow">
-        IDENTITY · SYSTEM ADMINISTRATION
-      </p>
-      <h1 id="user-form-title">
-        {{ editing ? "Edit user" : "Invite user" }}
-      </h1>
-      <p class="intro">
-        {{ editing
-          ? "Changes use optimistic versions: if someone else saved first, reload and try again."
-          : "The user receives an email with a link to choose their own password." }}
-      </p>
-    </header>
-    <p
-      v-if="notice"
-      class="notice"
-      role="status"
+  <UiPage class="user-form-page">
+    <UiPageHeader
+      :title="editing ? t('users.form.edit_title') : t('users.form.invite_title')"
+      :description="editing ? t('users.form.edit_summary') : t('users.form.invite_summary')"
     >
-      {{ notice }}
-    </p>
-    <p
-      v-if="errorMessage || existing.errorMessage.value"
-      class="error-message"
-      role="alert"
-    >
-      {{ errorMessage || existing.errorMessage.value }}
-    </p>
-    <div
-      v-if="editing && existing.loading.value"
-      class="panel state"
-      role="status"
-    >
-      Loading user details…
-    </div>
-    <div
-      v-else-if="editing && existing.notFound.value"
-      class="panel state"
-    >
-      <h2>User not found</h2>
-      <p>The user may have been removed. Return to the user list and try again.</p>
-    </div>
-    <form
-      v-else-if="!editing || existing.detail.value"
-      class="panel form"
-      @submit.prevent="submit"
-    >
-      <label for="email">Email</label>
-      <UiInput
-        id="email"
-        v-model="form.email"
-        type="email"
-        autocomplete="off"
-        :disabled="editing"
-        required
-      />
-      <label for="display-name">Display name</label>
-      <UiInput
-        id="display-name"
-        v-model="form.display_name"
-        required
-      />
-      <label for="timezone">Timezone</label>
-      <UiInput
-        id="timezone"
-        v-model="form.timezone"
-        placeholder="Asia/Bangkok"
-        required
-      />
-      <label for="preferred-locale">Preferred locale</label>
-      <UiInput
-        id="preferred-locale"
-        v-model="form.preferred_locale"
-        placeholder="th"
-        required
-      />
-      <template v-if="editing">
-        <label for="status">Status</label>
-        <UiSelect
-          id="status"
-          v-model="form.status"
+      <template #actions>
+        <UiButtonLink
+          to="/users"
+          variant="secondary"
         >
-          <option value="active">
-            Active
-          </option>
-          <option value="disabled">
-            Disabled (signs out active sessions)
-          </option>
-        </UiSelect>
+          {{ t("users.form.back") }}
+        </UiButtonLink>
       </template>
-      <UiButton
-        type="submit"
-        :loading="saving"
+    </UiPageHeader>
+    <MutationNotices
+      :notice="notice"
+      :error="errorMessage || existing.errorMessage.value"
+    />
+    <LoadingState
+      v-if="editing && existing.loading.value"
+      :label="t('users.form.loading')"
+    />
+    <UiEmptyState
+      v-else-if="editing && existing.notFound.value"
+      :title="t('users.not_found.title')"
+      :description="t('users.not_found.body')"
+    />
+    <UiCard v-else-if="!editing || existing.detail.value">
+      <form
+        class="user-form"
+        :aria-label="t('users.form.label')"
+        @submit.prevent="submit"
       >
-        {{ editing ? "Save user" : "Send invitation" }}
-      </UiButton>
-    </form>
-  </section>
+        <UiField
+          id="email"
+          :label="t('users.field.email')"
+          required
+        >
+          <UiInput
+            id="email"
+            v-model="form.email"
+            type="email"
+            autocomplete="off"
+            :disabled="editing"
+            required
+          />
+        </UiField>
+        <UiField
+          id="display-name"
+          :label="t('users.field.display_name')"
+          required
+        >
+          <UiInput
+            id="display-name"
+            v-model="form.display_name"
+            required
+          />
+        </UiField>
+        <div class="field-grid">
+          <UiField
+            id="timezone"
+            :label="t('users.field.timezone')"
+            :hint="t('users.form.timezone_hint')"
+            required
+          >
+            <UiInput
+              id="timezone"
+              v-model="form.timezone"
+              placeholder="Asia/Bangkok"
+              required
+            />
+          </UiField>
+          <UiField
+            id="preferred-locale"
+            :label="t('users.field.locale')"
+          >
+            <UiSelect
+              id="preferred-locale"
+              v-model="form.preferred_locale"
+            >
+              <option
+                v-for="option in profileLocales"
+                :key="option.code"
+                :value="option.code"
+              >
+                {{ option.name }}
+              </option>
+            </UiSelect>
+          </UiField>
+        </div>
+        <UiField
+          v-if="editing"
+          id="status"
+          :label="t('users.field.status')"
+          :hint="t('users.form.status_hint')"
+        >
+          <UiSelect
+            id="status"
+            v-model="form.status"
+          >
+            <option value="active">
+              {{ t("users.status.active") }}
+            </option>
+            <option value="disabled">
+              {{ t("users.status.disabled") }}
+            </option>
+          </UiSelect>
+        </UiField>
+        <div>
+          <UiButton
+            type="submit"
+            :loading="saving"
+            :loading-label="editing ? t('common.actions.saving') : t('users.form.sending')"
+          >
+            {{ editing ? t("users.form.save") : t("users.form.invite_submit") }}
+          </UiButton>
+        </div>
+      </form>
+    </UiCard>
+  </UiPage>
 </template>
 
 <style scoped>
-.admin-page { width: min(50rem, 100%); margin: auto; }
-.page-header { margin-bottom: var(--space-5); }
-h1, h2, p { margin-top: 0; }
-h1 { color: var(--color-text); font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; }
-.eyebrow { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 750; letter-spacing: .14em; }
-.intro { color: var(--color-text-muted); line-height: var(--line-normal); }
-.panel { padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); }
-.state { padding-block: var(--space-12); text-align: center; }
-.notice, .error-message { padding: var(--space-3); border: 1px solid var(--color-success); border-radius: var(--radius-md); color: var(--color-success); background: var(--color-success-soft); }
-.error-message { border-color: var(--color-danger); color: var(--color-danger); background: var(--color-danger-soft); }
-.form { display: grid; gap: var(--space-2); }
-.form label { margin-top: var(--space-3); color: var(--color-text); font-weight: 700; }
-.form button { margin-top: var(--space-4); justify-self: start; }
+.user-form-page {
+  max-width: var(--content-reading);
+}
+
+.user-form {
+  display: grid;
+  gap: var(--space-5);
+}
 </style>
