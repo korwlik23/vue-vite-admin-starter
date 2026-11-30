@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter } from "vue-router";
 
 import UIComponentsView from "@/modules/operations/views/UIComponentsView.vue";
 import UiBadge from "@/shared/components/ui/UiBadge.vue";
@@ -72,16 +73,29 @@ describe("UI component system", () => {
     expect(radio.emitted("update:modelValue")?.at(-1)).toEqual(["b"]);
   });
 
-  it("renders the in-app showcase with representative states", () => {
-    const wrapper = mount(UIComponentsView);
+  it("renders every shared component, desktop and iOS-style, on one page", async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: "/:path(.*)*", component: { template: "<div />" } }],
+    });
+    await router.push("/ui-components");
+    const wrapper = mount(UIComponentsView, { global: { plugins: [router] } });
 
-    expect(wrapper.get("h1").text()).toBe("UI components");
+    expect(wrapper.findAll("h1").map((heading) => heading.text())).toEqual(["UI components"]);
     expect(wrapper.get(".ui-page").element.tagName).toBe("SECTION");
     expect(wrapper.find("main").exists()).toBe(false);
-    expect(wrapper.text()).toContain("Buttons");
-    expect(wrapper.text()).toContain("Form controls");
-    expect(wrapper.text()).toContain("Selection controls");
-    expect(wrapper.text()).toContain("Loading state");
-    expect(wrapper.text()).toContain("Empty state");
+    for (const section of [
+      "Buttons", "Status", "Alerts and notices", "Selection controls", "Form controls", "Lists",
+      "Action sheet", "Tables", "Navigation", "Loading state", "Empty state", "Error state", "No access state",
+    ]) {
+      expect(wrapper.text()).toContain(section);
+    }
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(3);
+    expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
+    expect(wrapper.find(".ui-list-group").exists()).toBe(true);
+    expect(wrapper.find('[role="toolbar"]').exists()).toBe(true);
+    expect(wrapper.find('input[type="file"]').exists()).toBe(true);
+    expect(wrapper.get("tbody td[data-stack]").attributes("data-label")).toBeUndefined();
+    expect(wrapper.get("tbody td").attributes("data-label")).toBe("Status");
   });
 });

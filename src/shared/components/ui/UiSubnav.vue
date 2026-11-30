@@ -44,7 +44,10 @@ const visible = computed(() => props.items.filter((item) => access.canOpen(item.
 }
 
 .ui-subnav__link {
+  display: inline-flex;
+  min-height: 2.75rem;
   flex: none;
+  align-items: center;
   margin-bottom: -1px;
   padding: var(--space-2) var(--space-3);
   border-bottom: 2px solid transparent;
@@ -77,7 +80,7 @@ const visible = computed(() => props.items.filter((item) => access.canOpen(item.
   }
   .ui-subnav__link {
     display: grid;
-    min-height: 2rem;
+    min-height: 2.75rem;
     place-items: center;
     margin: 0;
     padding: 0 var(--space-2);

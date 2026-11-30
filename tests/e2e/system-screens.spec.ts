@@ -10,7 +10,7 @@ const screens = [
   { path: "/operations/jobs", en: "Background jobs", th: "งานเบื้องหลัง", sample: "unsupported format (HEIC)" },
   { path: "/audit/events", en: "Audit log", th: "บันทึกการใช้งาน", sample: "authorization.role.updated" },
   // The showcase renders one example field error on purpose.
-  { path: "/ui-components", en: "UI components", th: "คอมโพเนนต์ UI", sample: undefined, alerts: 1 },
+  { path: "/ui-components", en: "UI components", th: "คอมโพเนนต์ UI", sample: undefined, alerts: 2 },
 ] as const;
 
 for (const locale of ["en", "th"] as const) {

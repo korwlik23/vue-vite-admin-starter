@@ -46,7 +46,7 @@ const emit = defineEmits<{ "update:modelValue": [value: T] }>();
 .ui-segmented__option { position: relative; display: grid; }
 .ui-segmented__option span {
   display: grid;
-  min-height: 2rem;
+  min-height: 2.75rem;
   place-items: center;
   padding-inline: var(--space-2);
   border-radius: var(--radius-sm);
