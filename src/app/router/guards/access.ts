@@ -11,6 +11,8 @@ export interface RouterAccessState {
   isMfaPending(): boolean;
   enabledModuleIDs(): readonly string[] | undefined;
   permissions(): readonly string[] | undefined;
+  /** Signed in, but the account has no role yet (effective permissions were refused). */
+  isAwaitingAccess?(): boolean;
 }
 
 export function installAccessGuards(
@@ -21,6 +23,10 @@ export function installAccessGuards(
     if (to.name === "login" && access.isAuthenticated()) {
       return { name: "foundation" };
     }
+    if (to.name === "awaiting-access") {
+      if (!access.isAuthenticated()) return { name: "login" };
+      return access.isAwaitingAccess?.() ? true : { name: "foundation" };
+    }
     if (to.name === "mfa") {
       return access.isMfaPending() ? true : { name: "login" };
     }
@@ -30,6 +36,7 @@ export function installAccessGuards(
 
     const authenticated = requireAuthentication(access.isAuthenticated(), to.fullPath);
     if (authenticated !== true) return authenticated;
+    if (access.isAwaitingAccess?.()) return { name: "awaiting-access" };
 
     const requiredModule = stringMeta(to.meta.requiredModule);
     if (requiredModule) {

@@ -39,3 +39,27 @@ describe("U11A", () => {
     await expect(failing.logout()).rejects.toThrow();
   });
 });
+
+describe("account access client", () => {
+  it("posts each signed-out flow to its contract path and returns the rotated CSRF token", async () => {
+    const { createAccountAccessClient } = await import("@/modules/identity/api/account-access.client");
+    const request = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>(async (path) =>
+      path === "/auth/password/reset"
+        ? new Response(JSON.stringify({ status: "password_reset", csrf_token: "fresh" }), { status: 200 })
+        : new Response(JSON.stringify({ status: "accepted" }), { status: 202 }),
+    );
+    const access = createAccountAccessClient({ request });
+
+    await access.register({ email: "a@example.com" });
+    await access.requestRecovery("a@example.com");
+    await access.activate("t1", "long enough password");
+    expect(await access.resetPassword("t2", "long enough password")).toBe("fresh");
+
+    expect(request.mock.calls.map(([path, init]) => [path, JSON.parse(String(init?.body))])).toEqual([
+      ["/auth/register", { email: "a@example.com" }],
+      ["/auth/password/recovery", { email: "a@example.com" }],
+      ["/auth/activation", { token: "t1", new_password: "long enough password" }],
+      ["/auth/password/reset", { token: "t2", new_password: "long enough password" }],
+    ]);
+  });
+});

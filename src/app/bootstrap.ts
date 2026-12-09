@@ -15,11 +15,12 @@ import {
   type RuntimeConfig,
 } from "@/app/runtime-config";
 import { getEffectivePermissions } from "@/modules/authorization/api/permissions.client";
+import { createAccountAccessClient } from "@/modules/identity/api/account-access.client";
 import { createAuthClient } from "@/modules/identity/api/auth.client";
 import { listEnabledModules } from "@/modules/operations/api/modules.client";
 import { createAPIClient } from "@/shared/api/client";
 import { adoptRotatedCSRFToken, createCSRFTokenProvider } from "@/shared/api/csrf";
-import { errorFromResponse } from "@/shared/api/errors";
+import { errorFromResponse, whenForbidden } from "@/shared/api/errors";
 import { buildAdminNavigationItems } from "@/app/navigation";
 import { createI18n, translate } from "@/i18n/i18n";
 import {
@@ -91,14 +92,16 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
   const accessState = {
     authenticated: session !== undefined,
     mfaPending: false,
+    awaitingAccess: false,
   };
 
   async function refreshProtectedCapabilities(): Promise<void> {
-    const modules = await listEnabledModules(client);
+    const modules = await listEnabledModules(client).catch(whenForbidden([]));
     enabledModuleIDs = modules.filter((item) => item.enabled).map((item) => item.id);
-    const effective = await getEffectivePermissions(client);
-    permissions = effective.permissions;
-    currentAccountID = effective.account_id || undefined;
+    const effective = await getEffectivePermissions(client).catch(whenForbidden(undefined));
+    accessState.awaitingAccess = effective === undefined;
+    permissions = effective?.permissions ?? [];
+    currentAccountID = effective?.account_id || undefined;
     activateModules(createModuleRegistry(moduleManifest), enabledModuleIDs);
   }
 
@@ -151,6 +154,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     },
     authorization: { client, accountID: () => currentAccountID },
     cms: { client },
+    accountAccess: { client: createAccountAccessClient(client), sessionRotated: (token) => csrf.set(token) },
     navigation: () => buildAdminNavigationItems(enabledModuleIDs, permissions),
     shell: {
       email: () => principalEmail,
@@ -168,6 +172,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     isMfaPending: () => accessState.mfaPending,
     enabledModuleIDs: () => enabledModuleIDs,
     permissions: () => permissions,
+    isAwaitingAccess: () => accessState.awaitingAccess,
   });
   const routeAccess = createRouteAccess(router, {
     enabledModuleIDs: () => enabledModuleIDs,

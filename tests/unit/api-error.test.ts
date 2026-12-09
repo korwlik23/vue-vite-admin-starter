@@ -53,3 +53,13 @@ describe("U4", () => {
     expect(error.message).not.toContain("database");
   });
 });
+
+describe("whenForbidden", () => {
+  it("turns only a 403 into the fallback", async () => {
+    const { APIError, whenForbidden } = await import("@/shared/api/errors");
+    const forbidden = new APIError({ code: "permission_denied", message: "x", status: 403 });
+    const broken = new APIError({ code: "internal", message: "x", status: 500 });
+    await expect(Promise.reject(forbidden).catch(whenForbidden("none"))).resolves.toBe("none");
+    await expect(Promise.reject(broken).catch(whenForbidden("none"))).rejects.toBe(broken);
+  });
+});

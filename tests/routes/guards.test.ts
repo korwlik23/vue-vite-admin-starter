@@ -85,3 +85,44 @@ describe("U10", () => {
     expect(router.currentRoute.value.name).toBe("foundation");
   });
 });
+
+describe("account with no role yet", () => {
+  function routerFor(state: { authenticated: boolean; awaiting: boolean }) {
+    const view = { template: "<p />" };
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/login", name: "login", component: view },
+        { path: "/awaiting-access", name: "awaiting-access", component: view },
+        { path: "/", name: "foundation", component: view, meta: { requiresAuthentication: true } },
+        { path: "/users", name: "users", component: view, meta: { requiresAuthentication: true } },
+      ],
+    });
+    installAccessGuards(router, {
+      isAuthenticated: () => state.authenticated,
+      isMfaPending: () => false,
+      enabledModuleIDs: () => [],
+      permissions: () => [],
+      isAwaitingAccess: () => state.awaiting,
+    });
+    return router;
+  }
+
+  it("sends every protected screen to the awaiting-access page", async () => {
+    const router = routerFor({ authenticated: true, awaiting: true });
+    await router.push("/users");
+    expect(router.currentRoute.value.name).toBe("awaiting-access");
+    await router.push("/");
+    expect(router.currentRoute.value.name).toBe("awaiting-access");
+  });
+
+  it("keeps the awaiting page for accounts that need it", async () => {
+    const signedOut = routerFor({ authenticated: false, awaiting: false });
+    await signedOut.push("/awaiting-access");
+    expect(signedOut.currentRoute.value.name).toBe("login");
+
+    const granted = routerFor({ authenticated: true, awaiting: false });
+    await granted.push("/awaiting-access");
+    expect(granted.currentRoute.value.name).toBe("foundation");
+  });
+});

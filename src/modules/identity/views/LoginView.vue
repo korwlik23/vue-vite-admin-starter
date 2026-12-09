@@ -64,6 +64,20 @@ function safeReturnPath(value: string): string {
         {{ t("auth.login.intro") }}
       </p>
       <LoginForm :on-submit="handleSubmit" />
+      <p class="auth-panel__links">
+        <RouterLink
+          to="/forgot-password"
+          class="auth-panel__link"
+        >
+          {{ t("auth.login.forgot") }}
+        </RouterLink>
+        <RouterLink
+          to="/register"
+          class="auth-panel__link"
+        >
+          {{ t("auth.login.register") }}
+        </RouterLink>
+      </p>
       <p class="auth-panel__note">
         {{ t("auth.login.security") }}
       </p>

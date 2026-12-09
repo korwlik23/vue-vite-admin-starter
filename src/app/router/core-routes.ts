@@ -24,6 +24,7 @@ import ForbiddenState from "@/shared/components/feedback/ForbiddenState.vue";
 import NotFoundState from "@/shared/components/feedback/NotFoundState.vue";
 import type { APIClient } from "@/shared/api/client";
 import type { AdminNavigationItem } from "@/app/navigation";
+import { createAccountAccessRoutes, type AccountAccessDependencies } from "./account-access-routes";
 import { createCMSRoutes } from "./cms-routes";
 import { createIdentityRoutes } from "./identity-routes";
 
@@ -55,6 +56,7 @@ export interface CoreRouteDependencies {
     accountID?: string | (() => string | undefined);
   };
   cms?: { client: APIClient };
+  accountAccess?: AccountAccessDependencies;
   navigation?: () => readonly AdminNavigationItem[];
   /** Signed-in identity for the header and the sign-out action. */
   shell?: {
@@ -230,6 +232,7 @@ export function createCoreRoutes(
         pending: resolveValue(dependencies.mfa.pending),
       }),
     },
+    ...createAccountAccessRoutes(dependencies.accountAccess, dependencies.shell),
     {
       path: "/403",
       name: "forbidden",

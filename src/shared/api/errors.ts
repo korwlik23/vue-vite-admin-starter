@@ -118,3 +118,14 @@ function messageForStatus(status: number): string {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/**
+ * For `.catch()`: turns a 403 into `fallback` and rethrows anything else.
+ * A signed-in account with no role yet is denied everywhere; that is "no access", not a failure.
+ */
+export function whenForbidden<T>(fallback: T): (cause: unknown) => T {
+  return (cause) => {
+    if (cause instanceof APIError && cause.status === 403) return fallback;
+    throw cause;
+  };
+}
