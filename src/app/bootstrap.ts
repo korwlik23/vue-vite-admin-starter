@@ -18,7 +18,7 @@ import { getEffectivePermissions } from "@/modules/authorization/api/permissions
 import { createAuthClient } from "@/modules/identity/api/auth.client";
 import { listEnabledModules } from "@/modules/operations/api/modules.client";
 import { createAPIClient } from "@/shared/api/client";
-import { createCSRFTokenProvider } from "@/shared/api/csrf";
+import { adoptRotatedCSRFToken, createCSRFTokenProvider } from "@/shared/api/csrf";
 import { errorFromResponse } from "@/shared/api/errors";
 import { buildAdminNavigationItems } from "@/app/navigation";
 import { createI18n, translate } from "@/i18n/i18n";
@@ -111,6 +111,8 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
       authenticated: () => accessState.authenticated,
       submit: async (input) => {
         const result = await auth.login(input);
+        // Login rotates the session, so the token sent with it is now dead.
+        csrf.set(result.csrf_token);
         accessState.mfaPending = result.status === "mfa_pending";
         // Known from the form; the MFA step completes the same principal.
         principalEmail = input.email;
@@ -136,6 +138,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
         if (!response.ok) {
           throw await errorFromResponse(response);
         }
+        await adoptRotatedCSRFToken(csrf, response);
         accessState.mfaPending = false;
         accessState.authenticated = true;
         await refreshProtectedCapabilities();

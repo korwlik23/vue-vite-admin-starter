@@ -96,7 +96,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Create or rotate an anonymous pre-auth session and issue a CSRF token. */
+        /** Issue a CSRF token, keeping a live session or starting an anonymous pre-auth one. */
         get: operations["getCSRFToken"];
         put?: never;
         post?: never;
@@ -2481,7 +2481,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A short-lived pre-auth session and its session-bound CSRF token. */
+            /** @description A session-bound CSRF token. A live session keeps its cookie and any earlier token for it stops working; otherwise a new pre-auth session cookie is set. */
             200: {
                 headers: {
                     /** @description Authentication state must never be stored by shared caches. */

@@ -53,3 +53,53 @@ describe("U3", () => {
     expect(csrf.token).not.toHaveBeenCalled();
   });
 });
+
+describe("CSRF recovery", () => {
+  const csrfRejected = () =>
+    new Response(JSON.stringify({ error: { code: "csrf_invalid", message: "The CSRF token is missing or invalid.", fields: {}, request_id: "r" } }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
+
+  it("refetches the token and retries a mutation once after csrf_invalid", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(csrfRejected())
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const token = vi.fn().mockResolvedValueOnce("stale").mockResolvedValueOnce("fresh");
+    const clear = vi.fn();
+    const client = createAPIClient({ baseUrl: "http://127.0.0.1:8080/api/v1", fetcher, csrf: { token, clear } });
+
+    const response = await client.request("/auth/logout", { method: "POST" });
+
+    expect(response.status).toBe(204);
+    expect(clear).toHaveBeenCalledOnce();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(new Headers(fetcher.mock.calls[1]![1]?.headers).get("X-CSRF-Token")).toBe("fresh");
+  });
+
+  it("does not retry other 403 responses or retry more than once", async () => {
+    const forbidden = new Response(JSON.stringify({ error: { code: "forbidden", message: "No.", fields: {}, request_id: "r" } }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(forbidden);
+    const clear = vi.fn();
+    const client = createAPIClient({
+      baseUrl: "http://127.0.0.1:8080/api/v1",
+      fetcher,
+      csrf: { token: vi.fn().mockResolvedValue("t"), clear },
+    });
+    expect((await client.request("/settings/x", { method: "PUT" })).status).toBe(403);
+    expect(clear).not.toHaveBeenCalled();
+
+    const twice = vi.fn<typeof fetch>().mockImplementation(async () => csrfRejected());
+    const retrying = createAPIClient({
+      baseUrl: "http://127.0.0.1:8080/api/v1",
+      fetcher: twice,
+      csrf: { token: vi.fn().mockResolvedValue("t"), clear },
+    });
+    expect((await retrying.request("/auth/logout", { method: "POST" })).status).toBe(403);
+    expect(twice).toHaveBeenCalledTimes(2);
+  });
+});

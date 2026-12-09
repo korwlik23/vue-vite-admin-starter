@@ -1,5 +1,8 @@
+import { errorFromResponse } from "@/shared/api/errors";
+
 export interface CSRFTokenSource {
   token(): Promise<string>;
+  clear?(): void;
 }
 
 export interface APIClientOptions {
@@ -35,17 +38,35 @@ export function createAPIClient(options: APIClientOptions): APIClient {
       if (init.body !== undefined && !headers.has("Content-Type")) {
         headers.set("Content-Type", "application/json");
       }
-      if (!safeMethods.has(method)) {
-        headers.set("X-CSRF-Token", await options.csrf.token());
+      const send = () =>
+        fetcher(`${baseUrl}${path}`, {
+          ...init,
+          method,
+          headers,
+          credentials: "include",
+        });
+      if (safeMethods.has(method)) {
+        return send();
       }
-      return fetcher(`${baseUrl}${path}`, {
-        ...init,
-        method,
-        headers,
-        credentials: "include",
-      });
+      headers.set("X-CSRF-Token", await options.csrf.token());
+      const response = await send();
+      if (options.csrf.clear === undefined || !(await isCSRFRejection(response))) {
+        return response;
+      }
+      // Another tab (or a reload) may have replaced this session's token.
+      // Fetch the current one and try once more.
+      options.csrf.clear();
+      headers.set("X-CSRF-Token", await options.csrf.token());
+      return send();
     },
   };
+}
+
+async function isCSRFRejection(response: Response): Promise<boolean> {
+  if (response.status !== 403) {
+    return false;
+  }
+  return (await errorFromResponse(response.clone())).code === "csrf_invalid";
 }
 
 function normalizeBaseURL(value: string): string {

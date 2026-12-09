@@ -46,7 +46,8 @@ export function createAuthClient(client: APIClient): AuthClient {
     },
     async logout(): Promise<void> {
       const response = await client.request("/auth/logout", { method: "POST" });
-      if (!response.ok) {
+      // 401: the server session is already gone, so the caller is signed out.
+      if (!response.ok && response.status !== 401) {
         throw await errorFromResponse(response);
       }
     },

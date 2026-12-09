@@ -30,4 +30,12 @@ describe("U11A", () => {
     });
     expect(result.status).toBe("mfa_pending");
   });
+
+  it("treats a 401 on logout as already signed out", async () => {
+    const auth = createAuthClient({ request: vi.fn().mockResolvedValue(new Response(null, { status: 401 })) });
+    await expect(auth.logout()).resolves.toBeUndefined();
+
+    const failing = createAuthClient({ request: vi.fn().mockResolvedValue(new Response(null, { status: 500 })) });
+    await expect(failing.logout()).rejects.toThrow();
+  });
 });
