@@ -63,12 +63,14 @@ async function readProblem(response: Response): Promise<
   if (!response.headers.get("Content-Type")?.includes("application/json")) {
     return undefined;
   }
-  let body: unknown;
+  let payload: unknown;
   try {
-    body = await response.json();
+    payload = await response.json();
   } catch {
     return undefined;
   }
+  // The API wraps problems as {"error": Problem} (ErrorEnvelope in the contract).
+  const body = isRecord(payload) && isRecord(payload.error) ? payload.error : payload;
   if (
     !isRecord(body) ||
     typeof body.code !== "string" ||

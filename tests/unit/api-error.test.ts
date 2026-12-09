@@ -25,6 +25,27 @@ describe("U4", () => {
     expect(error.requestID).toBe("request-id");
   });
 
+  it("unwraps the ErrorEnvelope the API actually sends", async () => {
+    const error = await errorFromResponse(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: "csrf_invalid",
+            message: "The CSRF token is missing or invalid.",
+            fields: { value: ["too long"] },
+            request_id: "request-id",
+          },
+        }),
+        { status: 403, headers: { "Content-Type": "application/json; charset=utf-8" } },
+      ),
+    );
+
+    expect(error.code).toBe("csrf_invalid");
+    expect(error.message).toBe("The CSRF token is missing or invalid.");
+    expect(error.fields.value).toEqual(["too long"]);
+    expect(error.requestID).toBe("request-id");
+  });
+
   it("does not expose unknown internal failure details", () => {
     const error = safeError(new Error("database password leaked here"));
 
