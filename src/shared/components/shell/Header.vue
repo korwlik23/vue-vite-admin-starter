@@ -11,6 +11,7 @@ defineProps<{
   email?: string | undefined;
   notificationsHref?: string | undefined;
   profileHref?: string | undefined;
+  apiKeysHref?: string | undefined;
   signOut?: (() => Promise<void>) | undefined;
 }>();
 
@@ -61,6 +62,7 @@ const { t } = useI18n();
         <UserMenu
           :email="email"
           :profile-href="profileHref"
+          :api-keys-href="apiKeysHref"
           :sign-out="signOut"
         />
       </span>

@@ -26,6 +26,7 @@ import type { APIClient } from "@/shared/api/client";
 import type { AdminNavigationItem } from "@/app/navigation";
 import { createAccountAccessRoutes, type AccountAccessDependencies } from "./account-access-routes";
 import { createCMSRoutes } from "./cms-routes";
+import { createApiKeyRoutes } from "./api-keys-routes";
 import { createIdentityRoutes } from "./identity-routes";
 
 export interface CoreRouteDependencies {
@@ -105,6 +106,7 @@ export function createCoreRoutes(
       },
     });
     children.push(...createIdentityRoutes(dependencies.authorization?.client));
+    children.push(...createApiKeyRoutes(dependencies.authorization?.client));
     children.push({
       path: "notifications",
       name: "notifications",

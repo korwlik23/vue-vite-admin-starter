@@ -7,7 +7,7 @@ export type AdminNavigationIcon =
   | "dashboard" | "content" | "media" | "menus" | "seo"
   | "users" | "roles" | "memberships"
   | "languages" | "translations" | "settings" | "modules" | "jobs" | "audit" | "components"
-  | "profile" | "notifications";
+  | "profile" | "notifications" | "api-keys";
 
 export interface AdminNavigationItem {
   id: string;
@@ -53,6 +53,7 @@ const candidates: readonly Candidate[] = [
   { id: "ui-components", href: "/ui-components", group: "system", icon: "components", module: "operations", permission: "operations.foundation.read.system" },
   { id: "notifications", href: "/notifications", group: "account", icon: "notifications", module: "notifications", permission: "notifications.inbox.read.own" },
   { id: "profile", href: "/profile", group: "account", icon: "profile", module: "identity", permission: "identity.profile.read.own" },
+  { id: "api-keys", href: "/api-keys", group: "account", icon: "api-keys", module: "api_keys", permission: "api_keys.keys.read.own" },
 ];
 
 export function buildAdminNavigationItems(

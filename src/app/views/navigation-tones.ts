@@ -19,4 +19,5 @@ export const navigationIconTones: Record<AdminNavigationIcon, string> = {
   components: "var(--color-action)",
   profile: "var(--color-text-subtle)",
   notifications: "var(--color-danger)",
+  "api-keys": "var(--color-warning)",
 };

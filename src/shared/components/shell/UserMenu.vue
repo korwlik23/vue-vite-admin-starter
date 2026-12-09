@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDown, LogOut, UserRound } from "@lucide/vue";
+import { KeyRound, LogOut, UserRound } from "@lucide/vue";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -13,17 +13,22 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { useI18n } from "@/i18n/i18n";
+import UserMenuIdentity from "@/shared/components/shell/UserMenuIdentity.vue";
 
 const props = defineProps<{
   email?: string | undefined;
   profileHref?: string | undefined;
+  apiKeysHref?: string | undefined;
   signOut?: (() => Promise<void>) | undefined;
 }>();
 
 const { t } = useI18n();
 const router = useRouter();
 const signingOut = ref(false);
-const initial = computed(() => (props.email?.trim()[0] ?? "?").toUpperCase());
+const links = computed(() => [
+  { href: props.profileHref, icon: UserRound, labelKey: "navigation.item.profile" },
+  { href: props.apiKeysHref, icon: KeyRound, labelKey: "navigation.item.api-keys" },
+].filter((link): link is typeof link & { href: string } => typeof link.href === "string" && link.href !== ""));
 
 async function handleSignOut(): Promise<void> {
   if (props.signOut === undefined || signingOut.value) return;
@@ -42,16 +47,7 @@ async function handleSignOut(): Promise<void> {
       class="user-menu__trigger"
       :aria-label="t('navigation.account_menu')"
     >
-      <span
-        class="user-menu__avatar"
-        aria-hidden="true"
-      >{{ initial }}</span>
-      <span class="user-menu__email">{{ email }}</span>
-      <ChevronsUpDown
-        :size="16"
-        aria-hidden="true"
-        class="user-menu__chevron"
-      />
+      <UserMenuIdentity :email="email" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent
@@ -65,15 +61,17 @@ async function handleSignOut(): Promise<void> {
         </DropdownMenuLabel>
         <DropdownMenuSeparator class="user-menu__separator" />
         <DropdownMenuItem
-          v-if="profileHref"
+          v-for="link in links"
+          :key="link.href"
           class="user-menu__item"
-          @select="router.push(profileHref)"
+          @select="router.push(link.href)"
         >
-          <UserRound
+          <component
+            :is="link.icon"
             :size="16"
             aria-hidden="true"
           />
-          {{ t("navigation.item.profile") }}
+          {{ t(link.labelKey) }}
         </DropdownMenuItem>
         <DropdownMenuItem
           v-if="signOut"
@@ -113,29 +111,6 @@ async function handleSignOut(): Promise<void> {
 .user-menu__trigger[data-state="open"] {
   border-color: var(--color-border);
   background: var(--color-surface);
-}
-
-.user-menu__avatar {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  color: var(--color-action);
-  background: var(--color-action-soft);
-  font-weight: 700;
-}
-
-.user-menu__email {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.user-menu__chevron {
-  flex: none;
-  color: var(--color-text-subtle);
 }
 
 .user-menu__content {
@@ -189,12 +164,5 @@ async function handleSignOut(): Promise<void> {
 .user-menu__item[data-disabled] {
   cursor: wait;
   opacity: 0.6;
-}
-
-@media (max-width: 40rem) {
-  .user-menu__email,
-  .user-menu__chevron {
-    display: none;
-  }
 }
 </style>

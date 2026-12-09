@@ -7,6 +7,7 @@ import {
   Component,
   FileText,
   Image,
+  KeyRound,
   Languages,
   LayoutDashboard,
   ListTree,
@@ -42,6 +43,7 @@ export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
   components: Component,
   profile: UserRound,
   notifications: Bell,
+  "api-keys": KeyRound,
 };
 
 /** Tab bar icons on phones and tablets, one per navigation group. */

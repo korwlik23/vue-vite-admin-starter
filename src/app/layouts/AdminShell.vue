@@ -9,6 +9,7 @@ defineProps<{
   email?: string | undefined;
   notificationsHref?: string | undefined;
   profileHref?: string | undefined;
+  apiKeysHref?: string | undefined;
   signOut?: (() => Promise<void>) | undefined;
 }>();
 
@@ -60,6 +61,7 @@ function closeNavigation(): void {
         :email="email"
         :notifications-href="notificationsHref"
         :profile-href="profileHref"
+        :api-keys-href="apiKeysHref"
         :sign-out="signOut"
         @toggle-navigation="navigationOpen = !navigationOpen"
       >

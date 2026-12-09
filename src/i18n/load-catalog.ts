@@ -18,6 +18,7 @@ import jobsEN from "@/locales/en/jobs.json";
 import localesEN from "@/locales/en/locales.json";
 import modulesEN from "@/locales/en/modules.json";
 import settingsEN from "@/locales/en/settings.json";
+import apiKeysEN from "@/locales/en/api_keys.json";
 import validationEN from "@/locales/en/validation.json";
 import authTH from "@/locales/th/auth.json";
 import commonTH from "@/locales/th/common.json";
@@ -39,6 +40,7 @@ import jobsTH from "@/locales/th/jobs.json";
 import localesTH from "@/locales/th/locales.json";
 import modulesTH from "@/locales/th/modules.json";
 import settingsTH from "@/locales/th/settings.json";
+import apiKeysTH from "@/locales/th/api_keys.json";
 import validationTH from "@/locales/th/validation.json";
 import {
   parseCatalog,
@@ -68,6 +70,7 @@ const bundles: Record<string, Record<string, unknown>> = {
     locales: localesEN,
     modules: modulesEN,
     settings: settingsEN,
+    api_keys: apiKeysEN,
     validation: validationEN,
   },
   th: {
@@ -91,6 +94,7 @@ const bundles: Record<string, Record<string, unknown>> = {
     locales: localesTH,
     modules: modulesTH,
     settings: settingsTH,
+    api_keys: apiKeysTH,
     validation: validationTH,
   },
 };

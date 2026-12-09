@@ -20,6 +20,7 @@ const route = useRoute();
 const accountHref = (id: string) => props.navigationItems.find((item) => item.id === id)?.href;
 const notificationsHref = computed(() => accountHref("notifications"));
 const profileHref = computed(() => accountHref("profile"));
+const apiKeysHref = computed(() => accountHref("api-keys"));
 const tabs = computed(() => buildCompactTabs(props.navigationItems));
 
 /**
@@ -37,6 +38,7 @@ const back = computed(() => {
     :email="email"
     :notifications-href="notificationsHref"
     :profile-href="profileHref"
+    :api-keys-href="apiKeysHref"
     :sign-out="signOut"
   >
     <template #navigation="{ close }">
