@@ -17,6 +17,7 @@
   "item.locales": "ภาษา",
   "item.catalog": "คำแปล",
   "item.settings": "ตั้งค่า",
+  "item.feature-flags": "Feature flags",
   "item.modules": "โมดูล",
   "item.jobs": "งานเบื้องหลัง",
   "item.audit": "บันทึกการใช้งาน",

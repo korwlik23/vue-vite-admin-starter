@@ -20,4 +20,5 @@ export const navigationIconTones: Record<AdminNavigationIcon, string> = {
   profile: "var(--color-text-subtle)",
   notifications: "var(--color-danger)",
   "api-keys": "var(--color-warning)",
+  "feature-flags": "var(--color-success)",
 };

@@ -570,6 +570,50 @@ export interface paths {
         patch: operations["updateDiscoverabilitySEO"];
         trace?: never;
     };
+    "/feature-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every feature flag.
+         * @description Available only when MODULES_ENABLED includes feature_flags.
+         */
+        get: operations["listFeatureFlags"];
+        put?: never;
+        /** Create a feature flag. */
+        post: operations["createFeatureFlag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feature-flags/{flag_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flag_key: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the editable fields of a feature flag.
+         * @description The write is refused with 409 when expected_version is not the stored version.
+         */
+        put: operations["updateFeatureFlag"];
+        post?: never;
+        /** Delete a feature flag. */
+        delete: operations["deleteFeatureFlag"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/locales": {
         parameters: {
             query?: never;
@@ -703,6 +747,23 @@ export interface paths {
         put?: never;
         /** Import editable translation overrides from JSON. */
         post: operations["importTranslationCatalog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/feature-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read every flag as decided for the signed-in user. */
+        get: operations["getMyFeatureFlags"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1640,8 +1701,42 @@ export interface components {
         ErrorEnvelope: {
             error: components["schemas"]["Problem"];
         };
+        EvaluatedFeatureFlags: {
+            flags: {
+                [key: string]: boolean;
+            };
+        };
         ExpectedVersionRequest: {
             expected_version: number;
+        };
+        FeatureFlag: {
+            description: string;
+            enabled: boolean;
+            key: string;
+            public: boolean;
+            rollout_percentage: number;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: int64 */
+            version: number;
+        };
+        FeatureFlagCreateRequest: {
+            description: string;
+            enabled: boolean;
+            key: string;
+            public: boolean;
+            rollout_percentage: number;
+        };
+        FeatureFlagListResponse: {
+            items: components["schemas"]["FeatureFlag"][];
+        };
+        FeatureFlagUpdateRequest: {
+            description: string;
+            enabled: boolean;
+            /** Format: int64 */
+            expected_version: number;
+            public: boolean;
+            rollout_percentage: number;
         };
         FieldErrors: {
             [key: string]: string[];
@@ -3538,6 +3633,110 @@ export interface operations {
             422: components["responses"]["BadRequest"];
         };
     };
+    listFeatureFlags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All flags ordered by key. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureFlagListResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createFeatureFlag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureFlagCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description The created flag at version 1. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureFlag"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateFeatureFlag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flag_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureFlagUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description The updated flag. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureFlag"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteFeatureFlag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flag_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The flag was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listLocales: {
         parameters: {
             query?: never;
@@ -3824,6 +4023,28 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getMyFeatureFlags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Flag keys mapped to on or off for this user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluatedFeatureFlags"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     changeMyPassword: {

@@ -7,7 +7,7 @@ export type AdminNavigationIcon =
   | "dashboard" | "content" | "media" | "menus" | "seo"
   | "users" | "roles" | "memberships"
   | "languages" | "translations" | "settings" | "modules" | "jobs" | "audit" | "components"
-  | "profile" | "notifications" | "api-keys";
+  | "profile" | "notifications" | "api-keys" | "feature-flags";
 
 export interface AdminNavigationItem {
   id: string;
@@ -47,6 +47,7 @@ const candidates: readonly Candidate[] = [
   { id: "locales", href: "/localization/locales", group: "system", icon: "languages", module: "localization", permission: "localization.locales.manage.system" },
   { id: "catalog", href: "/localization/catalog", group: "system", icon: "translations", module: "localization", permission: "localization.translations.update.system" },
   { id: "settings", href: "/settings", group: "system", icon: "settings", module: "settings", permission: "settings.global.read.system" },
+  { id: "feature-flags", href: "/feature-flags", group: "system", icon: "feature-flags", module: "feature_flags", permission: "feature_flags.flags.read.system" },
   { id: "modules", href: "/operations/modules", group: "system", icon: "modules", module: "operations", permission: "operations.foundation.read.system" },
   { id: "jobs", href: "/operations/jobs", group: "system", icon: "jobs", module: "operations", permission: "operations.jobs.read.system" },
   { id: "audit", href: "/audit/events", group: "system", icon: "audit", module: "audit", permission: "audit.events.read.system" },

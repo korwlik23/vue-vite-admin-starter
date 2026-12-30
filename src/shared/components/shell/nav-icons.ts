@@ -6,6 +6,7 @@ import {
   CircleUserRound,
   Component,
   FileText,
+  Flag,
   Image,
   KeyRound,
   Languages,
@@ -44,6 +45,7 @@ export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
   profile: UserRound,
   notifications: Bell,
   "api-keys": KeyRound,
+  "feature-flags": Flag,
 };
 
 /** Tab bar icons on phones and tablets, one per navigation group. */
