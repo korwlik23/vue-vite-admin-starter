@@ -29,6 +29,7 @@ import { createCMSRoutes } from "./cms-routes";
 import { createApiKeyRoutes } from "./api-keys-routes";
 import { createFeatureFlagRoutes } from "./feature-flags-routes";
 import { createIdentityRoutes } from "./identity-routes";
+import { createWebhookRoutes } from "./webhooks-routes";
 
 export interface CoreRouteDependencies {
   login: {
@@ -109,6 +110,7 @@ export function createCoreRoutes(
     children.push(...createIdentityRoutes(dependencies.authorization?.client));
     children.push(...createApiKeyRoutes(dependencies.authorization?.client));
     children.push(...createFeatureFlagRoutes(dependencies.authorization?.client));
+    children.push(...createWebhookRoutes(dependencies.authorization?.client));
     children.push({
       path: "notifications",
       name: "notifications",

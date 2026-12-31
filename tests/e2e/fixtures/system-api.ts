@@ -31,7 +31,7 @@ const settings = [
   { key: "publishing.review_required", value: "true", version: 2 },
 ];
 
-const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "localization", "media", "navigation", "notifications", "operations", "publishing", "settings"]
+const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "localization", "media", "navigation", "notifications", "operations", "publishing", "settings", "webhooks"]
   .map((id) => ({ id, enabled: true, reconcile_revision: id === "localization" ? 3 : 1 }));
 
 const jobs = [
@@ -58,9 +58,20 @@ const audit = [
 }));
 
 const systemPermissions = [
+  "webhooks.endpoints.read.system", "webhooks.endpoints.manage.system",
   "operations.foundation.read.system", "operations.jobs.read.system", "operations.jobs.manage.system",
   "localization.locales.manage.system", "localization.translations.update.system",
   "settings.global.read.system", "settings.global.update.system", "audit.events.read.system",
+];
+
+const webhooks = [
+  { id: "w1", url: "https://hooks.baan.example/content", description: "Newsletter", event_types: ["content.published", "content.unpublished"], enabled: true, consecutive_failures: 0, version: 2, created_at: at(3), updated_at: at(4) },
+  { id: "w2", url: "https://old.baan.example/in", description: "", event_types: ["media.finalized"], enabled: false, consecutive_failures: 5, auto_disabled_at: at(9), version: 6, created_at: at(1), updated_at: at(9) },
+];
+
+const deliveries = [
+  { id: "d2", event_id: "e2", event_type: "content.published", state: "pending", attempts: 2, last_attempt_at: at(12, 9, 2), next_attempt_at: at(12, 9, 4), status_code: 503, latency_ms: 84, failure: "http_status", response_body: "upstream unavailable", created_at: at(12) },
+  { id: "d1", event_id: "e1", event_type: "webhook.test", state: "succeeded", attempts: 1, last_attempt_at: at(11), status_code: 200, latency_ms: 41, response_body: "ok", created_at: at(11) },
 ];
 
 export async function installSystemAPI(target: Page): Promise<void> {
@@ -77,6 +88,8 @@ export async function installSystemAPI(target: Page): Promise<void> {
       "/locales": { items: locales },
       "/settings": { items: settings },
       "/operations/jobs": { items: jobs },
+      "/webhooks": { items: webhooks, event_types: ["account.created", "content.deleted", "content.published", "content.unpublished", "media.finalized"] },
+      "/webhooks/w1/deliveries": { items: deliveries },
       "/audit/events": { items: audit, next_cursor: "cursor-2" },
     };
     if (path === "/localization/catalog") {

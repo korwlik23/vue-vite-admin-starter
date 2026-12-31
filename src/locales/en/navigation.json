@@ -18,6 +18,7 @@
   "item.catalog": "Translations",
   "item.settings": "Settings",
   "item.feature-flags": "Feature flags",
+  "item.webhooks": "Webhooks",
   "item.modules": "Modules",
   "item.jobs": "Jobs",
   "item.audit": "Audit log",

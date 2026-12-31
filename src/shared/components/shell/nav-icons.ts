@@ -20,6 +20,7 @@ import {
   Timer,
   UserRound,
   Users,
+  Webhook,
 } from "@lucide/vue";
 import type { Component as VueComponent } from "vue";
 
@@ -46,6 +47,7 @@ export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
   notifications: Bell,
   "api-keys": KeyRound,
   "feature-flags": Flag,
+  webhooks: Webhook,
 };
 
 /** Tab bar icons on phones and tablets, one per navigation group. */
