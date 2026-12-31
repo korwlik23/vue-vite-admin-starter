@@ -5,6 +5,7 @@ import { createAnalyticsRoutes } from "./analytics-routes";
 import { createApiKeyRoutes } from "./api-keys-routes";
 import { createFeatureFlagRoutes } from "./feature-flags-routes";
 import { createImportExportRoutes } from "./import-export-routes";
+import { createOIDCRoutes } from "./oidc-routes";
 import { createSearchRoutes } from "./search-routes";
 import { createWebhookRoutes } from "./webhooks-routes";
 
@@ -17,5 +18,6 @@ export function createOptionalModuleRoutes(client: APIClient | undefined): Route
     createSearchRoutes,
     createImportExportRoutes,
     createAnalyticsRoutes,
+    createOIDCRoutes,
   ].flatMap((create) => create(client));
 }

@@ -221,8 +221,8 @@ export function createCoreRoutes(
       props: (route) => ({
         ...dependencies.login,
         authenticated: resolveValue(dependencies.login.authenticated),
-        returnTo:
-          typeof route.query.returnTo === "string" ? route.query.returnTo : "/",
+        providerSignIn: dependencies.accountAccess?.providerSignIn,
+        returnTo: typeof route.query.returnTo === "string" ? route.query.returnTo : "/",
       }),
     },
     {

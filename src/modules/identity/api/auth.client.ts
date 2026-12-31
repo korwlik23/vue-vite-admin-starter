@@ -21,14 +21,7 @@ export function createAuthClient(client: APIClient): AuthClient {
         method: "POST",
         body: JSON.stringify(input),
       });
-      if (!response.ok) {
-        throw await errorFromResponse(response);
-      }
-      const body: unknown = await response.json();
-      if (!isLoginResult(body)) {
-        throw new Error("Invalid login response");
-      }
-      return body;
+      return readLoginResult(response);
     },
     async currentSession(): Promise<CurrentSession | undefined> {
       const response = await client.request("/auth/session");
@@ -52,6 +45,18 @@ export function createAuthClient(client: APIClient): AuthClient {
       }
     },
   };
+}
+
+/** Every way of signing in answers the same: signed in, or MFA still to pass. */
+export async function readLoginResult(response: Response): Promise<LoginResult> {
+  if (!response.ok) {
+    throw await errorFromResponse(response);
+  }
+  const body: unknown = await response.json();
+  if (!isLoginResult(body)) {
+    throw new Error("Invalid login response");
+  }
+  return body;
 }
 
 function isLoginResult(value: unknown): value is LoginResult {

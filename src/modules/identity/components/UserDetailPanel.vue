@@ -8,12 +8,14 @@ import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
 import UiCard from "@/shared/components/ui/UiCard.vue";
 import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
+import { useRouteAccess } from "@/shared/permissions/route-access";
 
 /** The user picked in the list: sign-in status, accounts, and the lifecycle actions. */
 defineProps<{ detail: AdminUserDetail | undefined; loading: boolean; busy: boolean }>();
 defineEmits<{ "toggle-status": [] }>();
 
 const { t, formatDate } = useI18n();
+const access = useRouteAccess();
 const userPath = (id: string, page: string) => `/users/${encodeURIComponent(id)}/${page}`;
 </script>
 
@@ -73,6 +75,14 @@ const userPath = (id: string, page: string) => `/users/${encodeURIComponent(id)}
           :to="userPath(detail.user.id, 'password-reset')"
         >
           {{ t("users.detail.reset") }}
+        </UiButtonLink>
+        <UiButtonLink
+          v-if="access.canOpen(userPath(detail.user.id, 'providers'))"
+          variant="secondary"
+          size="sm"
+          :to="userPath(detail.user.id, 'providers')"
+        >
+          {{ t("users.detail.providers") }}
         </UiButtonLink>
         <UiButton
           type="button"

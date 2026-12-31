@@ -167,6 +167,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/jwks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the public keys that verify access tokens. */
+        get: operations["getAccessTokenKeys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -263,6 +280,66 @@ export interface paths {
         put?: never;
         /** Verify a pending MFA challenge and rotate to an authenticated session. */
         post: operations["verifyMFA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/oidc/{provider}/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish a sign-in with the code of the provider.
+         * @description Works once per state and only in the browser session that started. Never creates an account: the identity must be linked, or its address verified by the provider and equal to the address of an active account. An account with MFA still has to pass it.
+         */
+        post: operations["completeOIDCLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/oidc/{provider}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a sign-in with a provider.
+         * @description Binds the sign-in to the anonymous session for ten minutes. Send the browser to the returned address; the provider sends it back to /login/oidc/{provider} of the Admin with a code and a state.
+         */
+        post: operations["startOIDCLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/oidc/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the providers people can sign in with.
+         * @description Available only when MODULES_ENABLED includes oidc; otherwise 404.
+         */
+        get: operations["listOIDCProviders"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -366,6 +443,26 @@ export interface paths {
         post?: never;
         /** Revoke another active session owned by the authenticated principal. */
         delete: operations["revokeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trade a session or an API key for a short-lived access token.
+         * @description Available only when MODULES_ENABLED includes jwt; otherwise 404. The token lasts 15 minutes and is sent as "Authorization: Bearer <token>", without a cookie. It works on routes that check a permission it lists. A token cannot be traded for another one, and there are no refresh tokens. A caller with an API key sends the key as bearer instead of the cookie and CSRF token.
+         */
+        post: operations["issueAccessToken"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1467,6 +1564,44 @@ export interface paths {
         patch: operations["updateAdminUser"];
         trace?: never;
     };
+    "/users/{user_id}/oidc-identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the provider identities that can sign in as a user. */
+        get: operations["listUserOIDCIdentities"];
+        put?: never;
+        /** Let a provider identity sign in as a user. */
+        post: operations["linkUserOIDCIdentity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user_id}/oidc-identities/{identity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop a provider identity from signing in as a user.
+         * @description Sessions that are open already stay open.
+         */
+        delete: operations["unlinkUserOIDCIdentity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{user_id}/password/reset": {
         parameters: {
             query?: never;
@@ -1618,6 +1753,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccessToken: {
+            access_token: string;
+            /** @description Seconds. */
+            expires_in: number;
+            scopes: string[];
+            /** @enum {string} */
+            token_type: "Bearer";
+        };
+        AccessTokenKeys: {
+            keys: {
+                [key: string]: unknown;
+            }[];
+        };
+        AccessTokenRequest: {
+            /** @description Permissions the token may use. Without it, everything the caller may pass on. */
+            scopes?: string[];
+        };
         AccountRoleAssignmentRequest: {
             account_id: string;
             expected_version: number;
@@ -2349,6 +2501,37 @@ export interface components {
         NotificationListResponse: {
             items: components["schemas"]["Notification"][];
         };
+        OIDCCallbackRequest: {
+            code: string;
+            state: string;
+        };
+        OIDCIdentity: {
+            /** Format: date-time */
+            created_at: string;
+            id: string;
+            /** Format: date-time */
+            last_login_at?: string;
+            provider: string;
+            subject: string;
+        };
+        OIDCIdentityList: {
+            items: components["schemas"]["OIDCIdentity"][];
+        };
+        OIDCLinkRequest: {
+            provider: string;
+            /** @description The permanent id (sub) of the person at the provider. */
+            subject: string;
+        };
+        OIDCProvider: {
+            id: string;
+            name: string;
+        };
+        OIDCProviderList: {
+            items: components["schemas"]["OIDCProvider"][];
+        };
+        OIDCStart: {
+            authorization_url: string;
+        };
         OperationJob: {
             attempts: number;
             /** Format: date-time */
@@ -2986,6 +3169,8 @@ export interface components {
         ContentAfterUpdatedAt: string;
         ContentLimit: number;
         ContentLocale: string;
+        OIDCProviderID: string;
+        OIDCUserID: string;
         /** @description One-based page number. */
         Page: number;
         /** @description Requested page size. The API enforces the upper bound. */
@@ -3267,6 +3452,29 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getAccessTokenKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A JSON Web Key Set (RFC 7517). */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenKeys"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     login: {
         parameters: {
             query?: never;
@@ -3443,6 +3651,117 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    completeOIDCLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["parameters"]["OIDCProviderID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OIDCCallbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed in; the session was rotated. */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginAuthenticatedResponse"];
+                };
+            };
+            /** @description The identity was accepted but MFA verification is pending. */
+            202: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginMFAPendingResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The provider did not answer as expected. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    startOIDCLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: components["parameters"]["OIDCProviderID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Where to send the browser. */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OIDCStart"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The provider did not answer as expected. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    listOIDCProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The configured providers, in the configured order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OIDCProviderList"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     requestPasswordRecovery: {
         parameters: {
             query?: never;
@@ -3596,6 +3915,36 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    issueAccessToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AccessTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description The token; it is not stored and cannot be shown again. */
+            201: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessToken"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     resendIdentityVerification: {
@@ -6068,6 +6417,86 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["BadRequest"];
+        };
+    };
+    listUserOIDCIdentities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: components["parameters"]["OIDCUserID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The linked identities. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OIDCIdentityList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    linkUserOIDCIdentity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: components["parameters"]["OIDCUserID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OIDCLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Linked. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OIDCIdentity"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    unlinkUserOIDCIdentity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identity_id: string;
+                user_id: components["parameters"]["OIDCUserID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unlinked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     requestAdminUserPasswordReset: {

@@ -7,6 +7,7 @@ const screens = [
   { path: "/users/new", en: "Invite user", th: "เชิญผู้ใช้", sample: undefined },
   { path: "/users/user-james/edit", en: "Edit user", th: "แก้ไขผู้ใช้", sample: undefined },
   { path: "/users/user-james/password-reset", en: "Reset password", th: "รีเซ็ตรหัสผ่าน", sample: "james.carter@baan.example" },
+  { path: "/users/user-james/providers", en: "Sign-in providers", th: "ผู้ให้บริการเข้าสู่ระบบ", sample: "108204268033311374519" },
   { path: "/authorization/roles", en: "Roles", th: "บทบาท", sample: "publishing.pages.write.own" },
   { path: "/accounts/memberships", en: "Account members", th: "สมาชิกบัญชี", sample: "somchai.w@baan.example" },
   { path: "/profile", en: "Profile", th: "โปรไฟล์", sample: undefined },

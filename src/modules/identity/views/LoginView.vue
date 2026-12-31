@@ -8,6 +8,9 @@ import type {
   LoginInput,
   LoginResult,
 } from "@/modules/identity/types";
+import type { ProviderSignIn } from "@/modules/oidc/api/sign-in.client";
+import ProviderButtons from "@/modules/oidc/components/ProviderButtons.vue";
+import { safeReturnPath } from "@/shared/navigation/safe-return-path";
 
 const props = withDefaults(
   defineProps<{
@@ -15,8 +18,9 @@ const props = withDefaults(
     returnTo?: string;
     submit: (input: LoginInput) => Promise<LoginResult>;
     navigate?: (path: string) => Promise<unknown> | unknown;
+    providerSignIn?: ProviderSignIn | undefined;
   }>(),
-  { returnTo: "/", navigate: async () => undefined },
+  { returnTo: "/", navigate: async () => undefined, providerSignIn: undefined },
 );
 
 const emit = defineEmits<{
@@ -36,18 +40,6 @@ async function handleSubmit(input: LoginInput): Promise<void> {
   emit("navigate", destination);
   await props.navigate?.(destination);
 }
-
-function safeReturnPath(value: string): string {
-  if (
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    value.includes("\\") ||
-    value.length > 2_048
-  ) {
-    return "/";
-  }
-  return value;
-}
 </script>
 
 <template>
@@ -64,6 +56,11 @@ function safeReturnPath(value: string): string {
         {{ t("auth.login.intro") }}
       </p>
       <LoginForm :on-submit="handleSubmit" />
+      <ProviderButtons
+        v-if="providerSignIn"
+        :sign-in="providerSignIn"
+        :return-to="returnTo"
+      />
       <p class="auth-panel__links">
         <RouterLink
           to="/forgot-password"

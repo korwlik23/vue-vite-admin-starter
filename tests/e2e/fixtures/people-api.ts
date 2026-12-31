@@ -67,6 +67,7 @@ const peoplePermissions = [
   "identity.users.read.system", "identity.users.create.system", "identity.users.update.system", "identity.users.password_reset.system",
   "identity.profile.read.own", "identity.profile.manage.own",
   "authorization.roles.read.system", "accounts.memberships.read.system", "notifications.inbox.read.own",
+  "oidc.identities.read.system", "oidc.identities.manage.system",
 ];
 
 export async function installPeopleAPI(target: Page): Promise<void> {
@@ -77,13 +78,17 @@ export async function installPeopleAPI(target: Page): Promise<void> {
 
     const answers: Record<string, unknown> = {
       "/auth/session": { state: "authenticated", session_id: "session-e2e", principal: { id: "user-ploy", email: "ploy@baan.example" } },
-      "/operations/modules": { items: ["operations", "identity", "authorization", "accounts", "notifications"].map((id) => ({ id, enabled: true, reconcile_revision: 1 })) },
+      "/operations/modules": { items: ["operations", "identity", "authorization", "accounts", "notifications", "oidc"].map((id) => ({ id, enabled: true, reconcile_revision: 1 })) },
       "/authorization/effective-permissions": { account_id: account, permissions: peoplePermissions },
       "/users": { items: people.map((person) => ({ ...user(person), membership_count: person.memberships, active_membership_count: person.activeMemberships })), page: page(people.length) },
       "/authorization/roles": { items: roles, page: page(roles.length) },
       [`/accounts/${account}/memberships`]: { items: members, page: page(members.length) },
       "/me/profile": { user_id: "user-ploy", display_name: "Ploy Srisuk", timezone: "Asia/Bangkok", preferred_locale: "th", version: 5, created_at: at(2), updated_at: at(8) },
       "/notifications": { items: notifications },
+      "/auth/oidc/providers": { items: [{ id: "google", name: "Google" }, { id: "company", name: "Baan Coffee SSO" }] },
+      "/users/user-james/oidc-identities": { items: [
+        { id: "identity-1", provider: "google", subject: "108204268033311374519", created_at: at(3), last_login_at: at(9) },
+      ] },
     };
     if (path in answers) return json(route, answers[path]);
 

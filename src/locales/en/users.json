@@ -34,6 +34,7 @@
   "detail.enable": "Enable user",
   "detail.edit": "Edit",
   "detail.reset": "Reset password",
+  "detail.providers": "Sign-in providers",
   "detail.memberships": "Accounts",
   "detail.no_memberships": "Not a member of any account.",
   "confirm.disable": "Disable {email}? They are signed out everywhere and cannot sign in until you enable them again.",

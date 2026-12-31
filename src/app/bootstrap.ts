@@ -10,23 +10,22 @@ import { createQueryClient } from "@/app/query-client";
 import { createAppRouter } from "@/app/router";
 import { createRouteAccess } from "@/app/router/guards/access";
 import { routeAccessKey } from "@/shared/permissions/route-access";
-import {
-  loadRuntimeConfig,
-  type RuntimeConfig,
-} from "@/app/runtime-config";
+import { loadRuntimeConfig } from "@/app/runtime-config";
 import { getEffectivePermissions } from "@/modules/authorization/api/permissions.client";
 import { createAccountAccessClient } from "@/modules/identity/api/account-access.client";
 import { createAuthClient } from "@/modules/identity/api/auth.client";
+import type { LoginResult } from "@/modules/identity/types";
+import { createProviderSignIn } from "@/modules/oidc/api/sign-in.client";
 import { listEnabledModules } from "@/modules/operations/api/modules.client";
 import { createAPIClient } from "@/shared/api/client";
 import { adoptRotatedCSRFToken, createCSRFTokenProvider } from "@/shared/api/csrf";
 import { errorFromResponse, whenForbidden } from "@/shared/api/errors";
 import { buildAdminNavigationItems } from "@/app/navigation";
-import { createI18n, translate } from "@/i18n/i18n";
+import { applyDocumentLocale } from "@/app/document-locale";
+import { createI18n } from "@/i18n/i18n";
 import {
   readPreferredLocale,
   savePreferredLocale,
-  type AdminLocale,
 } from "@/i18n/locale-preference";
 
 interface BootstrapSession {
@@ -109,22 +108,27 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     await refreshProtectedCapabilities();
   }
 
+  /** Same for a password and a provider; both rotate the session, so the token sent with them is dead. */
+  async function adoptLogin(result: LoginResult): Promise<LoginResult> {
+    csrf.set(result.csrf_token);
+    accessState.mfaPending = result.status === "mfa_pending";
+    principalEmail = undefined;
+    if (result.status === "authenticated") await enterSession();
+    return result;
+  }
+
+  async function enterSession(): Promise<void> {
+    principalEmail = (await auth.currentSession())?.principal.email;
+    accessState.mfaPending = false;
+    accessState.authenticated = true;
+    await refreshProtectedCapabilities();
+  }
+
+  const providerSignIn = createProviderSignIn(client);
   const router = createAppRouter({
     login: {
       authenticated: () => accessState.authenticated,
-      submit: async (input) => {
-        const result = await auth.login(input);
-        // Login rotates the session, so the token sent with it is now dead.
-        csrf.set(result.csrf_token);
-        accessState.mfaPending = result.status === "mfa_pending";
-        // Known from the form; the MFA step completes the same principal.
-        principalEmail = input.email;
-        if (result.status === "authenticated") {
-          accessState.authenticated = true;
-          await refreshProtectedCapabilities();
-        }
-        return result;
-      },
+      submit: async (input) => adoptLogin(await auth.login(input)),
     },
     mfa: {
       pending: () => accessState.mfaPending,
@@ -142,9 +146,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
           throw await errorFromResponse(response);
         }
         await adoptRotatedCSRFToken(csrf, response);
-        accessState.mfaPending = false;
-        accessState.authenticated = true;
-        await refreshProtectedCapabilities();
+        await enterSession();
       },
     },
     foundation: {
@@ -154,7 +156,11 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     },
     authorization: { client, accountID: () => currentAccountID },
     cms: { client, siteUrl: config.siteUrl },
-    accountAccess: { client: createAccountAccessClient(client), sessionRotated: (token) => csrf.set(token) },
+    accountAccess: {
+      client: createAccountAccessClient(client),
+      sessionRotated: (token) => csrf.set(token),
+      providerSignIn: { ...providerSignIn, complete: async (id, callback) => adoptLogin(await providerSignIn.complete(id, callback)) },
+    },
     navigation: () => buildAdminNavigationItems(enabledModuleIDs, permissions),
     shell: {
       email: () => principalEmail,
@@ -185,16 +191,4 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
     .use(VueQueryPlugin, { queryClient: createQueryClient() })
     .use(router)
     .mount(target);
-}
-
-
-export function createClientForConfig(config: RuntimeConfig) {
-  const csrf = createCSRFTokenProvider(config.apiBaseUrl);
-  return createAPIClient({ baseUrl: config.apiBaseUrl, csrf });
-}
-
-function applyDocumentLocale(locale: AdminLocale): void {
-  if (typeof document === "undefined") return;
-  document.documentElement.lang = locale;
-  document.title = `${translate(locale, "common.brand.product")} · ${translate(locale, "common.brand.name")}`;
 }
