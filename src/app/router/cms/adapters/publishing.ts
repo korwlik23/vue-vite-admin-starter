@@ -27,6 +27,7 @@ import { transitionPublishingWorkflow } from "@/modules/publishing/api/workflow.
 import type { ContentMutation } from "@/modules/publishing/schemas/content.schema";
 import type { APIClient } from "@/shared/api/client";
 import type { CMSRouteAdapter } from "@/app/router/cms/CMSRouteLoader.vue";
+import { libraryImages } from "@/app/router/cms/adapters/library-images";
 import { loadLocaleOptions, localeCodeFromRoute } from "@/app/router/cms/adapters/locales";
 
 type CMSRoute = RouteLocationNormalizedLoaded;
@@ -92,6 +93,7 @@ export function contentEditAdapter(client: APIClient, route: CMSRoute): CMSRoute
   return {
     initial: {
       mode: "edit",
+      images: () => libraryImages(client),
       contentID,
       submit: (input: ContentMutation): Promise<PublishingContent> => {
         const request = { ...input, translation_id: input.translation_id ?? "", expected_version: input.expected_version ?? 0 };
@@ -112,6 +114,7 @@ export function contentEditorAdapter(client: APIClient, route: CMSRoute): CMSRou
   return {
     initial: {
       mode: "create",
+      images: () => libraryImages(client),
       initial: { locale: localeFromRoute(route) },
       submit: (input: ContentMutation): Promise<PublishingContent> =>
         input.kind === "post"

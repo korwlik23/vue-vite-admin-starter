@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, provide, ref } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 
 import { useI18n } from "@/i18n/i18n";
 import type { PublishingContent } from "@/modules/publishing/api/content.client";
 import ContentForm from "@/modules/publishing/components/ContentForm.vue";
 import { contentEditPath, contentHistoryPath } from "@/modules/publishing/content-status";
+import { libraryImagesKey, type LoadLibraryImages } from "@/modules/publishing/image-library";
 import { createPublishingContentSubmitter } from "@/modules/publishing/mutations/content.mutations";
 import type { ContentMutation } from "@/modules/publishing/schemas/content.schema";
 import { safeError } from "@/shared/api/errors";
@@ -28,6 +29,7 @@ const props = withDefaults(defineProps<{
   error?: string;
   retry?: (() => void) | undefined;
   navigate?: ((to: string) => unknown) | undefined;
+  images?: LoadLibraryImages | undefined;
 }>(), {
   mode: "create",
   contentID: "",
@@ -38,9 +40,11 @@ const props = withDefaults(defineProps<{
   error: "",
   retry: undefined,
   navigate: undefined,
+  images: undefined,
 });
 
 const { t } = useI18n();
+provide(libraryImagesKey, props.images);
 const dirty = ref(false);
 const saving = ref(false);
 const notice = ref("");
