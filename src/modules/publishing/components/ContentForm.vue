@@ -24,8 +24,9 @@ type FormState = ContentIdentityState & {
 const props = withDefaults(defineProps<{
   initial?: Partial<ContentMutation> | undefined;
   mode?: "create" | "edit";
+  translation?: boolean;
   disabled?: boolean;
-}>(), { initial: undefined, mode: "create", disabled: false });
+}>(), { initial: undefined, mode: "create", translation: false, disabled: false });
 
 const emit = defineEmits<{
   submit: [value: ContentMutation];
@@ -126,6 +127,7 @@ function errorFor(field: string): string | undefined {
     <ContentIdentityFields
       :model-value="state"
       :mode="mode"
+      :fixed="mode === 'edit' || translation"
       :error-for="errorFor"
       @update:model-value="Object.assign(state, $event); markDirty()"
     />

@@ -35,5 +35,6 @@
   "group.account": "บัญชี",
   "tabs_label": "ส่วนต่างๆ",
   "back_to": "กลับไปที่{group}",
-  "more": "เพิ่มเติม"
+  "more": "เพิ่มเติม",
+  "item.import-export": "นำเข้าและส่งออก"
 }

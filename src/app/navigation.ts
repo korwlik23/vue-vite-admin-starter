@@ -7,7 +7,7 @@ export type AdminNavigationIcon =
   | "dashboard" | "content" | "media" | "menus" | "seo"
   | "users" | "roles" | "memberships"
   | "languages" | "translations" | "settings" | "modules" | "jobs" | "audit" | "components"
-  | "profile" | "notifications" | "api-keys" | "feature-flags" | "webhooks" | "search";
+  | "profile" | "notifications" | "api-keys" | "feature-flags" | "webhooks" | "search" | "import-export";
 
 export interface AdminNavigationItem {
   id: string;
@@ -50,6 +50,7 @@ const candidates: readonly Candidate[] = [
   { id: "settings", href: "/settings", group: "system", icon: "settings", module: "settings", permission: "settings.global.read.system" },
   { id: "feature-flags", href: "/feature-flags", group: "system", icon: "feature-flags", module: "feature_flags", permission: "feature_flags.flags.read.system" },
   { id: "webhooks", href: "/webhooks", group: "system", icon: "webhooks", module: "webhooks", permission: "webhooks.endpoints.read.system" },
+  { id: "import-export", href: "/import-export", group: "system", icon: "import-export", module: "import_export", permission: "import_export.bundles.export.system" },
   { id: "modules", href: "/operations/modules", group: "system", icon: "modules", module: "operations", permission: "operations.foundation.read.system" },
   { id: "jobs", href: "/operations/jobs", group: "system", icon: "jobs", module: "operations", permission: "operations.jobs.read.system" },
   { id: "audit", href: "/audit/events", group: "system", icon: "audit", module: "audit", permission: "audit.events.read.system" },

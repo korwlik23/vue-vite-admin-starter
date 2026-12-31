@@ -614,6 +614,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/import-export/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the exports of the last day.
+         * @description Available only when MODULES_ENABLED includes import_export.
+         */
+        get: operations["listExports"];
+        put?: never;
+        /**
+         * Start an export of content and settings.
+         * @description Runs in the background. The caller also needs the read permission of every section. Files, accounts, sessions, API keys and secrets are never part of an export.
+         */
+        post: operations["startExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/import-export/exports/{transfer_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: components["parameters"]["TransferID"];
+            };
+            cookie?: never;
+        };
+        /** Download a finished export. */
+        get: operations["downloadExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/import-export/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the imports of the last day. */
+        get: operations["listImports"];
+        put?: never;
+        /**
+         * Check a bundle and report what an import would do.
+         * @description Changes nothing until the import is confirmed. At most 8 MiB and 5000 entries. The caller also needs the write permission of every section in the bundle.
+         */
+        post: operations["reviewImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/import-export/imports/{transfer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: components["parameters"]["TransferID"];
+            };
+            cookie?: never;
+        };
+        /** Get an import with its report. */
+        get: operations["getImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/import-export/imports/{transfer_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: components["parameters"]["TransferID"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a reviewed import.
+         * @description Runs in the background, one transaction per entry. Content always arrives as a draft. Nothing is deleted.
+         */
+        post: operations["confirmImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/locales": {
         parameters: {
             query?: never;
@@ -1765,6 +1870,11 @@ export interface components {
             aeo: components["schemas"]["AEOFields"];
             blocks: components["schemas"]["Block"][];
             change_summary?: string;
+            /**
+             * Format: uuid
+             * @description Adds another language to this content. The kind and the content key must match it.
+             */
+            content_id?: string;
             content_key?: string;
             excerpt: string;
             expected_version?: number;
@@ -1936,6 +2046,28 @@ export interface components {
         GEOFields: {
             locality: string;
             region: string;
+        };
+        ImportConfirmRequest: {
+            /** @description False keeps entries that exist. True replaces their values. */
+            overwrite: boolean;
+        };
+        ImportTransfer: {
+            checksum: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            failure: string;
+            /** Format: uuid */
+            id: string;
+            overwrite: boolean;
+            report: components["schemas"]["TransferReportItem"][];
+            status: components["schemas"]["TransferStatus"];
+            totals: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            updated_at: string;
         };
         JobEnqueueRequest: {
             name: string;
@@ -2540,6 +2672,51 @@ export interface components {
             scope: "system";
             user_id: string;
         };
+        Transfer: {
+            checksum: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** @description Empty, too_large or unavailable. */
+            failure: string;
+            /** Format: uuid */
+            id: string;
+            overwrite: boolean;
+            status: components["schemas"]["TransferStatus"];
+            /** @description Number of report entries by outcome. */
+            totals: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            updated_at: string;
+        };
+        TransferBundle: {
+            checksum: string;
+            data: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            exported_at: string;
+            /** @enum {string} */
+            format: "go-starter-bundle";
+            /** @enum {integer} */
+            version: 1;
+        };
+        TransferListResponse: {
+            items: components["schemas"]["Transfer"][];
+        };
+        TransferReportItem: {
+            key: string;
+            /** @enum {string} */
+            note?: "invalid" | "unknown_section" | "locale_missing" | "address_taken" | "kind_differs" | "file_needed" | "goes_offline" | "images_missing" | "changed_meanwhile" | "denied";
+            /** @enum {string} */
+            outcome: "create" | "unchanged" | "conflict" | "overwritten" | "blocked";
+            /** @enum {string} */
+            section: "taxonomies" | "content" | "menus" | "redirects" | "seo_defaults" | "settings" | "media" | "other";
+        };
+        /** @enum {string} */
+        TransferStatus: "reviewed" | "queued" | "running" | "done" | "failed";
         TranslationCatalogResponse: {
             category: string;
             entries: {
@@ -2775,6 +2952,7 @@ export interface components {
         SearchLimit: number;
         SearchOffset: number;
         SearchText: string;
+        TransferID: string;
         WebhookID: string;
     };
     requestBodies: never;
@@ -4018,6 +4196,184 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listExports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Exports, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferListResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    startExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The queued export. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    downloadExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: components["parameters"]["TransferID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bundle as a JSON file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferBundle"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listImports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Imports, newest first, without their reports. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferListResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    reviewImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferBundle"];
+            };
+        };
+        responses: {
+            /** @description The import with its report. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTransfer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["BadRequest"];
+        };
+    };
+    getImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: components["parameters"]["TransferID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report says what will happen until the import is done, then what happened. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTransfer"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    confirmImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: components["parameters"]["TransferID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description The queued import. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportTransfer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listLocales: {

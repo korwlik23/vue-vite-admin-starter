@@ -31,7 +31,7 @@ const settings = [
   { key: "publishing.review_required", value: "true", version: 2 },
 ];
 
-const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "localization", "media", "navigation", "notifications", "operations", "publishing", "search", "settings", "webhooks"]
+const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "import_export", "localization", "media", "navigation", "notifications", "operations", "publishing", "search", "settings", "webhooks"]
   .map((id) => ({ id, enabled: true, reconcile_revision: id === "localization" ? 3 : 1 }));
 
 const jobs = [
@@ -58,6 +58,7 @@ const audit = [
 }));
 
 const systemPermissions = [
+  "import_export.bundles.export.system", "import_export.bundles.import.system",
   "publishing.pages.read.own", "search.index.read.system", "search.index.manage.system",
   "webhooks.endpoints.read.system", "webhooks.endpoints.manage.system",
   "operations.foundation.read.system", "operations.jobs.read.system", "operations.jobs.manage.system",
@@ -94,6 +95,10 @@ export async function installSystemAPI(target: Page): Promise<void> {
       "/locales": { items: locales },
       "/settings": { items: settings },
       "/operations/jobs": { items: jobs },
+      "/auth/csrf": { csrf_token: "csrf-e2e" },
+      "/import-export/exports": { items: [
+        { id: "x1", status: "done", overwrite: false, checksum: "a".repeat(64), failure: "", totals: {}, created_at: at(12), updated_at: at(12), expires_at: at(13) },
+      ] },
       "/search/content": { items: found, has_more: true },
       "/search/index": { translations: 42, indexed: 40, last_indexed_at: at(12) },
       "/webhooks": { items: webhooks, event_types: ["account.created", "content.deleted", "content.published", "content.unpublished", "media.finalized"] },

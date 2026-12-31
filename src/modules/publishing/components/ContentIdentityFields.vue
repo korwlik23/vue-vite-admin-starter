@@ -22,6 +22,7 @@ export interface ContentIdentityState {
 defineProps<{
   modelValue: ContentIdentityState;
   mode: "create" | "edit";
+  fixed: boolean;
   errorFor: (field: string) => string | undefined;
 }>();
 
@@ -60,7 +61,7 @@ function update(field: keyof ContentIdentityState, value: string): void {
         <UiSelect
           :model-value="modelValue.kind"
           name="kind"
-          :disabled="mode === 'edit'"
+          :disabled="fixed"
           @update:model-value="update('kind', String($event))"
         >
           <option value="page">{{ t("publishing.kind.page") }}</option>
@@ -73,7 +74,7 @@ function update(field: keyof ContentIdentityState, value: string): void {
           name="locale"
           :model-value="modelValue.locale"
           required
-          :disabled="mode === 'edit'"
+          :disabled="fixed"
           autocomplete="off"
           @update:model-value="update('locale', $event)"
         />
@@ -88,7 +89,7 @@ function update(field: keyof ContentIdentityState, value: string): void {
           name="content_key"
           :model-value="modelValue.content_key"
           :required="mode === 'create'"
-          :disabled="mode === 'edit'"
+          :disabled="fixed"
           placeholder="about-us"
           autocomplete="off"
           @update:model-value="update('content_key', $event)"

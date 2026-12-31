@@ -1,14 +1,10 @@
 import type { RouteLocationNormalizedLoaded } from "vue-router";
 
 import {
-  createPublishingPage,
-  createPublishingPost,
   getPublishingPage,
   getPublishingPost,
   listPublishingPages,
   listPublishingPosts,
-  updatePublishingPage,
-  updatePublishingPost,
   type PublishingContent,
   type PublishingContentListItem,
   type PublishingContentListQuery,
@@ -25,10 +21,8 @@ import {
 } from "@/modules/publishing/api/schedules.client";
 import { issuePublishingPreview } from "@/modules/publishing/api/preview.client";
 import { transitionPublishingWorkflow } from "@/modules/publishing/api/workflow.client";
-import type { ContentMutation } from "@/modules/publishing/schemas/content.schema";
 import type { APIClient } from "@/shared/api/client";
 import type { CMSRouteAdapter } from "@/app/router/cms/CMSRouteLoader.vue";
-import { libraryImages } from "@/app/router/cms/adapters/library-images";
 import { loadLocaleOptions, localeCodeFromRoute } from "@/app/router/cms/adapters/locales";
 
 type CMSRoute = RouteLocationNormalizedLoaded;
@@ -59,70 +53,13 @@ export function contentListAdapter(client: APIClient, route: CMSRoute): CMSRoute
   };
 }
 
-async function getContent(client: APIClient, contentID: string, locale: string): Promise<PublishingContent> {
+export async function getContent(client: APIClient, contentID: string, locale: string): Promise<PublishingContent> {
   // Pages and posts share the content ID space; the list does not say which endpoint owns an ID.
   try {
     return await getPublishingPage(client, contentID, locale);
   } catch {
     return getPublishingPost(client, contentID, locale);
   }
-}
-
-function toMutation(content: PublishingContent, locale: string): ContentMutation {
-  return {
-    kind: content.kind,
-    content_key: content.content_key,
-    translation_id: content.translation_id,
-    locale,
-    slug: content.slug,
-    path: content.path,
-    title: content.title,
-    excerpt: content.excerpt,
-    blocks: content.blocks,
-    seo: content.seo,
-    geo: content.geo,
-    aeo: content.aeo,
-    // Updates are checked against the translation's version, not the content item's.
-    expected_version: content.translation_version,
-  };
-}
-
-export function contentEditAdapter(client: APIClient, route: CMSRoute): CMSRouteAdapter {
-  const contentID = String(route.params.contentID ?? "");
-  const locale = localeFromRoute(route);
-  let kind: PublishingContent["kind"] = "page";
-  return {
-    initial: {
-      mode: "edit",
-      images: () => libraryImages(client),
-      contentID,
-      submit: (input: ContentMutation): Promise<PublishingContent> => {
-        const request = { ...input, translation_id: input.translation_id ?? "", expected_version: input.expected_version ?? 0 };
-        return kind === "post"
-          ? updatePublishingPost(client, contentID, request)
-          : updatePublishingPage(client, contentID, request);
-      },
-    },
-    load: async () => {
-      const content = await getContent(client, contentID, locale);
-      kind = content.kind;
-      return { initial: toMutation(content, locale) };
-    },
-  };
-}
-
-export function contentEditorAdapter(client: APIClient, route: CMSRoute): CMSRouteAdapter {
-  return {
-    initial: {
-      mode: "create",
-      images: () => libraryImages(client),
-      initial: { locale: localeFromRoute(route) },
-      submit: (input: ContentMutation): Promise<PublishingContent> =>
-        input.kind === "post"
-          ? createPublishingPost(client, input as Parameters<typeof createPublishingPost>[1])
-          : createPublishingPage(client, input as Parameters<typeof createPublishingPage>[1]),
-    },
-  };
 }
 
 export function reviewQueueAdapter(client: APIClient, route: CMSRoute): CMSRouteAdapter {
@@ -135,7 +72,7 @@ export function reviewQueueAdapter(client: APIClient, route: CMSRoute): CMSRoute
     load: async () => {
       const locale = localeFromRoute(route);
       const items = await listAllContent(client, locale);
-      return { items: items.filter((item) => item.content_status === "review"), locale };
+      return { items: items.filter((item) => item.translation_status === "review"), locale };
     },
   };
 }

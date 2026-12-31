@@ -161,5 +161,9 @@
   "history.preview": "ดูตัวอย่าง",
   "history.preview_of": "ดูตัวอย่างเวอร์ชัน {version}",
   "history.preview_ready": "ลิงก์ดูตัวอย่างใช้ได้ครั้งเดียว ภายในไม่กี่นาที",
-  "history.preview_open": "เปิดดูตัวอย่าง"
+  "history.preview_open": "เปิดดูตัวอย่าง",
+  "editor.title_translate": "เพิ่มภาษา",
+  "languages.title": "ภาษาอื่น",
+  "languages.edit": "แก้ไข {name}",
+  "languages.add": "เพิ่ม {name}"
 }

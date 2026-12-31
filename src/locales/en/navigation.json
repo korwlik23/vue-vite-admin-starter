@@ -35,5 +35,6 @@
   "group.account": "Account",
   "tabs_label": "Sections",
   "back_to": "Back to {group}",
-  "more": "More"
+  "more": "More",
+  "item.import-export": "Import and export"
 }

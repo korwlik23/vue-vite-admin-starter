@@ -127,8 +127,8 @@ function showLocale(code: string | number): void {
               </th>
               <td>{{ t(`publishing.kind.${item.kind}`) }}</td>
               <td>
-                <UiBadge :variant="contentStatusVariant(item.content_status)">
-                  {{ t(`publishing.status.${item.content_status}`) }}
+                <UiBadge :variant="contentStatusVariant(item.translation_status)">
+                  {{ t(`publishing.status.${item.translation_status}`) }}
                 </UiBadge>
               </td>
               <td class="mono">

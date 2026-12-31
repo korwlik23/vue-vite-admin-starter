@@ -23,4 +23,5 @@ export const navigationIconTones: Record<AdminNavigationIcon, string> = {
   "feature-flags": "var(--color-success)",
   webhooks: "var(--color-info)",
   search: "var(--color-info)",
+  "import-export": "var(--color-success)",
 };

@@ -12,9 +12,8 @@ import RedirectsView from "@/modules/discoverability/views/RedirectsView.vue";
 import DiscoverabilityView from "@/modules/discoverability/views/DiscoverabilityView.vue";
 import type { APIClient } from "@/shared/api/client";
 import CMSRouteLoader, { type CMSRouteAdapterFactory } from "@/app/router/cms/CMSRouteLoader.vue";
+import { contentEditAdapter, contentEditorAdapter } from "@/app/router/cms/adapters/content-editor";
 import {
-  contentEditAdapter,
-  contentEditorAdapter,
   contentListAdapter,
   reviewQueueAdapter,
   revisionHistoryAdapter,

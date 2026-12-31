@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Bell,
   BookText,
   Boxes,
@@ -50,6 +51,7 @@ export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
   "feature-flags": Flag,
   webhooks: Webhook,
   search: TextSearch,
+  "import-export": ArrowLeftRight,
 };
 
 /** Tab bar icons on phones and tablets, one per navigation group. */

@@ -91,7 +91,7 @@ async function runTransition(item: PublishingContentListItem, action: WorkflowRe
           <div class="review-item__copy">
             <div class="review-item__meta">
               <UiBadge variant="warning">
-                {{ t(`publishing.status.${item.content_status}`) }}
+                {{ t(`publishing.status.${item.translation_status}`) }}
               </UiBadge>
               <span class="muted">{{ t(`publishing.kind.${item.kind}`) }} · v{{ item.content_version }}</span>
             </div>

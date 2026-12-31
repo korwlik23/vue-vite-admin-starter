@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/korwlik23/go-api-starter.git",
-  "commit": "494c70588d6ee7157b0ca3c725edae565cb12688",
+  "commit": "0d1eb8557e439e2c152767c7205f5d34b48cd9bf",
   "artifactPath": "openapi/dist/admin.openapi.yaml",
-  "sha256": "a1077f3859fdc3c49718a8cd9a8a912c0fd463fc770cc6508c13c5121485ed84"
+  "sha256": "4ecaff4557f1b5eee1cd153864797e782d9ffee10bf9bc0be3de61c59332ef2d"
 }

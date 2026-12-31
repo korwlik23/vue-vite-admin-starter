@@ -20,8 +20,8 @@ const { t } = useI18n();
       :subtitle="`${item.path} · ${t(`publishing.kind.${item.kind}`)} · v${item.content_version}`"
     >
       <template #trailing>
-        <UiBadge :variant="contentStatusVariant(item.content_status)">
-          {{ t(`publishing.status.${item.content_status}`) }}
+        <UiBadge :variant="contentStatusVariant(item.translation_status)">
+          {{ t(`publishing.status.${item.translation_status}`) }}
         </UiBadge>
       </template>
     </UiListRow>

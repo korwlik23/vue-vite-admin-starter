@@ -161,5 +161,9 @@
   "history.preview": "Preview",
   "history.preview_of": "Preview version {version}",
   "history.preview_ready": "The preview link works once, for a few minutes.",
-  "history.preview_open": "Open preview"
+  "history.preview_open": "Open preview",
+  "editor.title_translate": "Add a language",
+  "languages.title": "Other languages",
+  "languages.edit": "Edit {name}",
+  "languages.add": "Add {name}"
 }

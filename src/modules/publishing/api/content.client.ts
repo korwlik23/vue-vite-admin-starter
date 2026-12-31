@@ -265,7 +265,7 @@ function isBlocks(value: unknown): value is PublishingContent["blocks"] {
 function isSEO(value: unknown): value is PublishingContent["seo"] {
   return (
     isRecord(value) &&
-    hasText(value, "title") &&
+    typeof value.title === "string" &&
     typeof value.description === "string" &&
     typeof value.canonical_url === "string" &&
     typeof value.robots === "string" &&

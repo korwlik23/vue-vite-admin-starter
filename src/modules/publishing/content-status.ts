@@ -25,6 +25,17 @@ export function contentHistoryPath(item: Pick<PublishingContent, "content_id">, 
   return `/publishing/content/${encodeURIComponent(item.content_id)}/revisions?locale=${encodeURIComponent(locale)}`;
 }
 
+export interface ContentLanguage {
+  code: string;
+  name: string;
+  exists: boolean;
+}
+
+/** Opens the form for a new language, filled with the text of the language it starts from. */
+export function contentTranslatePath(contentID: string, from: string, locale: string): string {
+  return `/publishing/content/new?${new URLSearchParams({ locale, translate: contentID, from }).toString()}`;
+}
+
 export const publishingTabs = [
   { to: "/publishing/content", key: "publishing.tabs.content" },
   { to: "/publishing/review", key: "publishing.tabs.review" },

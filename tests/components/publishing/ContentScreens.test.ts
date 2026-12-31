@@ -3,7 +3,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { describe, expect, it, vi } from "vitest";
 
 import { createCMSRoutes } from "@/app/router/cms-routes";
-import { contentEditAdapter } from "@/app/router/cms/adapters/publishing";
+import { contentEditAdapter } from "@/app/router/cms/adapters/content-editor";
 import { createRouteAccess } from "@/app/router/guards/access";
 import { createI18n } from "@/i18n/i18n";
 import type { PublishingContentListItem } from "@/modules/publishing/api/content.client";
@@ -53,7 +53,7 @@ describe("content screens", () => {
 
   it("renders module labels in Thai when the admin language is Thai", () => {
     const wrapper = mount(ContentList, {
-      props: { items: [item({ content_status: "published" })], locale: "th" },
+      props: { items: [item({ translation_status: "published" })], locale: "th" },
       global: { plugins: [createI18n({ locale: "th" })], stubs: { RouterLink: RouterLinkStub } },
     });
 

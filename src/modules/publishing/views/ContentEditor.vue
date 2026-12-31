@@ -4,8 +4,9 @@ import { onBeforeRouteLeave } from "vue-router";
 
 import { useI18n } from "@/i18n/i18n";
 import type { PublishingContent } from "@/modules/publishing/api/content.client";
+import ContentLanguages from "@/modules/publishing/components/ContentLanguages.vue";
 import ContentForm from "@/modules/publishing/components/ContentForm.vue";
-import { contentEditPath, contentHistoryPath } from "@/modules/publishing/content-status";
+import { contentEditPath, contentHistoryPath, type ContentLanguage } from "@/modules/publishing/content-status";
 import { libraryImagesKey, type LoadLibraryImages } from "@/modules/publishing/image-library";
 import { createPublishingContentSubmitter } from "@/modules/publishing/mutations/content.mutations";
 import type { ContentMutation } from "@/modules/publishing/schemas/content.schema";
@@ -30,6 +31,9 @@ const props = withDefaults(defineProps<{
   retry?: (() => void) | undefined;
   navigate?: ((to: string) => unknown) | undefined;
   images?: LoadLibraryImages | undefined;
+  languages?: readonly ContentLanguage[];
+  /** Adding a language to existing content: its type and key are fixed. */
+  translation?: boolean;
 }>(), {
   mode: "create",
   contentID: "",
@@ -41,6 +45,8 @@ const props = withDefaults(defineProps<{
   retry: undefined,
   navigate: undefined,
   images: undefined,
+  languages: () => [],
+  translation: false,
 });
 
 const { t } = useI18n();
@@ -97,7 +103,7 @@ function markDirty(value: boolean): void {
 <template>
   <UiPage class="content-editor">
     <UiPageHeader
-      :title="mode === 'edit' ? t('publishing.editor.title_edit') : t('publishing.editor.title_create')"
+      :title="t(mode === 'edit' ? 'publishing.editor.title_edit' : translation ? 'publishing.editor.title_translate' : 'publishing.editor.title_create')"
       :description="t('publishing.editor.summary')"
     >
       <template #actions>
@@ -143,10 +149,17 @@ function markDirty(value: boolean): void {
       >
         {{ notice }}
       </UiAlert>
+      <ContentLanguages
+        v-if="mode === 'edit' && languages.length > 0"
+        :content-i-d="contentID"
+        :locale="locale"
+        :languages="languages"
+      />
       <UiCard>
         <ContentForm
           :initial="initial"
           :mode="mode"
+          :translation="translation"
           :disabled="saving"
           @dirty="markDirty"
           @submit="save"
