@@ -35,7 +35,7 @@ const legacyVisualDebt: Record<string, number> = {
   "src/modules/publishing/components/ContentForm.vue": 0,
   "src/modules/publishing/components/ContentIdentityFields.vue": 0,
   "src/modules/publishing/components/ContentMetadataFields.vue": 0,
-  "src/modules/publishing/components/PreviewLink.vue": 3,
+  "src/modules/publishing/components/PreviewLink.vue": 0,
   "src/modules/publishing/components/RevisionDiff.vue": 0,
   "src/modules/publishing/components/ScheduleForm.vue": 0,
   "src/modules/publishing/components/WorkflowActions.vue": 0,

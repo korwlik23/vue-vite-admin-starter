@@ -10,9 +10,10 @@ withDefaults(defineProps<{
   selectedId?: string;
   busyId?: string;
   lockedId?: string;
-}>(), { selectedId: "", busyId: "", lockedId: "" });
+  previewable?: boolean;
+}>(), { selectedId: "", busyId: "", lockedId: "", previewable: false });
 
-const emit = defineEmits<{ inspect: [revision: PublishingRevision]; rollback: [revision: PublishingRevision] }>();
+const emit = defineEmits<{ inspect: [revision: PublishingRevision]; preview: [revision: PublishingRevision]; rollback: [revision: PublishingRevision] }>();
 
 const { t, formatDate } = useI18n();
 
@@ -69,6 +70,17 @@ function summaryOf(revision: PublishingRevision): string {
               @click="emit('inspect', revision)"
             >
               {{ t("publishing.history.inspect") }}
+            </UiButton>
+            <UiButton
+              v-if="previewable"
+              variant="ghost"
+              size="sm"
+              type="button"
+              :aria-label="t('publishing.history.preview_of', { version: revision.source_version })"
+              :disabled="busyId !== ''"
+              @click="emit('preview', revision)"
+            >
+              {{ t("publishing.history.preview") }}
             </UiButton>
             <UiButton
               variant="secondary"

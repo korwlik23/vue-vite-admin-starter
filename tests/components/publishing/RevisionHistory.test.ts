@@ -1,4 +1,4 @@
-import { RouterLinkStub, config, mount } from "@vue/test-utils";
+import { RouterLinkStub, config, flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 import RevisionHistory from "@/modules/publishing/views/RevisionHistory.vue";
@@ -40,6 +40,20 @@ describe("D3 RevisionHistory", () => {
 
     expect(rollback).toHaveBeenCalledWith(revision);
     confirmation.mockRestore();
+  });
+
+  it("offers a preview only when there is a public site", async () => {
+    const props = { contentID: revision.content_id, revisions: [revision], rollback: vi.fn() };
+    expect(mount(RevisionHistory, { props }).text()).not.toContain("Preview");
+
+    const preview = vi.fn().mockResolvedValue("https://www.example.test/en/preview/exchange/token");
+    const wrapper = mount(RevisionHistory, { props: { ...props, preview } });
+    await wrapper.get('button[aria-label="Preview version 3"]').trigger("click");
+    await flushPromises();
+    const link = wrapper.get("a.preview-link");
+    expect(link.attributes("href")).toBe("https://www.example.test/en/preview/exchange/token");
+    await link.trigger("click");
+    expect(wrapper.find("a.preview-link").exists()).toBe(false);
   });
 
   it("renders a safe empty state when there are no revisions", () => {

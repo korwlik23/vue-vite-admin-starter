@@ -1,9 +1,11 @@
 export interface RuntimeConfig {
   apiBaseUrl: string;
   appName: string;
+  /** The public site, for previews. Without it, previews are not offered. */
+  siteUrl?: string;
 }
 
-const allowedKeys = new Set(["PUBLIC_API_BASE_URL", "PUBLIC_APP_NAME"]);
+const allowedKeys = new Set(["PUBLIC_API_BASE_URL", "PUBLIC_APP_NAME", "PUBLIC_SITE_URL"]);
 
 export function parseRuntimeConfig(source: unknown): RuntimeConfig {
   if (!isRecord(source)) {
@@ -14,24 +16,25 @@ export function parseRuntimeConfig(source: unknown): RuntimeConfig {
       throw new Error("Invalid runtime config field");
     }
   }
-  const apiBaseUrl = parseAPIBaseURL(source.PUBLIC_API_BASE_URL);
+  const apiBaseUrl = parsePublicURL(source.PUBLIC_API_BASE_URL);
   const appName = parseAppName(source.PUBLIC_APP_NAME);
-  return { apiBaseUrl, appName };
+  const site = source.PUBLIC_SITE_URL;
+  return { apiBaseUrl, appName, ...(site === undefined || site === "" ? {} : { siteUrl: parsePublicURL(site) }) };
 }
 
 export function loadRuntimeConfig(): RuntimeConfig {
   return parseRuntimeConfig(globalThis.__STARTER_CONFIG__);
 }
 
-function parseAPIBaseURL(value: unknown): string {
+function parsePublicURL(value: unknown): string {
   if (typeof value !== "string" || value.trim() !== value || value === "") {
-    throw new Error("Invalid runtime config API URL");
+    throw new Error("Invalid runtime config URL");
   }
   let parsed: URL;
   try {
     parsed = new URL(value);
   } catch {
-    throw new Error("Invalid runtime config API URL");
+    throw new Error("Invalid runtime config URL");
   }
   const localHTTP =
     parsed.protocol === "http:" &&
@@ -43,7 +46,7 @@ function parseAPIBaseURL(value: unknown): string {
     parsed.search !== "" ||
     parsed.hash !== ""
   ) {
-    throw new Error("Invalid runtime config API URL");
+    throw new Error("Invalid runtime config URL");
   }
   return parsed.href.replace(/\/+$/, "");
 }

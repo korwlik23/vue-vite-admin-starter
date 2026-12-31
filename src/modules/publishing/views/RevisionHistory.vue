@@ -3,6 +3,7 @@ import { ref } from "vue";
 
 import { useI18n } from "@/i18n/i18n";
 import type { PublishingRevision } from "@/modules/publishing/api/revisions.client";
+import PreviewLink from "@/modules/publishing/components/PreviewLink.vue";
 import RevisionDiff from "@/modules/publishing/components/RevisionDiff.vue";
 import RevisionTable from "@/modules/publishing/components/RevisionTable.vue";
 import { contentEditPath } from "@/modules/publishing/content-status";
@@ -27,6 +28,8 @@ const props = withDefaults(defineProps<{
   navigate?: ((to: string) => unknown) | undefined;
   busyRevisionID?: string;
   rollback: (revision: PublishingRevision) => Promise<unknown>;
+  /** Answers the address of a preview. Missing when no public site is configured. */
+  preview?: ((revision: PublishingRevision) => Promise<string>) | undefined;
 }>(), {
   contentVersion: undefined,
   locale: "en",
@@ -37,11 +40,13 @@ const props = withDefaults(defineProps<{
   retry: undefined,
   navigate: undefined,
   busyRevisionID: "",
+  preview: undefined,
 });
 
 const { t } = useI18n();
 const selected = ref<PublishingRevision>();
 const mutation = useMutationState();
+const previewURL = ref("");
 
 function summaryOf(revision: PublishingRevision): string {
   return revision.change_summary || t("publishing.history.no_summary");
@@ -51,6 +56,11 @@ async function runRollback(revision: PublishingRevision): Promise<void> {
   if (!confirmAction(t("publishing.history.confirm", { summary: summaryOf(revision) }))) return;
   const done = await mutation.run(revision.id, () => props.rollback(revision), t("publishing.history.rolled_back"));
   if (done !== undefined) props.retry?.();
+}
+
+async function openPreview(revision: PublishingRevision): Promise<void> {
+  previewURL.value = "";
+  previewURL.value = await mutation.run(revision.id, () => props.preview?.(revision) ?? Promise.resolve(""), "") ?? "";
 }
 </script>
 
@@ -74,6 +84,11 @@ async function runRollback(revision: PublishingRevision): Promise<void> {
       :notice="mutation.notice.value"
       :error="mutation.error.value"
     />
+    <PreviewLink
+      v-if="previewURL"
+      :href="previewURL"
+      @opened="previewURL = ''"
+    />
     <ScreenState
       :forbidden="forbidden"
       :loading="loading"
@@ -95,7 +110,9 @@ async function runRollback(revision: PublishingRevision): Promise<void> {
           :selected-id="selected?.id ?? ''"
           :busy-id="mutation.busy.value"
           :locked-id="busyRevisionID"
+          :previewable="preview !== undefined"
           @inspect="selected = $event"
+          @preview="openPreview"
           @rollback="runRollback"
         />
         <RevisionDiff

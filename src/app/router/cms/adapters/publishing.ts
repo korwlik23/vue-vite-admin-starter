@@ -23,6 +23,7 @@ import {
   createPublishingSchedule,
   listPublishingSchedules,
 } from "@/modules/publishing/api/schedules.client";
+import { issuePublishingPreview } from "@/modules/publishing/api/preview.client";
 import { transitionPublishingWorkflow } from "@/modules/publishing/api/workflow.client";
 import type { ContentMutation } from "@/modules/publishing/schemas/content.schema";
 import type { APIClient } from "@/shared/api/client";
@@ -139,7 +140,7 @@ export function reviewQueueAdapter(client: APIClient, route: CMSRoute): CMSRoute
   };
 }
 
-export function revisionHistoryAdapter(client: APIClient, route: CMSRoute): CMSRouteAdapter {
+export function revisionHistoryAdapter(client: APIClient, route: CMSRoute, siteUrl?: string): CMSRouteAdapter {
   const contentID = String(route.params.contentID ?? "");
   let current: PublishingContent | undefined;
   return {
@@ -147,10 +148,14 @@ export function revisionHistoryAdapter(client: APIClient, route: CMSRoute): CMSR
       contentID,
       locale: localeFromRoute(route),
       revisions: [],
+      preview: siteUrl === undefined ? undefined : async (revision: PublishingRevision) => {
+        const { token } = await issuePublishingPreview(client, contentID, { translation_id: revision.translation_id, revision_id: revision.id });
+        return `${siteUrl}/${encodeURIComponent(localeFromRoute(route))}/preview/exchange/${encodeURIComponent(token)}`;
+      },
       rollback: async (revision: PublishingRevision) => {
         if (!current) throw new Error("Content is not loaded.");
         return rollbackPublishingRevision(client, contentID, revision.id, {
-          change_summary: `Rollback ${revision.change_summary || revision.id}`,
+          change_summary: `Rollback to v${revision.source_version}${revision.change_summary ? `: ${revision.change_summary}` : ""}`.slice(0, 1000),
           expected_version: current.translation_version,
           locale_id: current.locale_id,
           translation_id: current.translation_id,

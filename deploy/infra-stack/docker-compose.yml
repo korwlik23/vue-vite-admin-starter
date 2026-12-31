@@ -10,6 +10,8 @@ services:
     restart: unless-stopped
     environment:
       PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:?set in .env}
+      # ที่อยู่เว็บสาธารณะ สำหรับปุ่มดูตัวอย่าง · ว่าง = ไม่มีปุ่ม
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
     read_only: true
     tmpfs:
       - /tmp:size=32m,mode=1777

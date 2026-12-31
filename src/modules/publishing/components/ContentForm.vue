@@ -10,6 +10,8 @@ import type { ContentMutation } from "@/modules/publishing/schemas/content.schem
 import { parseContentMutation, type ValidationErrors } from "@/modules/publishing/schemas/content.schema";
 import UiAlert from "@/shared/components/ui/UiAlert.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
+import UiField from "@/shared/components/ui/UiField.vue";
+import UiInput from "@/shared/components/ui/UiInput.vue";
 
 type FormState = ContentIdentityState & {
   blocks: PublishingBlock[];
@@ -33,6 +35,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const state = reactive<FormState>(createState(props.initial));
 const errors = ref<ValidationErrors>({});
+const changeSummary = ref("");
 
 function createState(initial: Partial<ContentMutation> | undefined): FormState {
   return {
@@ -98,7 +101,8 @@ function submit(): void {
     return;
   }
   errors.value = {};
-  emit("submit", result.data);
+  const reason = changeSummary.value.trim();
+  emit("submit", reason === "" ? result.data : { ...result.data, change_summary: reason });
 }
 
 function errorFor(field: string): string | undefined {
@@ -139,6 +143,17 @@ function errorFor(field: string): string | undefined {
       @update:geo="state.geo = $event; markDirty()"
       @update:aeo="state.aeo = $event; markDirty()"
     />
+    <UiField
+      id="content-change-summary"
+      :label="t('publishing.form.change_summary')"
+      :hint="t('publishing.form.change_summary_hint')"
+    >
+      <UiInput
+        id="content-change-summary"
+        v-model="changeSummary"
+        maxlength="300"
+      />
+    </UiField>
     <div class="content-form__footer">
       <UiButton
         type="submit"

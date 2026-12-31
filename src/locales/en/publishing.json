@@ -109,7 +109,7 @@
   "review.empty_body": "Content appears here after an author submits it for review.",
   "review.updated": "{title} updated.",
   "history.title": "Revision history",
-  "history.page_summary": "Every save keeps a snapshot. Rolling back restores one as a new revision.",
+  "history.page_summary": "Every save keeps a snapshot. Rolling back restores one as a new draft.",
   "history.back": "Back to editor",
   "history.loading": "Loading revisions…",
   "history.empty_title": "No revisions",
@@ -121,8 +121,8 @@
   "history.rollback": "Roll back",
   "history.rollback_of": "Rollback revision {summary}",
   "history.rolling_back": "Rolling back…",
-  "history.confirm": "Roll back to “{summary}”? The current text is kept in history.",
-  "history.rolled_back": "Rolled back. The restored text is now the newest revision.",
+  "history.confirm": "Roll back to “{summary}”? It becomes a draft, so published content goes offline until you publish again. The current text is kept in history.",
+  "history.rolled_back": "Rolled back. The restored text is now a draft.",
   "history.detail_title": "Revision details",
   "history.source_version": "Saved from version",
   "history.current_version": "Current version",
@@ -155,5 +155,11 @@
   "schedules.state.leased": "Running",
   "schedules.state.succeeded": "Done",
   "schedules.state.failed": "Failed",
-  "schedules.state.canceled": "Canceled"
+  "schedules.state.canceled": "Canceled",
+  "form.change_summary": "What changed? (optional)",
+  "form.change_summary_hint": "Shown in the revision history.",
+  "history.preview": "Preview",
+  "history.preview_of": "Preview version {version}",
+  "history.preview_ready": "The preview link works once, for a few minutes.",
+  "history.preview_open": "Open preview"
 }

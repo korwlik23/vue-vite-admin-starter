@@ -1077,7 +1077,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Restore a revision into the current content translation. */
+        /** Bring back the text of a revision as a draft. */
         post: operations["rollbackPublishingRevision"];
         delete?: never;
         options?: never;
@@ -1764,6 +1764,7 @@ export interface components {
         ContentMutationRequest: {
             aeo: components["schemas"]["AEOFields"];
             blocks: components["schemas"]["Block"][];
+            change_summary?: string;
             content_key?: string;
             excerpt: string;
             expected_version?: number;
@@ -1825,6 +1826,7 @@ export interface components {
         ContentUpdateRequest: {
             aeo: components["schemas"]["AEOFields"];
             blocks: components["schemas"]["Block"][];
+            change_summary?: string;
             content_key?: string;
             excerpt: string;
             expected_version: number;
@@ -4979,6 +4981,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             415: components["responses"]["UnsupportedMediaType"];
+            422: components["responses"]["BadRequest"];
         };
     };
     transitionPublishingWorkflow: {

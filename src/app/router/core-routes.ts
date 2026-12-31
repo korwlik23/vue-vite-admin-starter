@@ -25,7 +25,7 @@ import NotFoundState from "@/shared/components/feedback/NotFoundState.vue";
 import type { APIClient } from "@/shared/api/client";
 import type { AdminNavigationItem } from "@/app/navigation";
 import { createAccountAccessRoutes, type AccountAccessDependencies } from "./account-access-routes";
-import { createCMSRoutes } from "./cms-routes";
+import { createCMSRoutes, type CMSRouteDependencies } from "./cms-routes";
 import { createIdentityRoutes } from "./identity-routes";
 import { createOptionalModuleRoutes } from "./optional-module-routes";
 
@@ -56,7 +56,7 @@ export interface CoreRouteDependencies {
     client: APIClient;
     accountID?: string | (() => string | undefined);
   };
-  cms?: { client: APIClient };
+  cms?: CMSRouteDependencies;
   accountAccess?: AccountAccessDependencies;
   navigation?: () => readonly AdminNavigationItem[];
   /** Signed-in identity for the header and the sign-out action. */

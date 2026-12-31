@@ -13,6 +13,13 @@ describe("U2", () => {
     expect(config.appName).toBe("Starter Admin");
   });
 
+  it("treats an empty site address as no site and refuses an unsafe one", () => {
+    const api = { PUBLIC_API_BASE_URL: "https://api.example.test/api/v1" };
+    expect(parseRuntimeConfig({ ...api, PUBLIC_SITE_URL: "" }).siteUrl).toBeUndefined();
+    expect(parseRuntimeConfig({ ...api, PUBLIC_SITE_URL: "https://www.example.test/" }).siteUrl).toBe("https://www.example.test");
+    expect(() => parseRuntimeConfig({ ...api, PUBLIC_SITE_URL: "javascript:alert(1)" })).toThrow("runtime config");
+  });
+
   it.each([
     {},
     { PUBLIC_API_BASE_URL: "javascript:alert(1)" },

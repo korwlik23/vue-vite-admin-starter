@@ -153,7 +153,7 @@ export async function bootstrapAdmin(target = "#app"): Promise<void> {
       retry: () => globalThis.location.reload(),
     },
     authorization: { client, accountID: () => currentAccountID },
-    cms: { client },
+    cms: { client, siteUrl: config.siteUrl },
     accountAccess: { client: createAccountAccessClient(client), sessionRotated: (token) => csrf.set(token) },
     navigation: () => buildAdminNavigationItems(enabledModuleIDs, permissions),
     shell: {
