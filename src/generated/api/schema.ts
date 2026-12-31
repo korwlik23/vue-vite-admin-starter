@@ -1208,7 +1208,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Cancel a pending publication schedule. */
+        /** Cancel a pending publication schedule. In the unpublish phase the content stays published. */
         delete: operations["cancelPublishingSchedule"];
         options?: never;
         head?: never;
@@ -2227,6 +2227,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             idempotency_key: string;
+            /**
+             * @description The step the state belongs to. A schedule with unpublish_at returns to pending in the unpublish phase after its content is published.
+             * @enum {string}
+             */
+            phase: "publish" | "unpublish";
             /** Format: date-time */
             publish_at: string;
             /** @enum {string} */

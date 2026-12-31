@@ -206,6 +206,7 @@ describe("D2 publishing clients", () => {
             expected_version: 5,
             idempotency_key: "schedule-1",
             state: "pending",
+            phase: "publish",
             attempts: 0,
           },
         ],
@@ -223,6 +224,7 @@ describe("D2 publishing clients", () => {
         expected_version: 5,
         idempotency_key: "schedule-1",
         state: "pending",
+        phase: "publish",
         attempts: 0,
       }, 201),
     );

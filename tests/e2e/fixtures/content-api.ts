@@ -78,8 +78,8 @@ const revisions = [
 }));
 
 const schedules = [
-  { id: "schedule-1", translation_id: "translation-release-1-4-en", publish_at: at(20, 2), unpublish_at: undefined, state: "pending" },
-  { id: "schedule-2", translation_id: "translation-home-en", publish_at: at(1, 2), unpublish_at: at(4, 2), state: "succeeded" },
+  { id: "schedule-1", translation_id: "translation-release-1-4-en", publish_at: at(20, 2), unpublish_at: undefined, state: "pending", phase: "publish" },
+  { id: "schedule-2", translation_id: "translation-home-en", publish_at: at(1, 2), unpublish_at: at(4, 2), state: "succeeded", phase: "unpublish" },
 ].map((item) => ({ ...item, account_id: account, attempts: 0, expected_version: 2, idempotency_key: `key-${item.id}` }));
 
 const assets = [

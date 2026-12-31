@@ -6,9 +6,9 @@ import type { PublishingContentListItem } from "@/modules/publishing/api/content
 import type { PublishingSchedule, ScheduleRequest } from "@/modules/publishing/api/schedules.client";
 import PublishingTabs from "@/modules/publishing/components/PublishingTabs.vue";
 import ScheduleForm, { type ScheduleDraft } from "@/modules/publishing/components/ScheduleForm.vue";
+import ScheduleStateBadge from "@/modules/publishing/components/ScheduleStateBadge.vue";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
-import UiBadge from "@/shared/components/ui/UiBadge.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
@@ -71,7 +71,8 @@ async function create(): Promise<void> {
 }
 
 async function cancel(schedule: PublishingSchedule): Promise<void> {
-  if (!confirmAction(t("publishing.schedules.confirm_cancel"))) return;
+  const question = schedule.phase === "unpublish" ? "publishing.schedules.confirm_cancel_takedown" : "publishing.schedules.confirm_cancel";
+  if (!confirmAction(t(question))) return;
   const done = await mutation.run(schedule.id, async () => { await props.cancelSchedule(schedule.id); return true; }, t("publishing.schedules.canceled"));
   if (done !== undefined) props.retry?.();
 }
@@ -151,9 +152,7 @@ function when(value: string | undefined): string {
               </td>
               <td>{{ when(schedule.unpublish_at) }}</td>
               <td>
-                <UiBadge :variant="schedule.state === 'pending' ? 'info' : 'neutral'">
-                  {{ t(`publishing.schedules.state.${schedule.state}`) }}
-                </UiBadge>
+                <ScheduleStateBadge :schedule="schedule" />
               </td>
               <td
                 class="schedule-table__actions"

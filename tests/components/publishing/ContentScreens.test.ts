@@ -84,6 +84,23 @@ describe("content screens", () => {
     expect(createSchedule).toHaveBeenCalledWith(expect.objectContaining({ translation_id: "translation-2", expected_version: 5 }));
   });
 
+  it("says that published content waits to come down, and what canceling that means", async () => {
+    const confirm = vi.fn(() => true);
+    vi.stubGlobal("confirm", confirm);
+    const schedule = {
+      id: "schedule-1", account_id: "account-1", translation_id: "translation-1", expected_version: 2, idempotency_key: "key", attempts: 0,
+      publish_at: "2026-09-01T09:00:00Z", unpublish_at: "2026-09-02T09:00:00Z", state: "pending" as const, phase: "unpublish" as const,
+    };
+    const wrapper = mount(ScheduleView, {
+      props: { schedules: [schedule, { ...schedule, id: "schedule-2", state: "succeeded" }], createSchedule: vi.fn(), cancelSchedule: vi.fn() },
+      global: { stubs: { RouterLink: RouterLinkStub } },
+    });
+    expect(wrapper.findAll("tbody .ui-badge").map((badge) => badge.text())).toEqual(["Live, coming down", "Taken down"]);
+    await wrapper.get("tbody button").trigger("click");
+    expect(confirm).toHaveBeenCalledWith("Cancel the takedown? The content stays online.");
+    vi.unstubAllGlobals();
+  });
+
   it("loads a translation for editing and saves against its translation version", async () => {
     const detail = { ...item(), excerpt: "", blocks: [{ type: "text" as const, data: { text: "Hello" } }], seo: { title: "About", description: "", canonical_url: "", robots: "index,follow" }, geo: { region: "", locality: "" }, aeo: { question: "", answer: "" } };
     const request = vi.fn(async () => new Response(JSON.stringify(detail), { status: 200, headers: { "content-type": "application/json" } }));

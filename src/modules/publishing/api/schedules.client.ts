@@ -78,6 +78,7 @@ function isSchedule(value: unknown): value is PublishingSchedule {
     isPositiveInteger(value.expected_version) &&
     hasText(value, "idempotency_key") &&
     isScheduleState(value.state) &&
+    (value.phase === "publish" || value.phase === "unpublish") &&
     isNonNegativeInteger(value.attempts) &&
     (value.unpublish_at === undefined || value.unpublish_at === null || typeof value.unpublish_at === "string")
   );
