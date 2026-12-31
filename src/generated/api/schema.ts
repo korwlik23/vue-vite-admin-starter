@@ -1793,9 +1793,19 @@ export interface components {
             profile: components["schemas"]["AdminUserProfileResponse"];
             user: components["schemas"]["AdminUserResponse"];
         };
-        AdminUserListItem: components["schemas"]["AdminUserResponse"] & {
+        AdminUserListItem: {
             active_membership_count: number;
+            authorization_version: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: email */
+            email: string;
+            id: string;
             membership_count: number;
+            /** @enum {string} */
+            status: "active" | "disabled";
+            /** Format: date-time */
+            updated_at: string;
         };
         AdminUserListResponse: {
             items: components["schemas"]["AdminUserListItem"][];
@@ -2300,6 +2310,7 @@ export interface components {
         LocalePreferenceResponse: {
             all_languages: boolean;
             locale_ids: string[];
+            /** @description Zero until the person saves a preference. */
             version: number;
         };
         LocaleStatusRequest: {
@@ -5847,6 +5858,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["BadRequest"];
@@ -6000,6 +6012,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["BadRequest"];
