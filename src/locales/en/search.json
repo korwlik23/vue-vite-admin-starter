@@ -1,0 +1,21 @@
+{
+  "title": "Search",
+  "summary": "Find pages and posts by any text in them, in every status.",
+  "loading": "Loading search…",
+  "text": "Search for",
+  "locale": "Language",
+  "submit": "Search",
+  "results": "Search results",
+  "more": "Show more",
+  "empty_title": "Nothing found",
+  "empty_body": "No content in this language contains “{text}”. Text saved in the last few seconds may not be searchable yet.",
+  "index.title": "Search index",
+  "index.loading": "Loading the search index…",
+  "index.progress": "{indexed} of {total} pages and posts are searchable",
+  "index.working": "The rest is being indexed in the background.",
+  "index.last": "Last updated {time}",
+  "index.refresh": "Refresh",
+  "index.rebuild": "Rebuild index",
+  "index.rebuild_confirm": "Index all content again? Search keeps working while this runs in the background.",
+  "index.rebuild_started": "The rebuild has started. It runs in the background."
+}

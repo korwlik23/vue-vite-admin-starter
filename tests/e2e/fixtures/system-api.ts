@@ -31,7 +31,7 @@ const settings = [
   { key: "publishing.review_required", value: "true", version: 2 },
 ];
 
-const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "localization", "media", "navigation", "notifications", "operations", "publishing", "settings", "webhooks"]
+const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "localization", "media", "navigation", "notifications", "operations", "publishing", "search", "settings", "webhooks"]
   .map((id) => ({ id, enabled: true, reconcile_revision: id === "localization" ? 3 : 1 }));
 
 const jobs = [
@@ -58,6 +58,7 @@ const audit = [
 }));
 
 const systemPermissions = [
+  "publishing.pages.read.own", "search.index.read.system", "search.index.manage.system",
   "webhooks.endpoints.read.system", "webhooks.endpoints.manage.system",
   "operations.foundation.read.system", "operations.jobs.read.system", "operations.jobs.manage.system",
   "localization.locales.manage.system", "localization.translations.update.system",
@@ -74,6 +75,11 @@ const deliveries = [
   { id: "d1", event_id: "e1", event_type: "webhook.test", state: "succeeded", attempts: 1, last_attempt_at: at(11), status_code: 200, latency_ms: 41, response_body: "ok", created_at: at(11) },
 ];
 
+const found = [
+  { content_id: "c1", translation_id: "t1", kind: "page", status: "published", path: "/house", title: "รับสร้างบ้านเชียงใหม่", summary: "ทีมช่างมืออาชีพ ออกแบบและก่อสร้างครบวงจร พร้อมดูแลหลังส่งมอบ ประเมินราคาฟรีทุกพื้นที่ในภาคเหนือ ติดต่อได้ทุกวัน", updated_at: at(12) },
+  { content_id: "c2", translation_id: "t2", kind: "post", status: "draft", path: "/garden", title: "จัดสวนหลังบ้าน", summary: "", updated_at: at(11) },
+];
+
 export async function installSystemAPI(target: Page): Promise<void> {
   await target.route("**/api/v1/**", async (route) => {
     const request = route.request();
@@ -88,6 +94,8 @@ export async function installSystemAPI(target: Page): Promise<void> {
       "/locales": { items: locales },
       "/settings": { items: settings },
       "/operations/jobs": { items: jobs },
+      "/search/content": { items: found, has_more: true },
+      "/search/index": { translations: 42, indexed: 40, last_indexed_at: at(12) },
       "/webhooks": { items: webhooks, event_types: ["account.created", "content.deleted", "content.published", "content.unpublished", "media.finalized"] },
       "/webhooks/w1/deliveries": { items: deliveries },
       "/audit/events": { items: audit, next_cursor: "cursor-2" },

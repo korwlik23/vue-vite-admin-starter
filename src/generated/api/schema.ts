@@ -1215,6 +1215,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find content of the current account in any status.
+         * @description Available only when MODULES_ENABLED includes search. Shows what the content lists show.
+         */
+        get: operations["searchContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read how complete the search index is. */
+        get: operations["getSearchIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/index/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Index all content again.
+         * @description The work runs in the background. Searches keep working meanwhile.
+         */
+        post: operations["rebuildSearchIndex"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -1747,6 +1804,23 @@ export interface components {
             /** @enum {string} */
             translation_status: "draft" | "review" | "published" | "scheduled" | "archived";
             translation_version: number;
+        };
+        ContentSearchHit: {
+            content_id: string;
+            /** @enum {string} */
+            kind: "page" | "post";
+            path: string;
+            /** @enum {string} */
+            status: "draft" | "review" | "published" | "scheduled" | "archived";
+            summary: string;
+            title: string;
+            translation_id: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ContentSearchResponse: {
+            has_more: boolean;
+            items: components["schemas"]["ContentSearchHit"][];
         };
         ContentUpdateRequest: {
             aeo: components["schemas"]["AEOFields"];
@@ -2367,6 +2441,20 @@ export interface components {
             /** Format: date-time */
             unpublish_at?: string;
         };
+        SearchIndexStatus: {
+            /**
+             * Format: int64
+             * @description Translations whose current version is indexed.
+             */
+            indexed: number;
+            /** Format: date-time */
+            last_indexed_at?: string;
+            /**
+             * Format: int64
+             * @description Content translations that exist.
+             */
+            translations: number;
+        };
         SEODefaults: {
             /** Format: uuid */
             account_id: string;
@@ -2682,6 +2770,9 @@ export interface components {
         Page: number;
         /** @description Requested page size. The API enforces the upper bound. */
         PerPage: number;
+        SearchLimit: number;
+        SearchOffset: number;
+        SearchText: string;
         WebhookID: string;
     };
     requestBodies: never;
@@ -5311,6 +5402,79 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             415: components["responses"]["UnsupportedMediaType"];
+        };
+    };
+    searchContent: {
+        parameters: {
+            query: {
+                limit?: components["parameters"]["SearchLimit"];
+                locale: string;
+                offset?: components["parameters"]["SearchOffset"];
+                q: components["parameters"]["SearchText"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Content, best match first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentSearchResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getSearchIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Counts over all accounts and languages. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchIndexStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    rebuildSearchIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The index as it is right after the request. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchIndexStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listGlobalSettings: {

@@ -19,6 +19,7 @@
   "item.settings": "Settings",
   "item.feature-flags": "Feature flags",
   "item.webhooks": "Webhooks",
+  "item.search": "Search",
   "item.modules": "Modules",
   "item.jobs": "Jobs",
   "item.audit": "Audit log",

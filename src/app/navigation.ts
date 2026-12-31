@@ -7,7 +7,7 @@ export type AdminNavigationIcon =
   | "dashboard" | "content" | "media" | "menus" | "seo"
   | "users" | "roles" | "memberships"
   | "languages" | "translations" | "settings" | "modules" | "jobs" | "audit" | "components"
-  | "profile" | "notifications" | "api-keys" | "feature-flags" | "webhooks";
+  | "profile" | "notifications" | "api-keys" | "feature-flags" | "webhooks" | "search";
 
 export interface AdminNavigationItem {
   id: string;
@@ -38,6 +38,7 @@ interface Candidate {
 const candidates: readonly Candidate[] = [
   { id: "foundation", href: "/", group: "overview", icon: "dashboard", module: "operations", permission: "operations.foundation.read.system" },
   { id: "publishing", href: "/publishing/content", group: "content", icon: "content", module: "publishing", permission: "publishing.pages.read.own" },
+  { id: "search", href: "/search", group: "content", icon: "search", module: "search", permission: "publishing.pages.read.own" },
   { id: "media", href: "/media", group: "content", icon: "media", module: "media", permission: "media.assets.read.own" },
   { id: "navigation", href: "/navigation/menus", group: "content", icon: "menus", module: "navigation", permission: "navigation.menus.read.own" },
   { id: "discoverability", href: "/discoverability", group: "content", icon: "seo", module: "discoverability", permission: "discoverability.seo.read.own" },

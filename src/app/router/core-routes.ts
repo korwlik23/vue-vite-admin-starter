@@ -26,10 +26,8 @@ import type { APIClient } from "@/shared/api/client";
 import type { AdminNavigationItem } from "@/app/navigation";
 import { createAccountAccessRoutes, type AccountAccessDependencies } from "./account-access-routes";
 import { createCMSRoutes } from "./cms-routes";
-import { createApiKeyRoutes } from "./api-keys-routes";
-import { createFeatureFlagRoutes } from "./feature-flags-routes";
 import { createIdentityRoutes } from "./identity-routes";
-import { createWebhookRoutes } from "./webhooks-routes";
+import { createOptionalModuleRoutes } from "./optional-module-routes";
 
 export interface CoreRouteDependencies {
   login: {
@@ -108,9 +106,7 @@ export function createCoreRoutes(
       },
     });
     children.push(...createIdentityRoutes(dependencies.authorization?.client));
-    children.push(...createApiKeyRoutes(dependencies.authorization?.client));
-    children.push(...createFeatureFlagRoutes(dependencies.authorization?.client));
-    children.push(...createWebhookRoutes(dependencies.authorization?.client));
+    children.push(...createOptionalModuleRoutes(dependencies.authorization?.client));
     children.push({
       path: "notifications",
       name: "notifications",

@@ -20,6 +20,7 @@ import modulesEN from "@/locales/en/modules.json";
 import settingsEN from "@/locales/en/settings.json";
 import apiKeysEN from "@/locales/en/api_keys.json";
 import featureFlagsEN from "@/locales/en/feature_flags.json";
+import searchEN from "@/locales/en/search.json";
 import webhooksEN from "@/locales/en/webhooks.json";
 import validationEN from "@/locales/en/validation.json";
 import authTH from "@/locales/th/auth.json";
@@ -44,6 +45,7 @@ import modulesTH from "@/locales/th/modules.json";
 import settingsTH from "@/locales/th/settings.json";
 import apiKeysTH from "@/locales/th/api_keys.json";
 import featureFlagsTH from "@/locales/th/feature_flags.json";
+import searchTH from "@/locales/th/search.json";
 import webhooksTH from "@/locales/th/webhooks.json";
 import validationTH from "@/locales/th/validation.json";
 import {
@@ -77,6 +79,7 @@ const bundles: Record<string, Record<string, unknown>> = {
     api_keys: apiKeysEN,
     feature_flags: featureFlagsEN,
     webhooks: webhooksEN,
+    search: searchEN,
     validation: validationEN,
   },
   th: {
@@ -103,6 +106,7 @@ const bundles: Record<string, Record<string, unknown>> = {
     api_keys: apiKeysTH,
     feature_flags: featureFlagsTH,
     webhooks: webhooksTH,
+    search: searchTH,
     validation: validationTH,
   },
 };
