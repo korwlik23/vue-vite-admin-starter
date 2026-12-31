@@ -31,7 +31,7 @@ const settings = [
   { key: "publishing.review_required", value: "true", version: 2 },
 ];
 
-const modules = ["accounts", "audit", "authorization", "discoverability", "identity", "import_export", "localization", "media", "navigation", "notifications", "operations", "publishing", "search", "settings", "webhooks"]
+const modules = ["accounts", "analytics", "audit", "authorization", "discoverability", "identity", "import_export", "localization", "media", "navigation", "notifications", "operations", "publishing", "search", "settings", "webhooks"]
   .map((id) => ({ id, enabled: true, reconcile_revision: id === "localization" ? 3 : 1 }));
 
 const jobs = [
@@ -58,13 +58,28 @@ const audit = [
 }));
 
 const systemPermissions = [
-  "import_export.bundles.export.system", "import_export.bundles.import.system",
+  "analytics.reports.read.system", "import_export.bundles.export.system", "import_export.bundles.import.system",
   "publishing.pages.read.own", "search.index.read.system", "search.index.manage.system",
   "webhooks.endpoints.read.system", "webhooks.endpoints.manage.system",
   "operations.foundation.read.system", "operations.jobs.read.system", "operations.jobs.manage.system",
   "localization.locales.manage.system", "localization.translations.update.system",
   "settings.global.read.system", "settings.global.update.system", "audit.events.read.system",
 ];
+
+const viewsPerDay = Array.from({ length: 90 }, (_, index) => ({
+  date: new Date(Date.UTC(2026, 9, 4 + index)).toISOString().slice(0, 10), views: Math.round(420 + 260 * Math.sin(index / 1.1) + index * 6),
+}));
+
+function analyticsReport(days: number) {
+  const shown = viewsPerDay.slice(-days);
+  return {
+    from: shown[0]?.date, to: shown.at(-1)?.date, total: shown.reduce((sum, day) => sum + day.views, 0), days: shown,
+    pages: [
+      { locale: "th", path: "/", views: 6120 }, { locale: "th", path: "/บริการ/รับสร้างบ้านและต่อเติมอาคารพาณิชย์ในเชียงใหม่", views: 2410 },
+      { locale: "en", path: "/", views: 980 }, { locale: "th", path: "*", views: 12 },
+    ],
+  };
+}
 
 const webhooks = [
   { id: "w1", url: "https://hooks.baan.example/content", description: "Newsletter", event_types: ["content.published", "content.unpublished"], enabled: true, consecutive_failures: 0, version: 2, created_at: at(3), updated_at: at(4) },
@@ -99,6 +114,7 @@ export async function installSystemAPI(target: Page): Promise<void> {
       "/import-export/exports": { items: [
         { id: "x1", status: "done", overwrite: false, checksum: "a".repeat(64), failure: "", totals: {}, created_at: at(12), updated_at: at(12), expires_at: at(13) },
       ] },
+      "/analytics/report": analyticsReport(Number(url.searchParams.get("days"))),
       "/search/content": { items: found, has_more: true },
       "/search/index": { translations: 42, indexed: 40, last_indexed_at: at(12) },
       "/webhooks": { items: webhooks, event_types: ["account.created", "content.deleted", "content.published", "content.unpublished", "media.finalized"] },

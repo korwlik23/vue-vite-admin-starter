@@ -1,0 +1,18 @@
+{
+  "title": "Statistics",
+  "summary": "Page views of visitors who agreed to be counted. Days are in UTC.",
+  "loading": "Loading statistics…",
+  "range": "Period",
+  "days": "{count} days",
+  "per_day": "Views per day",
+  "total": "page views",
+  "chart_label": "Views per day. Use the arrow keys to read each day.",
+  "as_table": "Show as table",
+  "day": "Day",
+  "page": "Page",
+  "views": "Views",
+  "top_pages": "Most viewed pages",
+  "other_pages": "Other pages",
+  "empty_title": "No page views yet",
+  "empty_body": "Views appear here once visitors allow statistics on the site."
+}

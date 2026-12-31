@@ -36,5 +36,6 @@
   "tabs_label": "ส่วนต่างๆ",
   "back_to": "กลับไปที่{group}",
   "more": "เพิ่มเติม",
-  "item.import-export": "นำเข้าและส่งออก"
+  "item.import-export": "นำเข้าและส่งออก",
+  "item.analytics": "สถิติการเข้าชม"
 }

@@ -11,6 +11,7 @@ const screens = [
   { path: "/audit/events", en: "Audit log", th: "บันทึกการใช้งาน", sample: "authorization.role.updated" },
   { path: "/search", en: "Search", th: "ค้นหาเนื้อหา", sample: "40" },
   { path: "/import-export", en: "Import and export", th: "นำเข้าและส่งออก", sample: undefined },
+  { path: "/analytics", en: "Statistics", th: "สถิติการเข้าชม", sample: "6,120" },
   { path: "/webhooks", en: "Webhooks", th: "Webhooks", sample: "https://hooks.baan.example/content" },
   // The showcase renders one example field error on purpose.
   { path: "/ui-components", en: "UI components", th: "คอมโพเนนต์ UI", sample: undefined, alerts: 2 },

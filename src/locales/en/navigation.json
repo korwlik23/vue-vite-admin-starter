@@ -36,5 +36,6 @@
   "tabs_label": "Sections",
   "back_to": "Back to {group}",
   "more": "More",
-  "item.import-export": "Import and export"
+  "item.import-export": "Import and export",
+  "item.analytics": "Statistics"
 }

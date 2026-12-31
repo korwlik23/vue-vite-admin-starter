@@ -3,6 +3,7 @@ import {
   Bell,
   BookText,
   Boxes,
+  ChartColumn,
   Building2,
   CircleUserRound,
   Component,
@@ -52,6 +53,7 @@ export const navigationIcons: Record<AdminNavigationIcon, VueComponent> = {
   webhooks: Webhook,
   search: TextSearch,
   "import-export": ArrowLeftRight,
+  analytics: ChartColumn,
 };
 
 /** Tab bar icons on phones and tablets, one per navigation group. */

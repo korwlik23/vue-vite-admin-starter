@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read page views of the public site. */
+        get: operations["getAnalyticsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api-keys": {
         parameters: {
             query?: never;
@@ -1684,6 +1701,30 @@ export interface components {
             answer: string;
             question: string;
         };
+        AnalyticsDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            views: number;
+        };
+        AnalyticsPage: {
+            locale: string;
+            /** @description The address, or * for pages beyond the daily limit of 2,000 different ones. */
+            path: string;
+            /** Format: int64 */
+            views: number;
+        };
+        AnalyticsReport: {
+            /** @description Every day of the range, oldest first. */
+            days: components["schemas"]["AnalyticsDay"][];
+            /** Format: date */
+            from: string;
+            pages: components["schemas"]["AnalyticsPage"][];
+            /** Format: date */
+            to: string;
+            /** Format: int64 */
+            total: number;
+        };
         APIKey: {
             /** Format: date-time */
             created_at: string;
@@ -3041,6 +3082,32 @@ export interface operations {
                     "application/json": components["schemas"]["CurrentAccountResponse"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAnalyticsReport: {
+        parameters: {
+            query?: {
+                /** @description How many days to report, today included. */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Totals per day and the 20 pages with the most views. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };
