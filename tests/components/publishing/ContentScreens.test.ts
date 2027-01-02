@@ -10,8 +10,10 @@ import type { PublishingContentListItem } from "@/modules/publishing/api/content
 import ContentList from "@/modules/publishing/views/ContentList.vue";
 import ScheduleView from "@/modules/publishing/views/ScheduleView.vue";
 import type { APIClient } from "@/shared/api/client";
+import UiDateTimePicker from "@/shared/components/ui/UiDateTimePicker.vue";
 import UiSubnav from "@/shared/components/ui/UiSubnav.vue";
 import { routeAccessKey } from "@/shared/permissions/route-access";
+import { answerConfirm } from "../../fixtures/confirm";
 
 const item = (overrides: Partial<PublishingContentListItem> = {}): PublishingContentListItem => ({
   content_id: "content-1",
@@ -77,16 +79,18 @@ describe("content screens", () => {
     expect(options.some((text) => text.includes("About us"))).toBe(false);
 
     await wrapper.get('select[name="translation_id"]').setValue("translation-2");
-    await wrapper.get('input[name="publish_at"]').setValue("2026-09-01T09:00");
+    await wrapper.get("form").trigger("submit");
+    expect(createSchedule).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Choose when it goes live.");
+    wrapper.getComponent(UiDateTimePicker).vm.$emit("update:modelValue", "2026-09-01T09:07");
+    await flushPromises();
     await wrapper.get("form").trigger("submit");
     await flushPromises();
 
-    expect(createSchedule).toHaveBeenCalledWith(expect.objectContaining({ translation_id: "translation-2", expected_version: 5 }));
+    expect(createSchedule).toHaveBeenCalledWith(expect.objectContaining({ translation_id: "translation-2", expected_version: 5, publish_at: new Date("2026-09-01T09:07").toISOString() }));
   });
 
   it("says that published content waits to come down, and what canceling that means", async () => {
-    const confirm = vi.fn(() => true);
-    vi.stubGlobal("confirm", confirm);
     const schedule = {
       id: "schedule-1", account_id: "account-1", translation_id: "translation-1", expected_version: 2, idempotency_key: "key", attempts: 0,
       publish_at: "2026-09-01T09:00:00Z", unpublish_at: "2026-09-02T09:00:00Z", state: "pending" as const, phase: "unpublish" as const,
@@ -97,8 +101,7 @@ describe("content screens", () => {
     });
     expect(wrapper.findAll("tbody .ui-badge").map((badge) => badge.text())).toEqual(["Live, coming down", "Taken down"]);
     await wrapper.get("tbody button").trigger("click");
-    expect(confirm).toHaveBeenCalledWith("Cancel the takedown? The content stays online.");
-    vi.unstubAllGlobals();
+    expect(await answerConfirm(true)).toEqual({ title: "Cancel the takedown?", description: "The content stays online." });
   });
 
   it("loads a translation for editing and saves against its translation version", async () => {

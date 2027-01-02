@@ -108,15 +108,30 @@ function submit(): void {
 
 <style scoped>
 .webhook-form,
+.webhook-form {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: var(--content-reading);
+}
+.webhook-form > :deep(.ui-field),
+.webhook-events {
+  width: 100%;
+}
 .webhook-events {
   display: grid;
   gap: var(--space-4);
 }
 .webhook-events {
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0 var(--space-4);
   border: 0;
   padding: 0;
   margin: 0;
+}
+.webhook-events legend {
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .webhook-form-actions {
   display: flex;

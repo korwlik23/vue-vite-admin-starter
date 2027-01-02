@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import SearchView from "@/modules/search/views/SearchView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 const hit = {
   content_id: "c1", translation_id: "t1", kind: "page", status: "draft", path: "/house", title: "รับสร้างบ้าน",
@@ -77,14 +78,14 @@ describe("search", () => {
   });
 
   it("shows how complete the index is and rebuilds it after confirmation", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const { wrapper, paths } = await mountView(manager);
     const panel = wrapper.get('[data-testid="search-index"]');
     expect(panel.text()).toContain("6 of 8");
     await panel.get('[data-testid="search-rebuild"]').trigger("click");
+    await answerConfirm(false);
     expect(paths()).toEqual(["/search/index"]);
-    confirm.mockReturnValue(true);
     await panel.get('[data-testid="search-rebuild"]').trigger("click");
+    await answerConfirm(true);
     await flushPromises();
     expect(paths()).toContain("/search/index/rebuild");
     expect(panel.text()).toContain("0 of 8");

@@ -137,5 +137,5 @@ async function check(): Promise<boolean> {
 .import-result { display: grid; gap: var(--space-4); margin-top: var(--space-4); min-width: 0; }
 .import-choice { display: grid; justify-items: start; gap: var(--space-4); }
 .import-choice fieldset { display: grid; margin: 0; padding: 0; border: 0; }
-.import-choice legend { padding: 0; font-weight: 700; }
+.import-choice legend { padding: 0; font-weight: 600; }
 </style>

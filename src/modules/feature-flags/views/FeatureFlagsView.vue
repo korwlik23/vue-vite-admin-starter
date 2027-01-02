@@ -17,7 +17,8 @@ import { safeError } from "@/shared/api/errors";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import { UiBadge, UiButton, UiCard, UiEmptyState, UiPage, UiPageHeader } from "@/shared/components/ui";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 import { hasPermission } from "@/shared/permissions/permissions";
 
 /** Feature flags for the whole system; people without the manage permission see them read-only. */
@@ -68,7 +69,12 @@ async function update(flag: FeatureFlag, request: FeatureFlagCreateRequest): Pro
 }
 
 async function remove(flag: FeatureFlag): Promise<void> {
-  if (!confirmAction(t("feature_flags.delete_confirm", { key: flag.key }))) return;
+  if (!(await askConfirm({
+    title: t("feature_flags.delete_confirm", { key: flag.key }),
+    description: t("feature_flags.delete_confirm_text", { key: flag.key }),
+    confirmLabel: t("feature_flags.delete"),
+    destructive: true,
+  }))) return;
   const removed = await mutation.run(flag.key, () => deleteFeatureFlag(props.client, flag.key), t("feature_flags.deleted", { key: flag.key }));
   if (removed) flags.value = flags.value.filter((item) => item.key !== flag.key);
 }

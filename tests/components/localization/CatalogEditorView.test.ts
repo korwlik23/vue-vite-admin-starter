@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import CatalogEditorView from "@/modules/localization/views/CatalogEditorView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../../fixtures/confirm";
 
 vi.mock("vue-router", () => ({ onBeforeRouteLeave: vi.fn() }));
 
@@ -34,6 +35,20 @@ function catalogClient(): APIClient {
 }
 
 describe("catalog editor view", () => {
+  it("keeps unsaved text until the person agrees to drop it", async () => {
+    const wrapper = mount(CatalogEditorView, { props: { client: catalogClient() } });
+    await flushPromises();
+    await wrapper.get("tbody input").setValue("Save now");
+    const shown = () => wrapper.get<HTMLInputElement>("tbody input").element.value;
+    await wrapper.get("form").trigger("submit");
+    await answerConfirm(false);
+    expect(shown()).toBe("Save now");
+    await wrapper.get("form").trigger("submit");
+    await answerConfirm(true);
+    expect(shown()).toBe("Save");
+    wrapper.unmount();
+  });
+
   it("initializes a catalog, tracks dirty state, and saves with optimistic version", async () => {
     const client = catalogClient();
     const wrapper = mount(CatalogEditorView, { props: { client } });

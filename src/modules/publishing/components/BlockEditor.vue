@@ -107,7 +107,7 @@ function swapped<T>(items: readonly T[], first: number, second: number): T[] {
 
 <style scoped>
 .block-editor { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
-.block-editor legend { margin-bottom: var(--space-2); padding: 0; font-size: var(--text-md); font-weight: 700; }
+.block-editor legend { margin-bottom: var(--space-2); padding: 0; font-size: var(--text-md); font-weight: 600; }
 .block-editor__list { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; list-style: none; }
 .block-editor__new {
   display: flex;
@@ -118,6 +118,6 @@ function swapped<T>(items: readonly T[], first: number, second: number): T[] {
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
 }
-.block-editor__new label { font-size: var(--text-sm); font-weight: 700; }
+.block-editor__new label { font-size: var(--text-sm); font-weight: 600; }
 .block-editor__new :deep(select) { width: auto; min-width: 12rem; }
 </style>

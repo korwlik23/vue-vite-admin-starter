@@ -41,6 +41,7 @@
   "redirects.saved": "บันทึก {path} แล้ว",
   "redirects.deleted": "ลบ {path} แล้ว",
   "redirects.confirm_delete": "ลบการเปลี่ยนเส้นทางจาก {path} ใช่ไหม",
+  "redirects.confirm_delete_text": "คนที่เข้าที่อยู่เก่าจะไม่ถูกส่งต่ออีก",
   "redirects.edit_of": "แก้ไขการเปลี่ยนเส้นทาง {path}",
   "redirects.delete_of": "ลบการเปลี่ยนเส้นทาง {path}",
   "redirects.source": "จาก",

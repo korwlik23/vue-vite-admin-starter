@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { computed, ref } from "vue";
+
 import { useI18n } from "@/i18n/i18n";
 import type { PublishingContentListItem } from "@/modules/publishing/api/content.client";
 import UiButton from "@/shared/components/ui/UiButton.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import UiDateTimePicker from "@/shared/components/ui/UiDateTimePicker.vue";
+import UiField from "@/shared/components/ui/UiField.vue";
 import UiSelect from "@/shared/components/ui/UiSelect.vue";
 
 export interface ScheduleDraft {
@@ -24,6 +27,13 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const submitted = ref(false);
+const missingTime = computed(() => submitted.value && !props.modelValue.publish_at);
+
+function submit(): void {
+  submitted.value = !props.modelValue.publish_at;
+  if (!submitted.value) emit("submit");
+}
 
 function update(field: keyof ScheduleDraft, value: string | number): void {
   emit("update:modelValue", { ...props.modelValue, [field]: String(value) });
@@ -34,7 +44,7 @@ function update(field: keyof ScheduleDraft, value: string | number): void {
   <form
     class="schedule-form"
     :aria-label="t('publishing.schedules.form_title')"
-    @submit.prevent="emit('submit')"
+    @submit.prevent="submit"
   >
     <h2>{{ t("publishing.schedules.form_title") }}</h2>
     <div class="field-grid">
@@ -63,26 +73,33 @@ function update(field: keyof ScheduleDraft, value: string | number): void {
         </UiSelect>
         <span class="field-hint">{{ t("publishing.schedules.content_hint") }}</span>
       </label>
-      <label class="field">
-        {{ t("publishing.schedules.publish_at") }}
-        <UiInput
-          name="publish_at"
-          type="datetime-local"
+      <UiField
+        id="schedule-publish-at"
+        :label="t('publishing.schedules.publish_at')"
+        :error="missingTime ? t('publishing.schedules.publish_at_required') : undefined"
+        required
+      >
+        <UiDateTimePicker
+          id="schedule-publish-at"
           :model-value="modelValue.publish_at"
-          required
+          :minute-step="1"
+          :invalid="missingTime"
           @update:model-value="update('publish_at', $event)"
         />
-      </label>
-      <label class="field">
-        {{ t("publishing.schedules.unpublish_at") }}
-        <UiInput
-          name="unpublish_at"
-          type="datetime-local"
+      </UiField>
+      <UiField
+        id="schedule-unpublish-at"
+        :label="t('publishing.schedules.unpublish_at')"
+        :hint="t('publishing.schedules.optional')"
+      >
+        <UiDateTimePicker
+          id="schedule-unpublish-at"
           :model-value="modelValue.unpublish_at"
+          :minute-step="1"
+          clearable
           @update:model-value="update('unpublish_at', $event)"
         />
-        <span class="field-hint">{{ t("publishing.schedules.optional") }}</span>
-      </label>
+      </UiField>
     </div>
     <div>
       <UiButton

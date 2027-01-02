@@ -78,7 +78,7 @@ const { t, formatDate } = useI18n();
 }
 
 .inbox-item--unread .inbox-item__copy h2 {
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .inbox-item__copy p {

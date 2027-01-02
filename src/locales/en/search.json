@@ -16,6 +16,7 @@
   "index.last": "Last updated {time}",
   "index.refresh": "Refresh",
   "index.rebuild": "Rebuild index",
-  "index.rebuild_confirm": "Index all content again? Search keeps working while this runs in the background.",
+  "index.rebuild_confirm": "Index all content again?",
+  "index.rebuild_confirm_text": "Search keeps working while this runs in the background.",
   "index.rebuild_started": "The rebuild has started. It runs in the background."
 }

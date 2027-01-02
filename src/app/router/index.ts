@@ -8,6 +8,7 @@ import {
   installAccessGuards,
   type RouterAccessState,
 } from "@/app/router/guards/access";
+import { useConfirm } from "@/shared/composables/useConfirm";
 
 export function createAppRouter(
   dependencies: CoreRouteDependencies,
@@ -33,10 +34,13 @@ export function createAppRouter(
   const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior: () => ({ top: 0 }),
+    // Links to part of a page stop below the sticky header.
+    scrollBehavior: (to) => (to.hash ? { el: to.hash, top: 120 } : { top: 0 }),
   });
   routerReference.current = router;
   installAccessGuards(router, access);
+  // A question about one page must not stay open over the next one.
+  router.afterEach((_to, _from, failure) => { if (!failure) useConfirm().answer(false); });
   return router;
 }
 

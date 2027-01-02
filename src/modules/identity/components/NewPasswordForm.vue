@@ -4,7 +4,7 @@ import { reactive, ref } from "vue";
 import { useI18n } from "@/i18n/i18n";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiField from "@/shared/components/ui/UiField.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import UiPasswordInput from "@/shared/components/ui/UiPasswordInput.vue";
 
 /** New password plus confirmation, used by the activation and reset links. */
 const props = defineProps<{
@@ -65,13 +65,12 @@ async function submit(): Promise<void> {
       :error="errors.password"
       required
     >
-      <UiInput
+      <UiPasswordInput
         :id="`${idPrefix}-password`"
         v-model="password"
         name="new_password"
-        type="password"
         autocomplete="new-password"
-        :aria-invalid="Boolean(errors.password)"
+        :invalid="Boolean(errors.password)"
       />
     </UiField>
     <UiField
@@ -80,13 +79,12 @@ async function submit(): Promise<void> {
       :error="errors.confirmation"
       required
     >
-      <UiInput
+      <UiPasswordInput
         :id="`${idPrefix}-confirmation`"
         v-model="confirmation"
         name="confirm_password"
-        type="password"
         autocomplete="new-password"
-        :aria-invalid="Boolean(errors.confirmation)"
+        :invalid="Boolean(errors.confirmation)"
       />
     </UiField>
     <UiButton

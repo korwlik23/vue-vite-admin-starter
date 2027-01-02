@@ -10,7 +10,7 @@ import type { APIClient } from "@/shared/api/client";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import {
-  UiButton, UiEmptyState, UiInput, UiPage, UiPageHeader, UiSegmented, UiSelect, UiSheet,
+  UiButton, UiEmptyState, UiField, UiPage, UiPageHeader, UiSearchInput, UiSegmented, UiSelect, UiSheet,
 } from "@/shared/components/ui";
 import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
 import { useCompactLayout } from "@/shared/composables/useCompactLayout";
@@ -62,13 +62,11 @@ function closeSheet(): void {
       :aria-label="t('users.filter.label')"
       @submit.prevent="directory.load"
     >
-      <UiInput
+      <UiSearchInput
         v-model="filter.email"
-        class="users-search__field"
         name="email"
-        type="search"
+        :label="t('users.filter.email')"
         autocomplete="off"
-        :aria-label="t('users.filter.email')"
         :placeholder="t('users.filter.email')"
       />
       <UiSegmented
@@ -85,16 +83,19 @@ function closeSheet(): void {
       :aria-label="t('users.filter.label')"
       @submit.prevent="directory.load"
     >
-      <label class="field">
-        {{ t("users.filter.email") }}
-        <UiInput
+      <UiField
+        id="users-filter-email"
+        :label="t('users.filter.email')"
+      >
+        <UiSearchInput
+          id="users-filter-email"
           v-model="filter.email"
           name="email"
-          type="search"
+          :label="t('users.filter.email')"
           autocomplete="off"
           placeholder="name@example.com"
         />
-      </label>
+      </UiField>
       <label class="field">
         {{ t("users.filter.status") }}
         <UiSelect
@@ -186,5 +187,5 @@ function closeSheet(): void {
 
 /* iOS search field: filled grey pill, no outline until focused. */
 .users-search { display: grid; gap: var(--space-3); }
-.users-search__field { min-height: 2.25rem; border-color: transparent; border-radius: var(--radius-md); background: var(--color-surface-strong); }
+.users-search :deep(.ui-input) { min-height: 2.25rem; border-color: transparent; border-radius: var(--radius-md); background: var(--color-surface-strong); }
 </style>

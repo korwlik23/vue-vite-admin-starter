@@ -13,7 +13,7 @@ test("renders the login screen through the running SPA", async ({ page }) => {
     page.getByRole("heading", { name: "Sign in" }),
   ).toBeVisible();
   await expect(page.getByLabel("Email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel(/^Password/)).toBeVisible();
 });
 
 test("shows client-side validation for an empty login submission", async ({ page }) => {

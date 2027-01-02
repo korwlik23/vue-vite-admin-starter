@@ -6,6 +6,7 @@ import RedirectsView from "@/modules/discoverability/views/RedirectsView.vue";
 import type { ContentAudit } from "@/modules/discoverability/api/audits.client";
 import type { Redirect } from "@/modules/discoverability/api/redirects.client";
 import type { SEODefaults } from "@/modules/discoverability/api/settings.client";
+import { answerConfirm } from "../../fixtures/confirm";
 
 const redirect: Redirect = {
   id: "redirect-1",
@@ -60,16 +61,15 @@ describe("D4 Discoverability", () => {
   it("updates redirects with optimistic version and safe confirmation", async () => {
     const update = vi.fn().mockResolvedValue({ ...redirect, version: 3 });
     const remove = vi.fn().mockResolvedValue(undefined);
-    const confirmation = vi.spyOn(globalThis, "confirm").mockReturnValue(true);
     const wrapper = mount(RedirectsView, { props: { redirects: [redirect], update, remove, create: vi.fn() } });
 
     await wrapper.get('button[aria-label="Edit redirect /old"]').trigger("click");
     await wrapper.get("li form").trigger("submit");
     await flushPromises();
     await wrapper.get('button[aria-label="Delete redirect /old"]').trigger("click");
+    await answerConfirm(true);
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ expected_version: 2 }));
     expect(remove).toHaveBeenCalledWith({ id: redirect.id, expected_version: 2 });
-    confirmation.mockRestore();
   });
 
   it("shows audit status and keeps server detail bounded", async () => {

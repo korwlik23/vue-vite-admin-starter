@@ -9,7 +9,7 @@ import type { APIClient } from "@/shared/api/client";
 import LoadingState from "@/shared/components/feedback/LoadingState.vue";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import {
-  UiBadge, UiButton, UiCard, UiEmptyState, UiField, UiInput, UiPage, UiPageHeader, UiSelect,
+  UiBadge, UiButton, UiCard, UiEmptyState, UiField, UiInput, UiPage, UiPageHeader, UiSearchInput, UiSelect,
 } from "@/shared/components/ui";
 
 /** Edit one language × section of the translation catalog, with version-checked saves. */
@@ -113,10 +113,10 @@ const keyCount = computed(() => Object.keys(state.entries.value).length);
           class="key-filter"
           :label="t('catalog.field.filter')"
         >
-          <UiInput
+          <UiSearchInput
             id="catalog-filter"
             v-model="state.keyFilter.value"
-            type="search"
+            :label="t('catalog.field.filter')"
             autocomplete="off"
             placeholder="actions"
           />

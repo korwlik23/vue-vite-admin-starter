@@ -168,6 +168,6 @@ function update(field: keyof ContentIdentityState, value: string): void {
   margin-bottom: var(--space-3);
   padding: 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: 600;
 }
 </style>

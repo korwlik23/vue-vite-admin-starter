@@ -13,7 +13,8 @@ import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
 import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** Saved snapshots of one translation, newest first, with rollback. */
 const props = withDefaults(defineProps<{
@@ -53,7 +54,12 @@ function summaryOf(revision: PublishingRevision): string {
 }
 
 async function runRollback(revision: PublishingRevision): Promise<void> {
-  if (!confirmAction(t("publishing.history.confirm", { summary: summaryOf(revision) }))) return;
+  if (!(await askConfirm({
+    title: t("publishing.history.confirm", { summary: summaryOf(revision) }),
+    description: t("publishing.history.confirm_text", { summary: summaryOf(revision) }),
+    confirmLabel: t("publishing.history.rollback"),
+    destructive: true,
+  }))) return;
   const done = await mutation.run(revision.id, () => props.rollback(revision), t("publishing.history.rolled_back"));
   if (done !== undefined) props.retry?.();
 }

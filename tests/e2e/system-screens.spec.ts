@@ -13,8 +13,8 @@ const screens = [
   { path: "/import-export", en: "Import and export", th: "นำเข้าและส่งออก", sample: undefined },
   { path: "/analytics", en: "Statistics", th: "สถิติการเข้าชม", sample: "6,120" },
   { path: "/webhooks", en: "Webhooks", th: "Webhooks", sample: "https://hooks.baan.example/content" },
-  // The showcase renders one example field error on purpose.
-  { path: "/ui-components", en: "UI components", th: "คอมโพเนนต์ UI", sample: undefined, alerts: 2 },
+  // The showcase shows one example alert, and field errors on every kind of input.
+  { path: "/ui-components", en: "UI components", th: "คอมโพเนนต์ UI", sample: undefined, alerts: 9 },
 ] as const;
 
 for (const locale of ["en", "th"] as const) {
@@ -47,6 +47,27 @@ test("the default language offers no way to turn it off", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Turn off English", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Turn off ไทย" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Show English (UK) in the language switcher" })).toHaveCount(0);
+});
+
+test("turning a language off asks first, and Cancel changes nothing", async ({ page }) => {
+  await installSystemAPI(page);
+  const writes: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET") writes.push(request.url()); });
+  await page.goto("/localization/locales", { waitUntil: "networkidle" });
+  const turnOff = page.getByRole("button", { name: "Turn off ไทย" });
+
+  await turnOff.click();
+  const dialog = page.getByRole("alertdialog", { name: "Turn off ไทย?" });
+  await expect(dialog).toContainText("It disappears from the site and the language switcher.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(turnOff).toBeFocused();
+  expect(writes).toEqual([]);
+
+  await turnOff.click();
+  await dialog.getByRole("button", { name: "Turn off" }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => writes.length).toBe(1);
 });
 
 test("the audit log never shows an email even if the API sends one", async ({ page }) => {

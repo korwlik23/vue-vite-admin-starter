@@ -18,7 +18,8 @@ import { safeError } from "@/shared/api/errors";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import { UiBadge, UiButton, UiCard, UiEmptyState, UiPage, UiPageHeader } from "@/shared/components/ui";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** The signed-in user's own API keys: create (token shown once), list and revoke. */
 const props = defineProps<{ client: APIClient }>();
@@ -56,7 +57,13 @@ async function create(request: APIKeyCreateRequest): Promise<void> {
 }
 
 async function revoke(key: APIKey): Promise<void> {
-  if (!confirmAction(t("api_keys.revoke_confirm", { name: key.name }))) return;
+  if (!(await askConfirm({
+    title: t("api_keys.revoke_confirm", { name: key.name }),
+    description: t("api_keys.revoke_confirm_text", { name: key.name }),
+    confirmLabel: t("api_keys.revoke"),
+    cancelLabel: t("ui.go_back"),
+    destructive: true,
+  }))) return;
   const revoked = await mutation.run(key.id, () => revokeAPIKey(props.client, key.id), t("api_keys.revoked", { name: key.name }));
   if (!revoked) return;
   keys.value = keys.value.map((item) => (item.id === revoked.id ? revoked : item));

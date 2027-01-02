@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/i18n";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiField from "@/shared/components/ui/UiField.vue";
 import UiInput from "@/shared/components/ui/UiInput.vue";
+import UiPasswordInput from "@/shared/components/ui/UiPasswordInput.vue";
 
 const props = defineProps<{
   onSubmit: (credentials: {
@@ -84,7 +85,7 @@ function clearErrors(): void {
         type="email"
         autocomplete="username"
         autofocus
-        :aria-invalid="Boolean(errors.email)"
+        :invalid="Boolean(errors.email)"
         :aria-describedby="errors.email ? 'login-email-error' : undefined"
       />
     </UiField>
@@ -95,13 +96,12 @@ function clearErrors(): void {
       :error="errors.password"
       required
     >
-      <UiInput
+      <UiPasswordInput
         id="login-password"
         v-model="password"
         name="password"
-        type="password"
         autocomplete="current-password"
-        :aria-invalid="Boolean(errors.password)"
+        :invalid="Boolean(errors.password)"
         :aria-describedby="errors.password ? 'login-password-error' : undefined"
       />
     </UiField>

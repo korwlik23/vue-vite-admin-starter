@@ -27,6 +27,8 @@
   "links.submit": "Link",
   "links.linked": "Provider linked.",
   "links.unlinked": "Provider unlinked. Open sessions stay signed in.",
-  "links.confirm_link": "Let this {provider} identity sign in as {email}?",
-  "links.confirm_unlink": "Stop {provider} from signing in as {email}?"
+  "links.confirm_link": "Link this {provider} identity?",
+  "links.confirm_link_text": "Whoever holds it can sign in as {email}.",
+  "links.confirm_unlink": "Unlink {provider}?",
+  "links.confirm_unlink_text": "It can no longer be used to sign in as {email}."
 }

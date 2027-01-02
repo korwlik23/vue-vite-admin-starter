@@ -124,7 +124,7 @@ const robotsOptions = ["index,follow", "noindex,follow", "index,nofollow", "noin
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .metadata__body {

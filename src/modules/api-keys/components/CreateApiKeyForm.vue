@@ -104,11 +104,28 @@ function submit(): void {
 <style scoped>
 .key-form {
   display: grid;
+  max-width: var(--content-reading);
+  justify-items: start;
   gap: var(--space-4);
+}
+.key-form > * {
+  width: 100%;
+}
+.key-form > :last-child {
+  width: auto;
+}
+.key-scopes legend {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.key-scopes p {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--space-1);
 }
 .key-scopes {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0 var(--space-4);
   border: 0;
   padding: 0;
   margin: 0;

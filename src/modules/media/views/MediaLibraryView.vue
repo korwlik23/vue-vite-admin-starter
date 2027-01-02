@@ -10,7 +10,8 @@ import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** Uploaded images and PDFs for use in content. New uploads appear at the top straight away. */
 const props = withDefaults(defineProps<{
@@ -48,7 +49,12 @@ async function uploadFile(file: MediaUploadFile): Promise<Asset> {
 }
 
 async function removeAsset(asset: Asset): Promise<void> {
-  if (!confirmAction(t("media.confirm_delete", { name: asset.original_name }))) return;
+  if (!(await askConfirm({
+    title: t("media.confirm_delete", { name: asset.original_name }),
+    description: t("media.confirm_delete_text", { name: asset.original_name }),
+    confirmLabel: t("common.actions.delete"),
+    destructive: true,
+  }))) return;
   const done = await mutation.run(asset.id, async () => { await props.remove(asset); return true; }, t("media.deleted", { name: asset.original_name }));
   if (done !== undefined) localAssets.value = localAssets.value.filter((item) => item.id !== asset.id);
 }

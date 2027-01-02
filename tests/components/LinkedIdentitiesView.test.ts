@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import LinkedIdentitiesView from "@/modules/oidc/views/LinkedIdentitiesView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 const at = "2026-12-01T00:00:00Z";
 const user = {
@@ -32,14 +33,15 @@ async function open(manage: boolean) {
 
 describe("linked identities", () => {
   it("links and unlinks after asking", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const { request, wrapper } = await open(true);
     await wrapper.get("#link-subject").setValue(" 222 ");
     await wrapper.get("form").trigger("submit");
+    await answerConfirm(true);
     await flushPromises();
     expect(request).toHaveBeenCalledWith("/users/u1/oidc-identities", { method: "POST", body: JSON.stringify({ provider: "google", subject: "222" }) });
     expect(wrapper.findAll("li")).toHaveLength(2);
     await wrapper.get('button[aria-label="Unlink Google"]').trigger("click");
+    await answerConfirm(true);
     await flushPromises();
     expect(request).toHaveBeenCalledWith("/users/u1/oidc-identities/i1", { method: "DELETE" });
     expect(wrapper.text()).not.toContain("111");

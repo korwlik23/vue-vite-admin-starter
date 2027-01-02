@@ -13,7 +13,8 @@ import UiCard from "@/shared/components/ui/UiCard.vue";
 import type { LocaleOption } from "@/shared/components/ui/UiLocaleSelect.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** Edit one menu and its items. Saves carry the loaded version, so a parallel edit is refused instead of overwritten. */
 const props = withDefaults(defineProps<{
@@ -98,7 +99,13 @@ async function saveMenu(): Promise<void> {
 
 async function removeMenu(): Promise<void> {
   const { menu, remove } = props;
-  if (!menu || !remove || !confirmAction(t("menus.editor.confirm_delete", { name: menu.name }))) return;
+  if (!menu || !remove) return;
+  if (!(await askConfirm({
+    title: t("menus.editor.confirm_delete", { name: menu.name }),
+    description: t("menus.editor.confirm_delete_text", { name: menu.name }),
+    confirmLabel: t("menus.editor.delete"),
+    destructive: true,
+  }))) return;
   const done = await mutation.run("delete", async () => {
     await remove({ id: menu.id, expected_version: menu.version });
     return true;

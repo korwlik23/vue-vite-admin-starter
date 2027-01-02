@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import RoleAdministrationView from "@/modules/authorization/views/RoleAdministrationView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -104,7 +105,6 @@ describe("role administration view", () => {
 
   it("renames, assigns, and revokes through the selected role contract", async () => {
     const client = roleClient();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const wrapper = mount(RoleAdministrationView, { props: { client } });
     await flushPromises();
 
@@ -122,8 +122,8 @@ describe("role administration view", () => {
     const revoke = wrapper.findAll("button").find((button) => button.text() === "Remove");
     expect(revoke).toBeDefined();
     await revoke!.trigger("click");
+    await answerConfirm(true);
     await flushPromises();
-    expect(confirm).toHaveBeenCalled();
     expect(wrapper.text()).toContain("Role removed");
   });
 });

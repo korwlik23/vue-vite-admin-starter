@@ -23,8 +23,10 @@
   "enable": "เปิดใช้งาน",
   "disable_of": "ระงับ {email}",
   "enable_of": "เปิดใช้งาน {email}",
-  "confirm.disable": "ระงับ {email} ในบัญชีนี้ใช่ไหม ผู้ใช้จะเข้าบัญชีนี้ไม่ได้ทันที",
-  "confirm.enable": "ให้ {email} กลับมาเข้าบัญชีนี้ได้อีกครั้งใช่ไหม",
+  "confirm.disable": "ระงับ {email} ในบัญชีนี้ใช่ไหม",
+  "confirm.disable_text": "ผู้ใช้จะเข้าบัญชีนี้ไม่ได้ทันที",
+  "confirm.enable": "เปิดใช้งาน {email} ในบัญชีนี้ใช่ไหม",
+  "confirm.enable_text": "ผู้ใช้จะเข้าบัญชีนี้ได้อีกครั้ง",
   "notice.disabled": "{email} เข้าบัญชีนี้ไม่ได้แล้ว",
   "notice.enabled": "{email} เข้าบัญชีนี้ได้อีกครั้งแล้ว"
 }

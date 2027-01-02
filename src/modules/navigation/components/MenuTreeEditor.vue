@@ -146,7 +146,7 @@ function fieldID(name: string, item: MenuItemInput, index: number): string {
 .menu-item__title {
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .menu-item__actions {

@@ -22,7 +22,8 @@ import { safeError } from "@/shared/api/errors";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import { UiCard, UiEmptyState, UiPage, UiPageHeader } from "@/shared/components/ui";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 import { hasPermission } from "@/shared/permissions/permissions";
 
 /** Webhooks of the whole system; people without the manage permission see them read-only. */
@@ -80,7 +81,12 @@ async function update(webhook: Webhook, values: WebhookValues): Promise<void> {
 }
 
 async function rotate(webhook: Webhook): Promise<void> {
-  if (!confirmAction(t("webhooks.rotate_confirm", { url: webhook.url }))) return;
+  if (!(await askConfirm({
+    title: t("webhooks.rotate_confirm", { url: webhook.url }),
+    description: t("webhooks.rotate_confirm_text", { url: webhook.url }),
+    confirmLabel: t("webhooks.rotate"),
+    destructive: true,
+  }))) return;
   const rotated = await mutation.run(webhook.id, () => rotateWebhookSecret(props.client, webhook.id), t("webhooks.rotated"));
   if (!rotated) return;
   replace(rotated.webhook);
@@ -95,7 +101,12 @@ async function test(webhook: Webhook): Promise<void> {
 }
 
 async function remove(webhook: Webhook): Promise<void> {
-  if (!confirmAction(t("webhooks.delete_confirm", { url: webhook.url }))) return;
+  if (!(await askConfirm({
+    title: t("webhooks.delete_confirm", { url: webhook.url }),
+    description: t("webhooks.delete_confirm_text", { url: webhook.url }),
+    confirmLabel: t("webhooks.delete"),
+    destructive: true,
+  }))) return;
   const removed = await mutation.run(webhook.id, () => deleteWebhook(props.client, webhook.id), t("webhooks.deleted"));
   if (!removed) return;
   webhooks.value = webhooks.value.filter((item) => item.id !== webhook.id);

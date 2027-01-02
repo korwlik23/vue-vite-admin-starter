@@ -41,6 +41,7 @@
   "redirects.saved": "Redirect {path} saved.",
   "redirects.deleted": "Redirect {path} deleted.",
   "redirects.confirm_delete": "Delete the redirect from {path}?",
+  "redirects.confirm_delete_text": "Visitors to the old address are no longer sent on.",
   "redirects.edit_of": "Edit redirect {path}",
   "redirects.delete_of": "Delete redirect {path}",
   "redirects.source": "From",

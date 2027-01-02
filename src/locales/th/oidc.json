@@ -27,6 +27,8 @@
   "links.submit": "เชื่อม",
   "links.linked": "เชื่อมผู้ให้บริการแล้ว",
   "links.unlinked": "ยกเลิกการเชื่อมแล้ว เซสชันที่เปิดอยู่ยังใช้งานได้",
-  "links.confirm_link": "ให้ตัวตน {provider} นี้เข้าสู่ระบบเป็น {email} ใช่ไหม",
-  "links.confirm_unlink": "ไม่ให้ {provider} เข้าสู่ระบบเป็น {email} อีก ใช่ไหม"
+  "links.confirm_link": "เชื่อมตัวตน {provider} นี้ใช่ไหม",
+  "links.confirm_link_text": "คนที่ถือตัวตนนี้จะเข้าสู่ระบบเป็น {email} ได้",
+  "links.confirm_unlink": "เลิกเชื่อม {provider} ใช่ไหม",
+  "links.confirm_unlink_text": "จะใช้เข้าสู่ระบบเป็น {email} ไม่ได้อีก"
 }

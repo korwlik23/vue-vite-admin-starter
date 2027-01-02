@@ -14,7 +14,8 @@ import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
 import UiTableFrame from "@/shared/components/ui/UiTableFrame.vue";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** Publish and unpublish times, queued ahead. Each request carries an idempotency key so a retry cannot double-book. */
 const props = withDefaults(defineProps<{
@@ -45,10 +46,6 @@ const titles = computed(() => new Map(props.content.map((item) => [item.translat
 const schedulable = computed(() => props.content.filter((item) => item.translation_status === "scheduled"));
 let pendingKey = "";
 
-function versionOf(translationID: string): number {
-  return props.content.find((item) => item.translation_id === translationID)?.translation_version ?? 1;
-}
-
 async function create(): Promise<void> {
   if (!form.translation_id.trim() || !form.publish_at) {
     mutation.error.value = t("publishing.schedules.required");
@@ -59,7 +56,7 @@ async function create(): Promise<void> {
   const input: ScheduleRequest = {
     translation_id: form.translation_id.trim(),
     publish_at: new Date(form.publish_at).toISOString(),
-    expected_version: versionOf(form.translation_id),
+    expected_version: props.content.find((item) => item.translation_id === form.translation_id)?.translation_version ?? 1,
     idempotency_key: pendingKey,
     ...(form.unpublish_at ? { unpublish_at: new Date(form.unpublish_at).toISOString() } : {}),
   };
@@ -72,7 +69,11 @@ async function create(): Promise<void> {
 
 async function cancel(schedule: PublishingSchedule): Promise<void> {
   const question = schedule.phase === "unpublish" ? "publishing.schedules.confirm_cancel_takedown" : "publishing.schedules.confirm_cancel";
-  if (!confirmAction(t(question))) return;
+  const accepted = await askConfirm({
+    title: t(question), description: t(`${question}_text`), destructive: true,
+    confirmLabel: t(`${question}_action`), cancelLabel: t("ui.go_back"),
+  });
+  if (!accepted) return;
   const done = await mutation.run(schedule.id, async () => { await props.cancelSchedule(schedule.id); return true; }, t("publishing.schedules.canceled"));
   if (done !== undefined) props.retry?.();
 }

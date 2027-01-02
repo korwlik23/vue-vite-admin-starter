@@ -6,7 +6,8 @@ import {
 } from "@/modules/localization/api/locales.client";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 export interface NewLocale { code: string; name: string; direction: "ltr" | "rtl" }
 
@@ -51,7 +52,12 @@ export function useLocaleRegistry(client: APIClient) {
 
   async function setEnabled(locale: Locale, enabled: boolean): Promise<void> {
     if (locale.default && !enabled) return;
-    if (!enabled && !confirmAction(t("locales.confirm.disable", { name: locale.name }))) return;
+    if (!enabled && !(await askConfirm({
+      title: t("locales.confirm.disable", { name: locale.name }),
+      description: t("locales.confirm.disable_text", { name: locale.name }),
+      confirmLabel: t("locales.action.disable"),
+      destructive: true,
+    }))) return;
     // Turning a language off also takes it out of the switcher; the API refuses the other combination.
     await writeStatus(locale, enabled, enabled ? locale.selectable : false,
       t(enabled ? "locales.done.enabled" : "locales.done.disabled", { name: locale.name }));
@@ -80,7 +86,11 @@ export function useLocaleRegistry(client: APIClient) {
 
   async function makeDefault(locale: Locale): Promise<void> {
     if (locale.default || !locale.enabled) return;
-    if (!confirmAction(t("locales.confirm.default", { name: locale.name }))) return;
+    if (!(await askConfirm({
+      title: t("locales.confirm.default", { name: locale.name }),
+      description: t("locales.confirm.default_text", { name: locale.name }),
+      confirmLabel: t("locales.action.default"),
+    }))) return;
     const result = await mutation.run(
       locale.id,
       () => setDefaultLocale(client, locale.id, locale.version ?? 1),

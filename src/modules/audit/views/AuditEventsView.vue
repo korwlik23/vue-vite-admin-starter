@@ -4,7 +4,7 @@ import AuditEventsTable from "@/modules/audit/components/AuditEventsTable.vue";
 import { useAuditLog } from "@/modules/audit/composables/useAuditLog";
 import type { APIClient } from "@/shared/api/client";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
-import { UiAlert, UiButton, UiEmptyState, UiField, UiInput, UiPage, UiPageHeader } from "@/shared/components/ui";
+import { UiAlert, UiButton, UiEmptyState, UiField, UiPage, UiPageHeader, UiSearchInput } from "@/shared/components/ui";
 
 /** Append-only security history, filtered by action or user, paged with the API's cursor. */
 const props = defineProps<{ client: APIClient }>();
@@ -29,11 +29,11 @@ const { events, filter, nextCursor, loading, loadingMore, error, moreError } = l
         id="audit-action"
         :label="t('audit.field.action')"
       >
-        <UiInput
+        <UiSearchInput
           id="audit-action"
           v-model="filter.action"
           class="mono"
-          type="search"
+          :label="t('audit.field.action')"
           autocomplete="off"
           placeholder="authorization.role.updated"
         />
@@ -42,11 +42,11 @@ const { events, filter, nextCursor, loading, loadingMore, error, moreError } = l
         id="audit-actor"
         :label="t('audit.field.actor')"
       >
-        <UiInput
+        <UiSearchInput
           id="audit-actor"
           v-model="filter.actorID"
           class="mono"
-          type="search"
+          :label="t('audit.field.actor')"
           autocomplete="off"
         />
       </UiField>

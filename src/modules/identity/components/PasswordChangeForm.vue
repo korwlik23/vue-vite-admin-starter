@@ -7,7 +7,7 @@ import type { APIClient } from "@/shared/api/client";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 import UiField from "@/shared/components/ui/UiField.vue";
-import UiInput from "@/shared/components/ui/UiInput.vue";
+import UiPasswordInput from "@/shared/components/ui/UiPasswordInput.vue";
 import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** Changes the signed-in person's password. The fields are cleared after every attempt that reaches the API. */
@@ -56,10 +56,9 @@ async function submit(): Promise<void> {
       :label="t('profile.password.current')"
       required
     >
-      <UiInput
+      <UiPasswordInput
         id="current-password"
         v-model="current"
-        type="password"
         autocomplete="current-password"
         required
       />
@@ -71,10 +70,9 @@ async function submit(): Promise<void> {
         :hint="t('profile.password.new_hint')"
         required
       >
-        <UiInput
+        <UiPasswordInput
           id="new-password"
           v-model="next"
-          type="password"
           autocomplete="new-password"
           required
         />
@@ -84,10 +82,9 @@ async function submit(): Promise<void> {
         :label="t('profile.password.confirm')"
         required
       >
-        <UiInput
+        <UiPasswordInput
           id="repeat-password"
           v-model="repeat"
-          type="password"
           autocomplete="new-password"
           required
         />

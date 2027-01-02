@@ -5,6 +5,7 @@ import MembershipsView from "@/modules/accounts/views/MembershipsView.vue";
 import RoleAdministrationView from "@/modules/authorization/views/RoleAdministrationView.vue";
 import { updateMyProfile } from "@/modules/identity/api/profile.client";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 const at = "2026-08-01T00:00:00Z";
 const role = { id: "role-1", owner_type: "account", account_id: "account-1", name: "Editors", version: 2, created_at: at, updated_at: at };
@@ -30,7 +31,6 @@ describe("people screens", () => {
       }
       return Response.json({ message: `unexpected ${path}` }, { status: 500 });
     });
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const wrapper = mount(RoleAdministrationView, { props: { client: { request } as unknown as APIClient, accountID: () => "account-1" } });
     await flushPromises();
 
@@ -39,6 +39,7 @@ describe("people screens", () => {
     await wrapper.get('form[aria-label="Assign role"]').trigger("submit");
     await flushPromises();
     await wrapper.get('button[aria-label="Remove role from user-2"]').trigger("click");
+    await answerConfirm(true);
     await flushPromises();
 
     const revoke = request.mock.calls.find(([path]) => path === "/authorization/assignments/assignment-9");

@@ -23,8 +23,10 @@
   "enable": "Enable",
   "disable_of": "Disable {email}",
   "enable_of": "Enable {email}",
-  "confirm.disable": "Disable {email} in this account? They lose access to it straight away.",
-  "confirm.enable": "Give {email} access to this account again?",
+  "confirm.disable": "Disable {email} in this account?",
+  "confirm.disable_text": "They lose access to it straight away.",
+  "confirm.enable": "Enable {email} in this account?",
+  "confirm.enable_text": "They can open this account again.",
   "notice.disabled": "{email} no longer has access to this account.",
   "notice.enabled": "{email} has access to this account again."
 }

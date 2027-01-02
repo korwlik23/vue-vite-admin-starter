@@ -13,7 +13,8 @@ import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import { UiButton, UiCard, UiEmptyState, UiPage, UiPageHeader } from "@/shared/components/ui";
 import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 import { hasPermission } from "@/shared/permissions/permissions";
 
 /** Which provider identities may sign in as one user. */
@@ -56,7 +57,11 @@ const providerName = (id: string) => providers.value.find((item) => item.id === 
 
 async function link(request: OIDCLinkRequest): Promise<void> {
   const name = providerName(request.provider);
-  if (!confirmAction(t("oidc.links.confirm_link", { provider: name, email: email.value }))) return;
+  if (!(await askConfirm({
+    title: t("oidc.links.confirm_link", { provider: name, email: email.value }),
+    description: t("oidc.links.confirm_link_text", { provider: name, email: email.value }),
+    confirmLabel: t("oidc.links.submit"),
+  }))) return;
   const linked = await mutation.run("new", () => linkIdentity(props.client, props.userID, request), t("oidc.links.linked"));
   if (!linked) return;
   identities.value = [...identities.value, linked];
@@ -64,7 +69,12 @@ async function link(request: OIDCLinkRequest): Promise<void> {
 }
 
 async function unlink(identity: OIDCIdentity): Promise<void> {
-  if (!confirmAction(t("oidc.links.confirm_unlink", { provider: providerName(identity.provider), email: email.value }))) return;
+  if (!(await askConfirm({
+    title: t("oidc.links.confirm_unlink", { provider: providerName(identity.provider), email: email.value }),
+    description: t("oidc.links.confirm_unlink_text", { provider: providerName(identity.provider), email: email.value }),
+    confirmLabel: t("oidc.links.unlink"),
+    destructive: true,
+  }))) return;
   const done = await mutation.run(identity.id, async () => {
     await unlinkIdentity(props.client, props.userID, identity.id);
     return true;

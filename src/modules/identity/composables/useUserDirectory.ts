@@ -11,7 +11,8 @@ import {
 } from "@/modules/identity/api/admin-users.client";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** The users list, its filter, the user picked for the side panel, and enabling or disabling them. */
 export function useUserDirectory(client: APIClient) {
@@ -58,7 +59,13 @@ export function useUserDirectory(client: APIClient) {
     const user = selected.value?.user;
     if (!user) return;
     const next = user.status === "active" ? "disabled" : "active";
-    if (!confirmAction(t(`users.confirm.${next === "active" ? "enable" : "disable"}`, { email: user.email }))) return;
+    const verb = next === "active" ? "enable" : "disable";
+    if (!(await askConfirm({
+      title: t(`users.confirm.${verb}`, { email: user.email }),
+      description: t(`users.confirm.${verb}_text`, { email: user.email }),
+      confirmLabel: t(`users.detail.${verb}`),
+      destructive: verb === "disable",
+    }))) return;
     const updated = await mutation.run(
       user.id,
       () => updateAdminUserStatus(client, user.id, next, user.authorization_version),

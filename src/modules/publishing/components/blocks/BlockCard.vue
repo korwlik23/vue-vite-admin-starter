@@ -138,6 +138,6 @@ function errorFor(field: string): string | undefined {
   color: var(--color-text-muted);
   background: var(--color-surface-strong);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 </style>

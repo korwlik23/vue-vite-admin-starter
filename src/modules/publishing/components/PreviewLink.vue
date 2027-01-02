@@ -23,5 +23,5 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.preview-link { color: var(--color-action); font-weight: 700; text-decoration: underline; }
+.preview-link { color: var(--color-action); font-weight: 600; text-decoration: underline; }
 </style>

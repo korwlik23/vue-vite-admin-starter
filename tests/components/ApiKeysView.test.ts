@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { grantableScopes } from "@/modules/api-keys/api/api-keys.client";
 import ApiKeysView from "@/modules/api-keys/views/ApiKeysView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 type Handler = (path: string, init?: RequestInit) => Response | undefined;
 
@@ -59,7 +60,6 @@ describe("API keys", () => {
   });
 
   it("revokes after confirmation and marks the key revoked", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const { client } = clientWith((path, init) => {
       if (path === "/api-keys" && !init?.method) return Response.json({ items: [existing] });
       if (path === "/authorization/effective-permissions") return Response.json(permissions);
@@ -70,6 +70,7 @@ describe("API keys", () => {
     await flushPromises();
 
     await wrapper.get('button[aria-label="Revoke CI deploy"]').trigger("click");
+    await answerConfirm(true);
     await flushPromises();
 
     expect(wrapper.text()).toContain("Revoked");

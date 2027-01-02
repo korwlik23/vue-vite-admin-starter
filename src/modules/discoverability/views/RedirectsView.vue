@@ -13,7 +13,8 @@ import UiEmptyState from "@/shared/components/ui/UiEmptyState.vue";
 import type { LocaleOption } from "@/shared/components/ui/UiLocaleSelect.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** Old URL → new URL rules. Each save carries the rule's version; the server rejects loops and clashes. */
 const props = withDefaults(defineProps<{
@@ -67,7 +68,12 @@ async function saveRedirect(redirect: Redirect, input: RedirectDraft = draftOf(r
 }
 
 async function deleteRedirect(redirect: Redirect): Promise<void> {
-  if (!confirmAction(t("seo.redirects.confirm_delete", { path: redirect.source_path }))) return;
+  if (!(await askConfirm({
+    title: t("seo.redirects.confirm_delete", { path: redirect.source_path }),
+    description: t("seo.redirects.confirm_delete_text", { path: redirect.source_path }),
+    confirmLabel: t("common.actions.delete"),
+    destructive: true,
+  }))) return;
   const done = await mutation.run(redirect.id, async () => {
     await props.remove({ id: redirect.id, expected_version: redirect.version });
     return true;

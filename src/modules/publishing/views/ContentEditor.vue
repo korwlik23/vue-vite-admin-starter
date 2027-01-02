@@ -18,6 +18,7 @@ import UiButtonLink from "@/shared/components/ui/UiButtonLink.vue";
 import UiCard from "@/shared/components/ui/UiCard.vue";
 import UiPage from "@/shared/components/ui/UiPage.vue";
 import UiPageHeader from "@/shared/components/ui/UiPageHeader.vue";
+import { askConfirm } from "@/shared/composables/useConfirm";
 
 /** Create a page or post, or edit one translation of it. Leaving with unsaved changes asks first. */
 const props = withDefaults(defineProps<{
@@ -70,7 +71,12 @@ onMounted(() => globalThis.addEventListener("beforeunload", beforeUnload));
 onBeforeUnmount(() => globalThis.removeEventListener("beforeunload", beforeUnload));
 onBeforeRouteLeave(() => {
   if (!dirty.value || saving.value) return true;
-  return typeof globalThis.confirm !== "function" || globalThis.confirm(t("publishing.editor.discard"));
+  return askConfirm({
+    title: t("publishing.editor.discard"),
+    description: t("publishing.editor.discard_text"),
+    confirmLabel: t("publishing.editor.discard_action"),
+    destructive: true,
+  });
 });
 
 async function save(input: ContentMutation): Promise<void> {

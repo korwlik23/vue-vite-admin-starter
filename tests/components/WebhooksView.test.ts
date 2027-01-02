@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import WebhooksView from "@/modules/webhooks/views/WebhooksView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 const hook = {
   id: "w1", url: "https://hooks.example.com/in", description: "Shop", event_types: ["content.published"], enabled: true,
@@ -85,20 +86,21 @@ describe("webhooks", () => {
   });
 
   it("asks before replacing the secret or deleting", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const { wrapper, writes } = await mountView(manager, (path) =>
       path.endsWith("/secret") ? Response.json({ webhook: { ...hook, version: 4 }, secret }) : new Response(null, { status: 204 }));
     const rotate = wrapper.get('button[aria-label="Replace the secret of https://hooks.example.com/in"]');
     const remove = wrapper.get('button[aria-label="Delete https://hooks.example.com/in"]');
     await rotate.trigger("click");
+    await answerConfirm(false);
     await remove.trigger("click");
-    await flushPromises();
+    await answerConfirm(false);
     expect(writes()).toEqual([]);
-    confirm.mockReturnValue(true);
     await rotate.trigger("click");
+    await answerConfirm(true);
     await flushPromises();
     expect(wrapper.get('[data-testid="webhook-secret"]').text()).toBe(secret);
     await remove.trigger("click");
+    await answerConfirm(true);
     await flushPromises();
     expect(writes().map(({ path, method }) => `${method} ${path}`)).toEqual(["POST /webhooks/w1/secret", "DELETE /webhooks/w1"]);
     expect(wrapper.text()).toContain("No webhooks yet");

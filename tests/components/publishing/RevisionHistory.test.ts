@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import RevisionHistory from "@/modules/publishing/views/RevisionHistory.vue";
 import type { PublishingRevision } from "@/modules/publishing/api/revisions.client";
+import { answerConfirm } from "../../fixtures/confirm";
 
 const revision: PublishingRevision = {
   id: "revision-1",
@@ -20,7 +21,6 @@ config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub };
 
 describe("D3 RevisionHistory", () => {
   it("shows an immutable revision summary and asks the server to rollback", async () => {
-    const confirmation = vi.spyOn(globalThis, "confirm").mockReturnValue(true);
     const rollback = vi.fn().mockResolvedValue({
       revision,
       content: {
@@ -37,9 +37,9 @@ describe("D3 RevisionHistory", () => {
 
     expect(wrapper.text()).toContain("Fix title");
     await wrapper.get('button[aria-label="Rollback revision Fix title"]').trigger("click");
+    await answerConfirm(true);
 
     expect(rollback).toHaveBeenCalledWith(revision);
-    confirmation.mockRestore();
   });
 
   it("offers a preview only when there is a public site", async () => {

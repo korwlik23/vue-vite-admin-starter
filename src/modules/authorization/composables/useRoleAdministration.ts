@@ -15,7 +15,7 @@ import {
 } from "@/modules/authorization/api/roles.client";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
-import { confirmAction } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
 
 export function useRoleAdministration(
   client: APIClient,
@@ -139,7 +139,13 @@ export function useRoleAdministration(
   async function removeAssignment(assignmentID: string): Promise<void> {
     const role = selectedRole.value;
     const user = assignments.value?.items.find((item) => item.assignment_id === assignmentID)?.user_id ?? "";
-    if (!role || !confirmAction(t("roles.confirm.revoke", { user }))) return;
+    if (!role) return;
+    if (!(await askConfirm({
+      title: t("roles.confirm.revoke", { user }),
+      description: t("roles.confirm.revoke_text", { user }),
+      confirmLabel: t("roles.revoke"),
+      destructive: true,
+    }))) return;
     await mutate(async () => {
       const result = await revokeRole(client, assignmentID, { expected_version: role.version });
       setRoleVersion(role.id, result.version);

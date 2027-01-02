@@ -30,8 +30,3 @@ export function useMutationState() {
 
   return { busy, error, notice, run };
 }
-
-/** Browser confirm that stays harmless where no dialog exists (tests, embedded views). */
-export function confirmAction(message: string): boolean {
-  return typeof globalThis.confirm !== "function" || globalThis.confirm(message);
-}

@@ -8,7 +8,8 @@ import { safeError } from "@/shared/api/errors";
 import MutationNotices from "@/shared/components/feedback/MutationNotices.vue";
 import ScreenState from "@/shared/components/feedback/ScreenState.vue";
 import { UiButton, UiCard } from "@/shared/components/ui";
-import { confirmAction, useMutationState } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
+import { useMutationState } from "@/shared/composables/useMutationState";
 
 /** How much content is searchable, for all accounts and languages together. */
 const props = defineProps<{ client: APIClient; canManage: boolean }>();
@@ -34,7 +35,11 @@ async function load(): Promise<void> {
 }
 
 async function rebuild(): Promise<void> {
-  if (!confirmAction(t("search.index.rebuild_confirm"))) return;
+  if (!(await askConfirm({
+    title: t("search.index.rebuild_confirm"),
+    description: t("search.index.rebuild_confirm_text"),
+    confirmLabel: t("search.index.rebuild"),
+  }))) return;
   const started = await mutation.run("rebuild", () => rebuildSearchIndex(props.client), t("search.index.rebuild_started"));
   if (started) status.value = started;
 }

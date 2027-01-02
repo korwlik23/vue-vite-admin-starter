@@ -8,7 +8,7 @@ import {
 import { listLocales, type Locale } from "@/modules/localization/api/locales.client";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
-import { confirmAction } from "@/shared/composables/useMutationState";
+import { askConfirm } from "@/shared/composables/useConfirm";
 
 /** Sections the API ships with. The API has no endpoint that lists them, so these are suggestions only. */
 export const knownCategories = ["auth", "common", "forms", "marketing", "navigation", "validation"];
@@ -43,8 +43,13 @@ export function useCatalogEditor(client: APIClient) {
   function beforeUnload(event: Event): void {
     if (dirty.value) event.preventDefault();
   }
-  function canDiscard(): boolean {
-    return !dirty.value || saving.value || confirmAction(t("catalog.confirm.discard"));
+  async function canDiscard(): Promise<boolean> {
+    return !dirty.value || saving.value || askConfirm({
+      title: t("catalog.confirm.discard"),
+      description: t("catalog.confirm.discard_text"),
+      confirmLabel: t("catalog.confirm.discard_action"),
+      destructive: true,
+    });
   }
 
   async function initialize(): Promise<void> {
@@ -78,7 +83,7 @@ export function useCatalogEditor(client: APIClient) {
   }
 
   async function requestLoad(): Promise<void> {
-    if (!canDiscard()) return;
+    if (!(await canDiscard())) return;
     clearFeedback();
     await loadCatalog({ locale: locale.value, category: category.value.trim() });
   }
@@ -127,7 +132,7 @@ export function useCatalogEditor(client: APIClient) {
 
   async function importFromFile(file: File): Promise<void> {
     const target = opened.value;
-    if (!target || transferring.value || !canDiscard()) return;
+    if (!target || transferring.value || !(await canDiscard())) return;
     transferring.value = "import";
     clearFeedback();
     try {

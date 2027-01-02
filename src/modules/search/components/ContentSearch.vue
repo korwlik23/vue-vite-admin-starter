@@ -6,7 +6,7 @@ import { searchContent, type SearchHit } from "@/modules/search/api/search.clien
 import SearchResults from "@/modules/search/components/SearchResults.vue";
 import type { APIClient } from "@/shared/api/client";
 import { safeError } from "@/shared/api/errors";
-import { UiAlert, UiButton, UiEmptyState, UiField, UiInput, UiSelect } from "@/shared/components/ui";
+import { UiAlert, UiButton, UiEmptyState, UiField, UiSearchInput, UiSelect } from "@/shared/components/ui";
 
 /** Finds pages and posts of one language in any status. */
 const props = defineProps<{ client: APIClient; locales: readonly { code: string; name: string; default: boolean }[] }>();
@@ -60,10 +60,10 @@ function more(): void {
         id="search-text"
         :label="t('search.text')"
       >
-        <UiInput
+        <UiSearchInput
           id="search-text"
           v-model="text"
-          type="search"
+          :label="t('search.text')"
           maxlength="100"
         />
       </UiField>

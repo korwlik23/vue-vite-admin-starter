@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import FeatureFlagsView from "@/modules/feature-flags/views/FeatureFlagsView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 const beta = {
   key: "beta", description: "New checkout", enabled: true, rollout_percentage: 25,
@@ -38,7 +39,7 @@ describe("feature flags", () => {
     expect(wrapper.find('button[aria-label="Edit beta"]').exists()).toBe(false);
   });
 
-  it("creates a flag and refuses an invalid key or percentage", async () => {
+  it("creates a flag, refuses an invalid key, and keeps the percentage within 0–100", async () => {
     const { wrapper, writes } = await mountView(manager, (_path, init) =>
       Response.json({ ...beta, ...(JSON.parse(String(init.body)) as object), version: 1 }, { status: 201 }), []);
     expect(wrapper.text()).toContain("No feature flags yet");
@@ -48,10 +49,13 @@ describe("feature flags", () => {
     expect(submit.attributes("disabled")).toBeDefined();
     await wrapper.get("#flag-new-key").setValue("checkout.new-form");
     await wrapper.get("#flag-new-rollout").setValue("101");
-    expect(submit.attributes("disabled")).toBeDefined();
+    await wrapper.get("#flag-new-rollout").trigger("blur");
+    expect(wrapper.get<HTMLInputElement>("#flag-new-rollout").element.value).toBe("100");
     await wrapper.get("#flag-new-rollout").setValue("");
-    expect(submit.attributes("disabled")).toBeDefined();
+    await wrapper.get("#flag-new-rollout").trigger("blur");
+    expect(wrapper.get<HTMLInputElement>("#flag-new-rollout").element.value).toBe("100");
     await wrapper.get("#flag-new-rollout").setValue("10");
+    await wrapper.get("#flag-new-rollout").trigger("blur");
     await wrapper.get("#flag-new-enabled").setValue(true);
     await form.trigger("submit");
     await flushPromises();
@@ -87,13 +91,12 @@ describe("feature flags", () => {
   });
 
   it("deletes only after confirmation", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const { wrapper, writes } = await mountView(manager, () => new Response(null, { status: 204 }));
     await wrapper.get('button[aria-label="Delete beta"]').trigger("click");
-    await flushPromises();
+    expect(await answerConfirm(false)).toEqual({ title: 'Delete "beta"?', description: "Code that checks it will treat the feature as off." });
     expect(writes()).toEqual([]);
-    confirm.mockReturnValue(true);
     await wrapper.get('button[aria-label="Delete beta"]').trigger("click");
+    await answerConfirm(true);
     await flushPromises();
     expect(writes()).toEqual([{ path: "/feature-flags/beta", method: "DELETE", body: undefined }]);
     expect(wrapper.text()).toContain("No feature flags yet");

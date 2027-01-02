@@ -7,6 +7,7 @@ import LocalesView from "@/modules/localization/views/LocalesView.vue";
 import JobsView from "@/modules/operations/views/JobsView.vue";
 import SettingsView from "@/modules/settings/views/SettingsView.vue";
 import type { APIClient } from "@/shared/api/client";
+import { answerConfirm } from "../fixtures/confirm";
 
 vi.mock("vue-router", () => ({ onBeforeRouteLeave: vi.fn() }));
 
@@ -33,7 +34,6 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("languages", () => {
   it("takes a language out of the switcher when turning it off, as the API requires", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const { client, request } = clientWith((path, init) => {
       if (path === "/locales") return Response.json({ items: [english, thai] });
       if (path === "/locales/l-th/status" && init?.method === "PATCH") {
@@ -46,6 +46,7 @@ describe("languages", () => {
 
     expect(wrapper.find('button[aria-label="Turn off English"]').exists()).toBe(false);
     await buttonNamed(wrapper, "Turn off ไทย").trigger("click");
+    await answerConfirm(true);
     await flushPromises();
 
     const write = request.mock.calls.find(([path]) => path === "/locales/l-th/status");
@@ -54,7 +55,6 @@ describe("languages", () => {
   });
 
   it("reads the registry again after a new default, since both rows get new versions", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     let reads = 0;
     const { client } = clientWith((path, init) => {
       if (path === "/locales") {
@@ -71,6 +71,7 @@ describe("languages", () => {
     const wrapper = mount(LocalesView, { props: { client } });
     await flushPromises();
     await buttonNamed(wrapper, "Make ไทย the default language").trigger("click");
+    await answerConfirm(true);
     await flushPromises();
 
     expect(reads).toBe(2);
