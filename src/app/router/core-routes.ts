@@ -14,7 +14,6 @@ import RoleAdministrationView from "@/modules/authorization/views/RoleAdministra
 import MembershipsView from "@/modules/accounts/views/MembershipsView.vue";
 import AuditEventsView from "@/modules/audit/views/AuditEventsView.vue";
 import ModulesView from "@/modules/operations/views/ModulesView.vue";
-import UIComponentsView from "@/modules/operations/views/UIComponentsView.vue";
 import JobsView from "@/modules/operations/views/JobsView.vue";
 import NotificationsView from "@/modules/notifications/views/NotificationsView.vue";
 import SettingsView from "@/modules/settings/views/SettingsView.vue";
@@ -168,7 +167,7 @@ export function createCoreRoutes(
     children.push({
       path: "ui-components",
       name: "ui-components",
-      component: UIComponentsView,
+      component: () => import("@/modules/operations/views/UIComponentsView.vue"),
       meta: {
         requiresAuthentication: true,
         requiredModule: "operations",

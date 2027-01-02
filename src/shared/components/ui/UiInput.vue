@@ -59,9 +59,11 @@ function inputValue(event: globalThis.Event): string {
   background: var(--color-surface);
   font: inherit;
 }
+.ui-input::placeholder { color: var(--color-text-subtle); opacity: 1; }
+.ui-input:hover:not(:disabled, :focus-visible) { border-color: var(--color-text-subtle); }
 .ui-input:focus-visible { border-color: var(--color-focus); outline: none; box-shadow: var(--focus-ring); }
 .ui-input:disabled { cursor: not-allowed; opacity: 0.6; background: var(--color-surface-subtle); }
-.ui-input--invalid { border-color: var(--color-danger); }
+.ui-input--invalid, .ui-input--invalid:hover:not(:disabled, :focus-visible) { border-color: var(--color-danger); }
 /* iOS zooms into fields with text under 16px. */
 @media (max-width: 63.99rem) { .ui-input { font-size: max(1rem, 16px); } }
 </style>

@@ -48,18 +48,22 @@ onUpdated(labelCells);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-surface);
 }
 .ui-table-frame :deep(table) { width: 100%; border-collapse: collapse; }
 .ui-table-frame :deep(caption) { padding: var(--space-3); color: var(--color-text-muted); text-align: start; }
 .ui-table-frame :deep(th),
-.ui-table-frame :deep(td) { padding: var(--space-3); border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: top; }
-.ui-table-frame :deep(thead th) { color: var(--color-text-muted); font-size: var(--text-xs); text-transform: uppercase; }
+.ui-table-frame :deep(td) { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: middle; }
+.ui-table-frame :deep(thead th) { background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.ui-table-frame :deep(td) { font-variant-numeric: tabular-nums; }
+.ui-table-frame :deep(td[data-stack="actions"]) { text-align: end; white-space: nowrap; }
+.ui-table-frame :deep(tbody tr:hover) { background: var(--color-surface-subtle); }
 /* Row headers label a record, not a column: keep their real casing (keys and codes are case-sensitive). */
 .ui-table-frame :deep(tbody th) { color: var(--color-text); }
 .ui-table-frame :deep(tbody tr:last-child > *) { border-bottom: 0; }
 
 @media (max-width: 63.99rem) {
-  .ui-table-frame { border: 0; }
+  .ui-table-frame { border: 0; box-shadow: none; }
   .ui-table-frame--stack { overflow-x: visible; }
   /* Column headings stay for screen readers; each cell is captioned visually instead. */
   .ui-table-frame--stack :deep(thead) {
@@ -101,6 +105,9 @@ onUpdated(labelCells);
     font-weight: 500;
   }
   .ui-table-frame--stack :deep(tbody tr:not(:has(th[scope="row"])) > td:first-child)::before { display: none; }
+  /* A tick box stays beside the row title. */
+  .ui-table-frame--stack :deep(td[data-stack="check"]) { order: -2; margin-inline-end: calc(var(--space-4) * -1); }
+  .ui-table-frame--stack :deep(tr:has(td[data-stack="check"]) > th[scope="row"]) { flex-basis: calc(100% - 4rem); }
   .ui-table-frame--stack :deep(td[data-label])::before {
     display: block;
     color: var(--color-text-muted);

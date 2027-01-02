@@ -34,14 +34,14 @@ const { t } = useI18n();
   flex: none;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: var(--color-action);
+  background: var(--sidebar-accent);
 }
 
 .shell-brand__mark span {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: var(--radius-pill);
-  background: var(--color-text-inverse);
+  background: var(--color-sidebar);
 }
 
 .shell-brand__text {
@@ -50,11 +50,13 @@ const { t } = useI18n();
 }
 
 .shell-brand__text strong {
-  font-size: var(--text-sm);
+  color: var(--sidebar-text-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .shell-brand__text span {
-  color: var(--color-text-subtle);
+  color: var(--sidebar-text-subtle);
   font-size: var(--text-xs);
 }
 </style>

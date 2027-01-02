@@ -2,6 +2,7 @@
 import { Check } from "@lucide/vue";
 
 import { useI18n } from "@/i18n/i18n";
+import AuthPreview from "@/modules/identity/components/AuthPreview.vue";
 import LocaleSwitcher from "@/shared/components/shell/LocaleSwitcher.vue";
 
 /** Frame for signed-out screens (sign in, second step): form on one side, product on the other. */
@@ -30,6 +31,7 @@ const points = ["aside.point_content", "aside.point_people", "aside.point_langua
       </div>
     </main>
     <aside class="auth-layout__aside">
+      <AuthPreview />
       <div class="auth-layout__aside-inner">
         <p class="auth-layout__aside-title">
           {{ t("auth.aside.title") }}
@@ -117,7 +119,8 @@ const points = ["aside.point_content", "aside.point_people", "aside.point_langua
 
   .auth-layout__aside {
     display: grid;
-    align-content: end;
+    align-content: center;
+    gap: var(--space-10);
     margin: var(--space-3);
     padding: clamp(var(--space-8), 5vw, var(--space-16));
     border-radius: var(--radius-xl);
@@ -132,6 +135,7 @@ const points = ["aside.point_content", "aside.point_people", "aside.point_langua
 }
 
 .auth-layout__aside-title {
+  color: var(--sidebar-text-strong);
   margin: 0;
   font-size: var(--text-2xl);
   font-weight: 600;
@@ -141,7 +145,7 @@ const points = ["aside.point_content", "aside.point_people", "aside.point_langua
 
 .auth-layout__aside-body {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--sidebar-text);
 }
 
 .auth-layout__points {
@@ -150,7 +154,8 @@ const points = ["aside.point_content", "aside.point_people", "aside.point_langua
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
-  font-size: var(--text-sm);
+  color: var(--sidebar-text-strong);
+  font-size: 0.9375rem;
 }
 
 .auth-layout__points li {
@@ -160,6 +165,6 @@ const points = ["aside.point_content", "aside.point_people", "aside.point_langua
 }
 
 .auth-layout__points svg {
-  color: var(--color-action);
+  color: var(--sidebar-accent);
 }
 </style>

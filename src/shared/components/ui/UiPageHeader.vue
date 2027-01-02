@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
 }
 .ui-page-header__copy { display: grid; gap: var(--space-2); }
-.ui-page-header h1 { margin: 0; color: var(--color-text); font-size: var(--text-2xl); line-height: var(--line-tight); }
+.ui-page-header h1 { margin: 0; color: var(--color-text); font-size: var(--text-2xl); letter-spacing: -0.015em; line-height: var(--line-tight); }
 .ui-page-header p { max-width: var(--content-reading); margin: 0; color: var(--color-text-muted); line-height: var(--line-normal); }
 .ui-page-header__actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 

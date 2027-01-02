@@ -25,6 +25,7 @@ import importExportEN from "@/locales/en/import_export.json";
 import oidcEN from "@/locales/en/oidc.json";
 import searchEN from "@/locales/en/search.json";
 import webhooksEN from "@/locales/en/webhooks.json";
+import uiEN from "@/locales/en/ui.json";
 import validationEN from "@/locales/en/validation.json";
 import authTH from "@/locales/th/auth.json";
 import commonTH from "@/locales/th/common.json";
@@ -53,6 +54,7 @@ import importExportTH from "@/locales/th/import_export.json";
 import oidcTH from "@/locales/th/oidc.json";
 import searchTH from "@/locales/th/search.json";
 import webhooksTH from "@/locales/th/webhooks.json";
+import uiTH from "@/locales/th/ui.json";
 import validationTH from "@/locales/th/validation.json";
 import {
   parseCatalog,
@@ -89,6 +91,7 @@ const bundles: Record<string, Record<string, unknown>> = {
     search: searchEN,
     import_export: importExportEN,
     analytics: analyticsEN,
+    ui: uiEN,
     validation: validationEN,
   },
   th: {
@@ -119,6 +122,7 @@ const bundles: Record<string, Record<string, unknown>> = {
     search: searchTH,
     import_export: importExportTH,
     analytics: analyticsTH,
+    ui: uiTH,
     validation: validationTH,
   },
 };

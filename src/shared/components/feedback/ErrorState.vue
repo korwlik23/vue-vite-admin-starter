@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CircleAlert } from "@lucide/vue";
+
 import { useI18n } from "@/i18n/i18n";
 import UiButton from "@/shared/components/ui/UiButton.vue";
 
@@ -17,6 +19,10 @@ const { t } = useI18n();
     class="feedback-state"
     aria-labelledby="error-title"
   >
+    <span
+      class="feedback-state__icon"
+      aria-hidden="true"
+    ><CircleAlert :size="22" /></span>
     <component
       :is="headingLevel"
       id="error-title"
@@ -35,12 +41,9 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.feedback-state {
-  display: grid;
-  max-width: var(--content-reading);
-  gap: var(--space-4);
-  padding-block: var(--space-12);
-}
+.feedback-state { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-10) var(--space-5); text-align: center; }
+.feedback-state__icon { display: grid; width: var(--space-12); height: var(--space-12); place-items: center; border-radius: var(--radius-pill); color: var(--color-danger); background: var(--color-danger-soft); }
 .feedback-state__title, .feedback-state p { margin: 0; }
-.feedback-state p { color: var(--color-text-muted); }
+.feedback-state__title { font-size: var(--text-lg); }
+.feedback-state p { max-width: var(--content-reading); color: var(--color-text-muted); }
 </style>

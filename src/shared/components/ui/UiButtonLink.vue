@@ -28,7 +28,8 @@ withDefaults(defineProps<{
   padding-inline: var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -42,6 +43,7 @@ withDefaults(defineProps<{
 .ui-button-link--primary {
   color: var(--color-text-inverse);
   background: var(--color-action);
+  box-shadow: var(--shadow-control);
 }
 
 .ui-button-link--primary:hover {
@@ -49,17 +51,22 @@ withDefaults(defineProps<{
 }
 
 .ui-button-link--secondary {
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
   color: var(--color-text);
   background: var(--color-surface);
+  box-shadow: var(--shadow-control);
 }
 
 .ui-button-link--secondary:hover {
-  border-color: var(--color-border-strong);
+  background: var(--color-surface-strong);
 }
 
 .ui-button-link--ghost {
   color: var(--color-action);
   background: transparent;
+}
+
+.ui-button-link--ghost:hover {
+  background: var(--color-action-soft);
 }
 </style>

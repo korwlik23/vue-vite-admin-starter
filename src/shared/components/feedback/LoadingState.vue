@@ -35,7 +35,7 @@ const { t } = useI18n();
   border: 2px solid var(--color-border);
   border-top-color: var(--color-action);
   border-radius: var(--radius-pill);
-  animation: spin var(--motion-standard) linear infinite;
+  animation: spin 800ms linear infinite;
 }
 
 @keyframes spin {

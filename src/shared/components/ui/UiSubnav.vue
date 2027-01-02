@@ -48,7 +48,6 @@ const visible = computed(() => props.items.filter((item) => access.canOpen(item.
   min-height: 2.75rem;
   flex: none;
   align-items: center;
-  margin-bottom: -1px;
   padding: var(--space-2) var(--space-3);
   border-bottom: 2px solid transparent;
   color: var(--color-text-muted);
@@ -63,7 +62,7 @@ const visible = computed(() => props.items.filter((item) => access.canOpen(item.
 
 .ui-subnav__link--active {
   border-bottom-color: var(--color-action);
-  color: var(--color-text);
+  color: var(--color-action);
 }
 
 /* Phones and tablets: an iOS segmented control. */
@@ -92,6 +91,7 @@ const visible = computed(() => props.items.filter((item) => access.canOpen(item.
     text-align: center;
   }
   .ui-subnav__link--active {
+    color: var(--color-text);
     background: var(--color-surface);
     box-shadow: var(--shadow-hairline);
     font-weight: 600;

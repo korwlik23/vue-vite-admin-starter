@@ -31,16 +31,15 @@ const { t, locale, setLocale } = useI18n();
 .locale-switcher {
   display: inline-flex;
   padding: 3px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-strong);
 }
 
 .locale-switcher__option {
   min-width: 2.75rem;
   min-height: 2.25rem;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   background: transparent;
   font-size: var(--text-xs);

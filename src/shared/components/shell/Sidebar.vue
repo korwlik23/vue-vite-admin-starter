@@ -76,10 +76,9 @@ const sections = computed(() =>
 .sidebar__heading {
   margin: 0 0 var(--space-1);
   padding-inline: var(--space-3);
-  color: var(--color-text-subtle);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  color: var(--sidebar-text-subtle);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .sidebar__list {
@@ -97,26 +96,30 @@ const sections = computed(() =>
   gap: var(--space-3);
   padding-inline: var(--space-3);
   border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  color: var(--sidebar-text);
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
 }
 
 .sidebar__link:hover {
-  color: var(--color-text);
-  background: var(--color-surface-strong);
+  color: var(--sidebar-text-strong);
+  background: var(--sidebar-hover);
 }
 
 .sidebar__link[aria-current="page"] {
-  color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-hairline);
+  color: var(--sidebar-text-strong);
+  background: var(--sidebar-active);
   font-weight: 600;
 }
 
+.sidebar__link:focus-visible {
+  outline-color: var(--sidebar-accent);
+  outline-offset: -3px;
+}
+
 .sidebar__link[aria-current="page"] .sidebar__icon {
-  color: var(--color-action);
+  color: var(--sidebar-accent);
 }
 
 .sidebar__icon {

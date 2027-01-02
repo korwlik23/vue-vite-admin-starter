@@ -14,6 +14,9 @@ import UiRadio from "@/shared/components/ui/UiRadio.vue";
 import UiSelect from "@/shared/components/ui/UiSelect.vue";
 import UiTextarea from "@/shared/components/ui/UiTextarea.vue";
 
+// jsdom has no ResizeObserver; the slider measures its thumb with it.
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+
 describe("UI component system", () => {
   it("renders button variants and exposes loading as disabled busy state", async () => {
     const onClick = vi.fn();
@@ -87,10 +90,15 @@ describe("UI component system", () => {
     for (const section of [
       "Buttons", "Status", "Alerts and notices", "Selection controls", "Form controls", "Lists",
       "Action sheet", "Tables", "Navigation", "Loading state", "Empty state", "Error state", "No access state",
+      "Icon buttons and menus", "Dialogs and panels", "Toasts", "Special inputs", "Pickers", "Option cards and file drop",
+      "Tabs and pages", "Steps and questions", "Numbers", "Data table", "Record details", "Timeline", "Progress",
     ]) {
       expect(wrapper.text()).toContain(section);
     }
-    expect(wrapper.findAll('[role="switch"]')).toHaveLength(3);
+    const sections = wrapper.get('nav[aria-label="On this page"]').findAll("a").map((link) => link.attributes("href")?.split("#")[1]);
+    expect(sections).toHaveLength(6);
+    for (const id of sections) expect(wrapper.find(`section#${id}`).exists(), id).toBe(true);
+    expect(wrapper.findAll('[role="switch"]')).toHaveLength(4);
     expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
     expect(wrapper.find(".ui-list-group").exists()).toBe(true);
     expect(wrapper.find('[role="toolbar"]').exists()).toBe(true);

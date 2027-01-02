@@ -30,7 +30,7 @@ const initial = computed(() => (props.email?.trim()[0] ?? "?").toUpperCase());
   border-radius: var(--radius-pill);
   color: var(--color-action);
   background: var(--color-action-soft);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .user-menu__email {

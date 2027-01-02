@@ -107,7 +107,6 @@ function closeNavigation(): void {
   display: flex;
   width: min(var(--sidebar-width), 85vw);
   flex-direction: column;
-  border-inline-end: 1px solid var(--color-border);
   background: var(--color-sidebar);
   transform: translateX(-100%);
   transition: transform var(--motion-standard) var(--ease-standard);
@@ -121,6 +120,8 @@ function closeNavigation(): void {
 .admin-navigation {
   flex: 1;
   overflow-y: auto;
+  scrollbar-color: var(--sidebar-active) transparent;
+  scrollbar-width: thin;
   padding: var(--space-2) var(--space-3) var(--space-8);
 }
 

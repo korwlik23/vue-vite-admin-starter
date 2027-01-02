@@ -41,9 +41,10 @@ withDefaults(
 </template>
 
 <style scoped>
-.ui-field { display: grid; gap: var(--space-2); }
-.ui-field label { color: var(--color-text); font-size: var(--text-sm); font-weight: 700; }
-.ui-field__hint, .ui-field__error { margin: 0; font-size: var(--text-xs); line-height: var(--line-normal); }
+/* A taller neighbour in the same row must not stretch the gap between label and control. */
+.ui-field { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); }
+.ui-field label { color: var(--color-text); font-size: var(--text-sm); font-weight: 600; }
+.ui-field__hint, .ui-field__error { margin: 0; font-size: 0.8125rem; line-height: var(--line-normal); }
 .ui-field__hint { color: var(--color-text-muted); }
 .ui-field__error { color: var(--color-danger); }
 </style>

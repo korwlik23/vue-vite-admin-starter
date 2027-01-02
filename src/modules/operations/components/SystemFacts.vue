@@ -52,7 +52,7 @@ const localeName = computed(() => adminLocales.find((item) => item.code === loca
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -69,12 +69,12 @@ const localeName = computed(() => adminLocales.find((item) => item.code === loca
 
 .system-facts dt {
   color: var(--color-text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .system-facts dd {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 

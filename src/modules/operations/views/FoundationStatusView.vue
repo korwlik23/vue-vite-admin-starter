@@ -79,8 +79,6 @@ const { t } = useI18n();
 
 .dashboard-section__title {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-lg);
 }
 </style>

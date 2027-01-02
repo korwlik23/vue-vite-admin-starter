@@ -41,7 +41,10 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
   font: inherit;
   cursor: pointer;
 }
-.ui-radio input { accent-color: var(--color-action); }
+.ui-radio input { width: 1.125rem; height: 1.125rem; flex: none; margin: 0; appearance: none; border: 1.5px solid var(--color-border-strong); border-radius: var(--radius-circle); background: var(--color-surface); cursor: inherit; }
+.ui-radio:hover input:not(:disabled) { border-color: var(--color-action); }
+.ui-radio input:checked { border: 0.3125rem solid var(--color-action); }
+@media (forced-colors: active) { .ui-radio input { appearance: auto; } }
 .ui-radio input:disabled { cursor: not-allowed; }
 .ui-radio:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
 </style>

@@ -71,6 +71,26 @@ test("keeps mobile navigation operable with touch-sized controls", async ({ page
   expect(linkBox?.height).toBeGreaterThanOrEqual(44);
 });
 
+test("desktop text uses the bundled Thai and Latin font and headings stand out", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/ui-components", { waitUntil: "networkidle" });
+
+  const loaded = await page.evaluate(async () => {
+    const faces = await Promise.all([
+      document.fonts.load('400 16px "Anuphan Variable"', "Admin"),
+      document.fonts.load('600 16px "Anuphan Variable"', "หลังบ้าน"),
+    ]);
+    return faces.map((face) => face.length);
+  });
+  expect(loaded.every((count) => count > 0)).toBe(true);
+  expect(await page.locator("body").evaluate((body) => getComputedStyle(body).fontFamily)).toContain("Anuphan Variable");
+
+  // Tailwind resets headings to normal weight; base.css has to put it back.
+  for (const heading of [page.locator("main h1"), page.locator("main .ui-card h2").first()]) {
+    expect(Number(await heading.evaluate((node) => getComputedStyle(node).fontWeight))).toBeGreaterThanOrEqual(600);
+  }
+});
+
 test("captures the Admin visual approval matrix and records its audits", async ({
   page,
 }) => {

@@ -87,7 +87,7 @@ const actions = computed(() =>
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--color-text);
   background: var(--color-surface);
   box-shadow: var(--shadow-surface);
@@ -95,7 +95,7 @@ const actions = computed(() =>
 }
 
 .quick-action:hover {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-action);
 }
 
 .quick-action__icon {
@@ -114,7 +114,11 @@ const actions = computed(() =>
   flex: 1;
   gap: 2px;
   min-width: 0;
-  font-size: var(--text-sm);
+  font-size: 0.9375rem;
+}
+
+.quick-action__text strong {
+  font-weight: 600;
 }
 
 .quick-action__text span {

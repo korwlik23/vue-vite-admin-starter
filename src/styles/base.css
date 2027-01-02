@@ -38,6 +38,15 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Tailwind resets headings to normal weight; give them back their place in the hierarchy. */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
 a {
   color: var(--color-action);
   text-underline-offset: 0.2em;
@@ -99,7 +108,7 @@ a {
 
 .mono {
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.8125rem;
 }
 
 .sr-only {

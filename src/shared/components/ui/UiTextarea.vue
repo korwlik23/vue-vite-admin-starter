@@ -31,9 +31,10 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
   font: inherit;
   line-height: var(--line-normal);
 }
+.ui-textarea:hover:not(:disabled, :focus-visible) { border-color: var(--color-text-subtle); }
 .ui-textarea:focus-visible { border-color: var(--color-focus); outline: none; box-shadow: var(--focus-ring); }
 .ui-textarea:disabled { cursor: not-allowed; opacity: 0.6; background: var(--color-surface-subtle); }
-.ui-textarea--invalid { border-color: var(--color-danger); }
+.ui-textarea--invalid, .ui-textarea--invalid:hover:not(:disabled, :focus-visible) { border-color: var(--color-danger); }
 /* iOS zooms into fields with text under 16px. */
 @media (max-width: 63.99rem) { .ui-textarea { font-size: max(1rem, 16px); } }
 </style>

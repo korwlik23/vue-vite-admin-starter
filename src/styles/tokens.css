@@ -1,29 +1,29 @@
 /*
- * Admin tokens: a calm, neutral workspace. Greys carry the structure, one indigo accent
- * marks actions and the current place, and status colours are used only for status.
+ * Admin tokens: an ink sidebar beside a bright workspace. Cool greys carry the structure, one
+ * cobalt accent marks actions and the current place, and status colours are used only for status.
  */
 :root {
   color-scheme: light dark;
 
-  --color-canvas: #f7f7f8;
-  --color-canvas-accent: #f1f1f4;
-  --color-sidebar: #f2f2f4;
+  --color-canvas: #f6f7f9;
+  --color-canvas-accent: #eef1f5;
+  --color-sidebar: #12172a;
   --color-surface: #ffffff;
-  --color-surface-subtle: #fafafb;
-  --color-surface-strong: #e9e9ed;
-  --color-surface-overlay: rgb(247 247 248 / 88%);
-  --color-scrim: rgb(17 17 22 / 36%);
-  --color-text: #18181b;
-  --color-text-muted: #52525b;
-  --color-text-subtle: #71717a;
+  --color-surface-subtle: #f8f9fb;
+  --color-surface-strong: #e7eaf0;
+  --color-surface-overlay: rgb(246 247 249 / 88%);
+  --color-scrim: rgb(14 18 32 / 42%);
+  --color-text: #141824;
+  --color-text-muted: #4a5264;
+  --color-text-subtle: #677085;
   --color-text-inverse: #ffffff;
-  --color-border: #e4e4e7;
-  --color-border-strong: #c9c9d1;
-  --color-action: #4f46e5;
-  --color-action-hover: #4338ca;
-  --color-action-soft: #eef0ff;
-  --color-action-soft-hover: #e0e3ff;
-  --color-focus: #6366f1;
+  --color-border: #e1e5ec;
+  --color-border-strong: #c3c9d5;
+  --color-action: #2447d8;
+  --color-action-hover: #1b37b0;
+  --color-action-soft: #ebf0ff;
+  --color-action-soft-hover: #dae3ff;
+  --color-focus: #3c62ef;
   --color-success: #15803d;
   --color-success-soft: #e7f6ec;
   --color-warning: #a15c07;
@@ -34,16 +34,28 @@
   --color-info: #1d64b0;
   --color-info-soft: #e5f0fc;
 
+  /* The sidebar stays ink in both colour schemes, so it has its own text colours. */
+  --sidebar-text: #aeb7cc;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-text-subtle: #7f8aa5;
+  --sidebar-hover: #1b2138;
+  --sidebar-active: #28324f;
+  --sidebar-accent: #8fa8ff;
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.75 8.5 3 3 5.5-6.5'/%3E%3C/svg%3E");
+  --icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234a5264' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+
+  /* Anuphan covers Thai and Latin in one design; main.ts ships the font files. */
   --font-sans:
-    Inter, "IBM Plex Sans Thai", "Noto Sans Thai", ui-sans-serif, system-ui, -apple-system,
+    "Anuphan Variable", "Noto Sans Thai", ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
-  --text-2xl: clamp(1.5rem, 2.4vw, 1.875rem);
+  --text-2xl: clamp(1.625rem, 2.4vw, 2rem);
   --line-tight: 1.2;
   --line-normal: 1.55;
 
@@ -58,6 +70,7 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
+  --radius-none: 0;
   --radius-xs: 0.3rem;
   --radius-sm: 0.45rem;
   --radius-md: 0.65rem;
@@ -66,9 +79,10 @@
   --radius-pill: 999px;
   --radius-circle: 50%;
   --radius-sheet: 0.875rem;
-  --shadow-hairline: 0 0 0 1px rgb(24 24 27 / 8%), 0 1px 2px rgb(24 24 27 / 6%);
-  --shadow-surface: 0 1px 2px rgb(24 24 27 / 5%);
-  --shadow-overlay: 0 12px 32px rgb(24 24 27 / 14%), 0 0 0 1px rgb(24 24 27 / 6%);
+  --shadow-hairline: 0 0 0 1px rgb(20 24 36 / 8%), 0 1px 2px rgb(20 24 36 / 8%);
+  --shadow-surface: 0 1px 2px rgb(20 24 36 / 4%), 0 2px 8px rgb(20 24 36 / 3%);
+  --shadow-control: 0 1px 2px rgb(20 24 36 / 7%);
+  --shadow-overlay: 0 12px 32px rgb(20 24 36 / 16%), 0 0 0 1px rgb(20 24 36 / 6%);
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-focus) 32%, transparent);
 
   --motion-fast: 150ms;
@@ -85,25 +99,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-canvas: #111113;
-    --color-canvas-accent: #16161a;
-    --color-sidebar: #0c0c0e;
-    --color-surface: #19191d;
-    --color-surface-subtle: #1d1d22;
-    --color-surface-strong: #26262c;
-    --color-surface-overlay: rgb(17 17 19 / 86%);
+    --color-canvas: #0f121a;
+    --color-canvas-accent: #141823;
+    --color-sidebar: #0a0d15;
+    --color-surface: #171b26;
+    --color-surface-subtle: #1b202c;
+    --color-surface-strong: #272d3c;
+    --color-surface-overlay: rgb(15 18 26 / 86%);
     --color-scrim: rgb(0 0 0 / 55%);
-    --color-text: #f4f4f5;
-    --color-text-muted: #b4b4bc;
-    --color-text-subtle: #8e8e98;
-    --color-text-inverse: #111113;
-    --color-border: #2a2a31;
-    --color-border-strong: #3d3d46;
-    --color-action: #a5b4fc;
-    --color-action-hover: #c7d0fe;
-    --color-action-soft: #24254a;
-    --color-action-soft-hover: #2e3060;
-    --color-focus: #a5b4fc;
+    --color-text: #f1f3f8;
+    --color-text-muted: #b1b9c9;
+    --color-text-subtle: #8b94a8;
+    --color-text-inverse: #0f121a;
+    --color-border: #272d3b;
+    --color-border-strong: #3c4457;
+    --color-action: #9fb5ff;
+    --color-action-hover: #c2d0ff;
+    --color-action-soft: #1d2748;
+    --color-action-soft-hover: #273461;
+    --color-focus: #9fb5ff;
     --color-success: #6ee7a0;
     --color-success-soft: #12301f;
     --color-warning: #f3c06b;
@@ -115,6 +129,10 @@
     --color-info-soft: #152c47;
     --shadow-hairline: 0 0 0 1px rgb(255 255 255 / 8%);
     --shadow-surface: 0 0 0 1px rgb(255 255 255 / 4%);
+    --shadow-control: none;
+    --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230f121a' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.75 8.5 3 3 5.5-6.5'/%3E%3C/svg%3E");
+    --icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230f121a' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b1b9c9' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
     --shadow-overlay: 0 16px 40px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 8%);
   }
 }
