@@ -2,6 +2,11 @@
 
 Vue + Vite admin starter for the `go-lang-starter` suite.
 
+## UI components
+
+Before building a button, input, dialog or table, pick one from [docs/ui-components.md](docs/ui-components.md).
+The running app shows all of them at `/ui-components`.
+
 ## Optional modules
 
 The API turns these on with `MODULES_ENABLED`, then migrate must run again. While a module is off, the API
